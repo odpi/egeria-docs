@@ -21,6 +21,10 @@ The *ActionRequester* links the source for the action, such as a person, meeting
 * *description* - description of the request.
 * *iscQualifiedName* - qualified name of the associated information supply chain.
 * *derivation* - where did the lineage relationship come from?
+* *fingerprint* - A string value that represents the content that this relationship represents.
+* *fingerprintAlgorithm* - The algorithm used to generate the fingerprint (when present).
+* *hash* - A long value that represents the content that this relationship represents.
+* *hashAlgorithm* - The algorithm used to generate the hash (when present).
 
 ## Actions relationship
 

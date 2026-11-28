@@ -18,6 +18,10 @@ The *LineageMapping* relationship identifies two elements that represent the sam
 * *description* - description of the request.
 * *iscQualifiedName* - qualified name of the associated information supply chain.
 * *derivation* - where did the lineage relationship come from?
+* *fingerprint* - A string value that represents the content that this relationship represents.
+* *fingerprintAlgorithm* - The algorithm used to generate the fingerprint (when present).
+* *hash* - A long value that represents the content that this relationship represents.
+* *hashAlgorithm* - The algorithm used to generate the hash (when present).
 * *integrationStyle* - Mechanism to flow data and control along the segment.
 * *protocol* - Name of the protocol used to connect to the endpoint.
 * *frequency* - How frequently is this expected to run? e.g.real-time, hourly, daily, on batch completion?
@@ -32,6 +36,10 @@ The *DataMapping* relationship maps, typically, a schema attribute from one asse
 * *description* - description of the request.
 * *iscQualifiedName* - qualified name of the associated information supply chain.
 * *derivation* - where did the lineage relationship come from?
+* *fingerprint* - A string value that represents the content that this relationship represents.
+* *fingerprintAlgorithm* - The algorithm used to generate the fingerprint (when present).
+* *hash* - A long value that represents the content that this relationship represents.
+* *hashAlgorithm* - The algorithm used to generate the hash (when present).
 * *formula* - Formula that describes the behaviour of the element. May include placeholders for queryIds.
 * *formulaType* - Format of the expression provided in the formula attribute.
 * *queryId* - Placeholder for a query.

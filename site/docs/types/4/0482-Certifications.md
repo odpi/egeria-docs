@@ -13,8 +13,14 @@ The certifications awarded can be captured in the metadata repository to enable 
 
 ## Certification relationship
 
-An element that meets the requests laid out in a certification type is said to be "certified".  This is represented by the *Certification* relationship. This relationship is a *multi-link* relationship so multiple certifications, with different conditions, can be defined at one time.
+An element that meets the requests laid out in a certification type is said to be "certified".  This is represented by the *Certification* relationship. This relationship is a *multi-link* relationship so multiple certifications, with different conditions, can be defined at one time.  It is a subtype of [*StampedRelationship*](/types/0/0010-Base-Model), so it can carry a label and description, and a fingerprint and/or hash of the certificate.
 
+* *label* - display label to use when the relationship is drawn in a graph.
+* *description* - description of the relationship in free-text.
+* *fingerprint* - A string value that represents the content that this relationship represents.
+* *fingerprintAlgorithm* - The algorithm used to generate the fingerprint (when present).
+* *hash* - A long value that represents the content that this relationship represents.
+* *hashAlgorithm* - The algorithm used to generate the hash (when present).
 * *certificateId* - Unique identifier of the actual certificate.
 * *coverageStart* - Start date for the certification/license.
 * *coverageEnd* - End date for the certification/license.

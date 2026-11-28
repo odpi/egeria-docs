@@ -367,7 +367,7 @@
     </mxGraphModel>
   </diagram>
   <diagram name="0620-Resource-Profiling" id="JT6iq98iTEs5zHDlyrKp">
-    <mxGraphModel dx="1211" dy="821" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+    <mxGraphModel dx="1236" dy="833" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
       <root>
         <mxCell id="3fQte9pRHBFsXC9MxjXT-0" />
         <mxCell id="3fQte9pRHBFsXC9MxjXT-1" parent="3fQte9pRHBFsXC9MxjXT-0" />
@@ -441,8 +441,8 @@
         <mxCell id="5Xt5Fv4t-drIhkhnObpn-0" parent="3fQte9pRHBFsXC9MxjXT-1" style="html=1;strokeColor=#d79b00;align=center;fillColor=#ffcd28;gradientColor=#ffa500;" value="«entity»&lt;br&gt;&lt;b&gt;FingerprintAnnotation&lt;/b&gt;" vertex="1">
           <mxGeometry height="50" width="207" x="823" y="268.5" as="geometry" />
         </mxCell>
-        <mxCell id="5Xt5Fv4t-drIhkhnObpn-1" parent="3fQte9pRHBFsXC9MxjXT-1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#666666;align=left;fillColor=#f5f5f5;fontColor=#333333;" value="fingerprint : string&lt;br&gt;fingerprintAlgorithm : string&lt;br&gt;hash : long&lt;br&gt;hashAlgorithm : string" vertex="1">
-          <mxGeometry height="84.5" width="207" x="823" y="318.5" as="geometry" />
+        <mxCell id="5Xt5Fv4t-drIhkhnObpn-1" parent="3fQte9pRHBFsXC9MxjXT-1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#666666;align=left;fillColor=#f5f5f5;fontColor=#333333;" value="" vertex="1">
+          <mxGeometry height="34" width="207" x="823" y="318.5" as="geometry" />
         </mxCell>
         <mxCell id="3fQte9pRHBFsXC9MxjXT-45" edge="1" parent="3fQte9pRHBFsXC9MxjXT-1" source="3fQte9pRHBFsXC9MxjXT-46" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;endFill=0;jettySize=auto;orthogonalLoop=1;startArrow=oval;startFill=1;entryX=0.5;entryY=1;entryDx=0;entryDy=0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;" target="3fQte9pRHBFsXC9MxjXT-26">
           <mxGeometry relative="1" as="geometry" />

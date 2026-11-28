@@ -20,8 +20,14 @@ The element that is licensed is identified with the *License* relationship. This
 
 ## License relationship
 
-Link between a resource description and its license.
+Link between a resource description and its license.  It is a subtype of [*StampedRelationship*](/types/0/0010-Base-Model), so it can carry a label and description, and a fingerprint and/or hash of the license.
 
+* *label* - display label to use when the relationship is drawn in a graph.
+* *description* - description of the relationship in free-text.
+* *fingerprint* - A string value that represents the content that this relationship represents.
+* *fingerprintAlgorithm* - The algorithm used to generate the fingerprint (when present).
+* *hash* - A long value that represents the content that this relationship represents.
+* *hashAlgorithm* - The algorithm used to generate the hash (when present).
 * *licenseId* - Unique identifier of the actual license.
 * *coverageStart* - Start date for the certification/license.
 * *coverageEnd* - End date for the certification/license.

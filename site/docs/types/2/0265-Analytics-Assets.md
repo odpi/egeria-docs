@@ -17,4 +17,10 @@ The *AnalyticsModelRun* entity describes an invocation of a deployed Analytics M
 
 An *AnalyticsModelRun* entity is typically linked to its *DeployedAnalyticsModel* entity using the [ProcessHierarchy](/types/2/0215-Software-Components) relationship.
 
+## ParametricSweep entity
+
+The *ParametricSweep* entity describes a collection of runs of the same processing, such as an analytics model, where each run uses a different combination of parameter values.  It is used to explore how the results vary across the range of values.  It is a type of [Collection](/types/0/0021-Collections) and adds no attributes of its own.
+
+The runs in the sweep, such as *AnalyticsModelRun* entities, are linked to the *ParametricSweep* entity using the [CollectionMembership](/types/0/0021-Collections) relationship.  The parameter values used by each run can be recorded using [DataValue](/types/2/0208-Data-Values) entities linked to the run with the *ProcessingVariable* relationship.
+
 --8<-- "snippets/abbr.md"

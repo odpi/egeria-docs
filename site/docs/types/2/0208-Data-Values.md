@@ -10,16 +10,13 @@ There are occasions where data values are stored, or referenced in metadata.  Fo
 
 ## DataValue entity
 
-The *DataValue* entity is a [Referenceable](/types/0/0010-Base-Model) used to describe a particular data value.  This may be a primitive value or a complex value such as an array, map, nested structure, multidimensional cube, or graph.  The entity holds enough of the data values to satisfy queries.  For example, the data value may be stored explicitly in the *LiteralDataValue* entity, or it may only have a fingerprint uniquely describing the data value and a *DataValueSource* link to where the data is stored. 
+The *DataValue* entity is a [DataAsset](/types/0/0010-Base-Model) used to describe a particular data value.  This may be a primitive value or a complex value such as an array, map, nested structure, multidimensional cube, or graph.  The entity holds enough of the data values to satisfy queries.  For example, the data value may be stored explicitly in the *LiteralDataValue* entity, or it may only have a fingerprint uniquely describing the data value and a *DataValueSource* link to where the data is stored. 
 
 * *dataFormat* - the format of the data value.
 * *length* - the length of the data value.
 * *dataType* - the type of the data value.
 * *usage* - the intended usage of the data value.
-* *fingerprint* - A string value that represents the content of the data value.
-* *fingerprintAlgorithm* - The algorithm used to generate the fingerprint.
-* *hash* - A long value that represents the content of the data value.
-* *hashAlgorithm* - The algorithm used to generate the hash.
+
 
 ## LiteralDataValue entity
 

@@ -19,12 +19,15 @@ The *UltimateSource* relationship links a node in the lineage graph to its ultim
 * *description* - description of the request.
 * *iscQualifiedName* - qualified name of the associated information supply chain.
 * *derivation* - where did the lineage relationship come from?
+* *fingerprint* - A string value that represents the content that this relationship represents.
+* *fingerprintAlgorithm* - The algorithm used to generate the fingerprint (when present).
+* *hash* - A long value that represents the content that this relationship represents.
+* *hashAlgorithm* - The algorithm used to generate the hash (when present).
 * *integrationStyle* - Mechanism to flow data and control along the segment.
 * *protocol* - Name of the protocol used to connect to the endpoint.
 * *frequency* - How frequently is this expected to run? e.g.real-time, hourly, daily, on batch completion?
 * *dataExchanged* - A full explanation of what data flows and why.
 * *oneWay* - Is the data flowing one-way or bidirectional?
-* *distance* - The number of hops along the lineage graph to the ultimate source organized by type of element.
 * *hops* - The number of hops along the lineage graph to the ultimate source organized by type of element.
 
 ## UltimateDestination relationship
@@ -35,13 +38,16 @@ The *UltimateDestination* relationship links a node in the lineage graph to its 
 * *description* - description of the request.
 * *iscQualifiedName* - qualified name of the associated information supply chain.
 * *derivation* - where did the lineage relationship come from?
+* *fingerprint* - A string value that represents the content that this relationship represents.
+* *fingerprintAlgorithm* - The algorithm used to generate the fingerprint (when present).
+* *hash* - A long value that represents the content that this relationship represents.
+* *hashAlgorithm* - The algorithm used to generate the hash (when present).
 * *integrationStyle* - Mechanism to flow data and control along the segment.
 * *protocol* - Name of the protocol used to connect to the endpoint.
 * *frequency* - How frequently is this expected to run? e.g.real-time, hourly, daily, on batch completion?
 * *dataExchanged* - A full explanation of what data flows and why.
 * *oneWay* - Is the data flowing one-way or bidirectional?
-* *distance* - The number of hops along the lineage graph to the ultimate destination organized by type of element.
-* *hops* - The number of hops along the lineage graph to the ultimate source organized by type of element.
+* *hops* - The number of hops along the lineage graph to the ultimate destination organized by type of element.
 
 ## DigitalResourceOrigin classification
 

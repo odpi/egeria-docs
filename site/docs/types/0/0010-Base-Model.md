@@ -82,8 +82,12 @@ Referenceable also has provision for storing optional descriptive information:
 * *displayName* - short name for use in tables and titles.
 * *description* - detailed description of the element.
 * *category* - a grouping name.
-* *url* - a link to more information.
 * *versionIdentifier* - user-managed version identifier.  This is in addition to the automatically managed version in the [element's header](/concepts/open-metadata-instances/#instanceauditheader).
+* *url* - a link to more information.
+* *fingerprint* - A string value that represents the content that this element represents.  It is typically used in assets, annotations and external references.
+* *fingerprintAlgorithm* - The algorithm used to generate the fingerprint (when present).
+* *hash* - A long value that represents the content that this element represents.  It is typically used in assets, annotations and external references.
+* *hashAlgorithm* - The algorithm used to generate the hash (when present).
 * *additionalProperties* - a set of name-value pairs (i.e. a map) where the values are all strings.  It can be used for other properties that are not directly supported by the open metadata types.
 
 ??? tip "Further Information on Referenceable"
@@ -173,13 +177,43 @@ Both ends are *OpenMetadataRoot*, with any number of relationships permitted at 
 * *label* - display label to use when the relationship is drawn in a graph.  For example, `provision data`.
 * *description* - description of the relationship in free-text.
 
-Over fifty relationship types inherit from *LabeledRelationship*.  *LineageRelationship* below is one of them; others include [*GovernedBy*](/types/4/0401-Governance-Definitions), [*MoreInformation*](/types/0/0019-More-Information), [*ExternalReferenceLink*](/types/0/0014-External-References) and [*SolutionLinkingWire*](/types/7/0735-Solution-Ports-and-Wires).
+Over fifty relationship types inherit from *LabeledRelationship*.  *StampedRelationship* below is one of them, and through it *LineageRelationship*; others include [*GovernedBy*](/types/4/0401-Governance-Definitions), [*MoreInformation*](/types/0/0019-More-Information), [*ExternalReferenceLink*](/types/0/0014-External-References) and [*SolutionLinkingWire*](/types/7/0735-Solution-Ports-and-Wires).
+
+## StampedRelationship relationship
+
+*StampedRelationship* is the common root for the relationships that can carry a fingerprint and/or a hash.  These are values calculated from the content that the relationship represents - for example, the data that flowed along a lineage relationship, or the text of the license or certificate that was awarded - so that a later reader can detect whether that content has changed, or recognize two relationships that represent the same content.  It is not used directly.
+
+It is a subtype of *LabeledRelationship*, so a stamped relationship carries a *label* and a *description* as well.  Both ends are *OpenMetadataRoot*, with any number of relationships permitted at each end, which leaves each subtype free to narrow the ends to the types it actually connects.
+
+* *fingerprint* - A string value that represents the content that this relationship represents.
+* *fingerprintAlgorithm* - The algorithm used to generate the fingerprint (when present).
+* *hash* - A long value that represents the content that this relationship represents.
+* *hashAlgorithm* - The algorithm used to generate the hash (when present).
+
+The same four attributes are defined for entities in *Referenceable* above.
+
+The relationship types that inherit from *StampedRelationship* are:
+
+* *LineageRelationship* below, and all of its subtypes.
+* The [*Certification*](/types/4/0482-Certifications) relationship, which links an element to the type of certification it has been awarded.
+* The [*License*](/types/4/0481-Licenses) relationship, which links an element to the type of license that covers it.
+* The [*Exception*](/types/4/0455-Exception-Management) relationship, which links an element to the type of exception it is suspected of having.
 
 ## LineageRelationship relationship
 
-*LineageRelationship* is the common root for the relationships that make up the [lineage graph](/features/lineage-management/overview).  It is a subtype of *LabeledRelationship*, so a lineage relationship carries a *label* and a *description* as well, and it adds one attribute of its own:
+*LineageRelationship* is the common root for the relationships that make up the [lineage graph](/features/lineage-management/overview).  It is a subtype of *StampedRelationship*, so a lineage relationship carries the inherited attributes:
+
+* *label* - display label to use when the relationship is drawn in a graph.
+* *description* - description of the relationship in free-text.
+* *fingerprint* - A string value that represents the content that this relationship represents.
+* *fingerprintAlgorithm* - The algorithm used to generate the fingerprint (when present).
+* *hash* - A long value that represents the content that this relationship represents.
+* *hashAlgorithm* - The algorithm used to generate the hash (when present).
+
+It adds two attributes of its own:
 
 * *iscQualifiedName* - unique name of the [information supply chain](/concepts/information-supply-chain) that this relationship belongs to.  For example, `InformationSupplyChain:Monthly Reporting`.
+* *derivation* - the rule or process that derived this relationship - for example, from other lineage, or by matching names and endpoints.  It is set by the tool that derived the relationship and is how that tool recognizes the relationships it maintains.  For example, `derived from data mappings`.
 
 Because *iscQualifiedName* is defined here, the subtypes of *LineageRelationship* are exactly the relationships that can belong to an information supply chain.  Retrieving an information supply chain along with its implementation matches on this attribute alone, with no restriction on the relationship type, so a relationship that does not inherit from *LineageRelationship* can never form part of one.
 
@@ -199,7 +233,18 @@ Its subtypes are:
 
 *DataLineageRelationship* is the common root for the lineage relationships along which data actually moves, as distinct from those that describe control, equivalence, or a business-level dependency.  It is a subtype of *LineageRelationship*, and both of its ends are *Referenceable*: the sources at end 1 (*dataLineageSources*) and the destinations at end 2 (*dataLineageDestinations*).  Data therefore flows from end 1 to end 2 in every subtype except *UltimateSource*, whose end 2 holds the source that end 1 is downstream of.
 
-Its attributes describe how the data moves:
+It inherits these attributes from *LabeledRelationship*, *StampedRelationship* and *LineageRelationship*:
+
+* *label* - display label to use when the relationship is drawn in a graph.
+* *description* - description of the relationship in free-text.
+* *fingerprint* - A string value that represents the content that this relationship represents.
+* *fingerprintAlgorithm* - The algorithm used to generate the fingerprint (when present).
+* *hash* - A long value that represents the content that this relationship represents.
+* *hashAlgorithm* - The algorithm used to generate the hash (when present).
+* *iscQualifiedName* - unique name of the information supply chain that this relationship belongs to.
+* *derivation* - the rule or process that derived this relationship.
+
+Its own attributes describe how the data moves:
 
 * *oneWay* - is the data flowing one-way or bidirectional?
 * *integrationStyle* - mechanism to flow data and control along the segment.

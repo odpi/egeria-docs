@@ -11,6 +11,7 @@ The Egeria features describe the value-add features that Egeria adds to its abil
 - [Duplicate Management](/features/duplicate-management/overview) - linking metadata elements that represent the same [digital resource](/concepts/digital-resource) so that these duplicates are automatically merged and do not bloat metadata query results.
 - [Effectivity Dating](/features/effectivity-dates/overview) - adding an optional start and end date to metadata elements to limit *when* they can be returned on a metadata query.
 - [External Identifiers](/features/external-identifiers/overview) - attaching the identifiers that metadata elements are known as in external tools and platforms to make it easier to match metadata from each system when synchronizing metadata.
+- [File System Normalization](/features/file-system-normalization/overview) - cataloguing directories and files under a canonical path name, so that systems that mount the same file system at different points share one description of each file.
 - [Governance Zones](/features/governance-zoning/overview) - grouping elements that have similar uses and/or governance requirements into governance zones. The elements in a zone can be queried and managed as a group.
 - [Incident Reporting](/features/incident-reporting/overview) - reporting and managing the actions associated with a detected incident or issue relating to a metadata element or associated [digital-resource](/concepts/digital-resource).
 - [Integrated Cataloguing](/features/integrated-cataloguing/overview) - using automation to automatically synchronize metadata between Egeria and external tools and platforms.
@@ -26,6 +27,7 @@ The Egeria features describe the value-add features that Egeria adds to its abil
 - [Synchronized Access Control](/features/synchronized-access-control/overview) - how to use metadata to maintain security information used to secure access to [digital resources](/concepts/digital-resource).
 - [Templated Cataloguing](/features/templated-cataloguing/overview) - using existing metadata elements as templates when cataloguing new [digital resources](/concepts/digital-resource).
 - [User Feedback](/features/user-feedback/overview) - opening up the communication between [digital resource](/concepts/digital-resource) owners and resource consumers.
+- [Versioning](/features/versioning/overview) - using the automatic versioning of metadata elements by the repositories to query the past, and modelling the versions of a [digital resource](/concepts/digital-resource) explicitly when more than one is active at once.
 
 
 --8<-- "snippets/abbr.md"

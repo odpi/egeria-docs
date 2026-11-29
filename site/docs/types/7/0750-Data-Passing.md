@@ -24,6 +24,10 @@ Shows that when one element completes processing, control passes to the next ele
 * *description* - description of the request.
 * *iscQualifiedName* - qualified name of the associated information supply chain.
 * *derivation* - where did the lineage relationship come from?
+* *fingerprint* - A string value that represents the content that this relationship represents.
+* *fingerprintAlgorithm* - The algorithm used to generate the fingerprint (when present).
+* *hash* - A long value that represents the content that this relationship represents.
+* *hashAlgorithm* - The algorithm used to generate the hash (when present).
 * *guard* - Function, or value that must be true to travel down this control flow.
 * *mandatoryGuard* - Is this guard mandatory for the next step to run.
 
@@ -35,6 +39,10 @@ Shows that data flows in one direction from one element to another.
 * *description* - description of the request.
 * *iscQualifiedName* - qualified name of the associated information supply chain.
 * *derivation* - where did the lineage relationship come from?
+* *fingerprint* - A string value that represents the content that this relationship represents.
+* *fingerprintAlgorithm* - The algorithm used to generate the fingerprint (when present).
+* *hash* - A long value that represents the content that this relationship represents.
+* *hashAlgorithm* - The algorithm used to generate the hash (when present).
 * *integrationStyle* - Mechanism to flow data and control along the segment.
 * *protocol* - Name of the protocol used to connect to the endpoint.
 * *frequency* - How frequently is this expected to run? e.g.real-time, hourly, daily, on batch completion?
@@ -51,6 +59,10 @@ Shows a request-response call between two elements.
 * *description* - description of the request.
 * *iscQualifiedName* - qualified name of the associated information supply chain.
 * *derivation* - where did the lineage relationship come from?
+* *fingerprint* - A string value that represents the content that this relationship represents.
+* *fingerprintAlgorithm* - The algorithm used to generate the fingerprint (when present).
+* *hash* - A long value that represents the content that this relationship represents.
+* *hashAlgorithm* - The algorithm used to generate the hash (when present).
 * *integrationStyle* - Mechanism to flow data and control along the segment.
 * *protocol* - Name of the protocol used to connect to the endpoint.
 * *frequency* - How frequently is this expected to run? e.g.real-time, hourly, daily, on batch completion?

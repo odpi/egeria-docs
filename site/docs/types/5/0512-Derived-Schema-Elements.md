@@ -30,5 +30,9 @@ The *DerivedSchemaTypeQueryTarget* relationship identifies the schema elements t
 * *description* - Description of the relationship (inherited).
 * *iscQualifiedName* - Unique name for the associated Information Supply Chain (inherited).
 * *derivation* - Where the relationship came from, if it was derived rather than asserted (inherited).
+* *fingerprint* - A string value that represents the content that this relationship represents (inherited).
+* *fingerprintAlgorithm* - The algorithm used to generate the fingerprint, when present (inherited).
+* *hash* - A long value that represents the content that this relationship represents (inherited).
+* *hashAlgorithm* - The algorithm used to generate the hash, when present (inherited).
 
 --8<-- "snippets/abbr.md"

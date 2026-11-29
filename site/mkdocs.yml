@@ -82,6 +82,7 @@ nav:
           - Egeria Explorer: user-interfaces/egeria-explorer/overview.md
           - Lineage Explorer: user-interfaces/lineage-explorer/overview.md
           - Data Mesh: user-interfaces/data-mesh/overview.md
+          - Resource Locator: user-interfaces/resource-locator/overview.md
           - The Catalog: user-interfaces/the-catalog/overview.md
           - Egeria Operations: user-interfaces/egeria-operations/overview.md
           - Egeria Audit: user-interfaces/egeria-audit/overview.md
@@ -156,6 +157,7 @@ nav:
               - PostgreSQL and Kafka: guides/diagnostic/postgresql-and-kafka-diagnostic-guide.md
       - Developer Guide:
           - Developer Guide: guides/developer/index.md
+          - Egeria's git repositories: /education/tutorials/git-and-git-hub-tutorial/egeria-git-repositories.md
           - Retrieving Metadata: guides/developer/finding-metadata/overview.md
           - Maintaining Metadata: guides/developer/maintaining-metadata/overview.md
           - Mapping Technology:
@@ -325,6 +327,7 @@ nav:
               - Running the Platform in IntelliJ: education/tutorials/intellij-run-omag-server-platform.md
           - Tools:
               - Git and GitHub: education/tutorials/git-and-git-hub-tutorial/overview.md
+              - Further Git Tips: education/tutorials/git-and-git-hub-tutorial/further-git-tips.md
               - Using Docker: education/tutorials/docker-tutorial/overview.md
               - Using Jupyter: education/tutorials/jupyter-tutorial/overview.md
               - Using Swagger: education/tutorials/swagger-tutorial/overview.md
@@ -374,6 +377,7 @@ nav:
   - Releases:
       - Overview: release-notes/overview.md
       - Newsletters:
+          - November 2026: release-notes/november-2026.md
           - October 2026: release-notes/october-2026.md
           - April 2026: release-notes/april-2026.md
           - January 2025: release-notes/january-2025.md
@@ -400,6 +404,7 @@ nav:
         - Duplicate Management: features/duplicate-management/overview.md
         - Effectivity Dates: features/effectivity-dates/overview.md
         - External Identifiers: features/external-identifiers/overview.md
+        - File System Normalization: features/file-system-normalization/overview.md
         - Governance Zoning: features/governance-zoning/overview.md
         - Incident Reporting: features/incident-reporting/overview.md
         - Integrated Cataloguing: features/integrated-cataloguing/overview.md
@@ -414,6 +419,7 @@ nav:
         - Synchronized Access Control: features/synchronized-access-control/overview.md
         - Templated Cataloguing: features/templated-cataloguing/overview.md
         - User Feedback: features/user-feedback/overview.md
+        - Versioning: features/versioning/overview.md
   - Reference:
       - Reference: reference/index.md
       - Categories of Metadata: patterns/metadata-manager/categories-of-metadata.md
@@ -430,6 +436,7 @@ nav:
               - Linked Media: types/0/0015-Linked-Media-Types.md
               - Cited Documents: types/0/0016-Cited-Documents.md
               - External Identifiers: types/0/0017-External-Identifiers.md
+              - Decisions: types/0/0018-Decisions.md
               - More Information: types/0/0019-More-Information.md
               - Property Facets: types/0/0020-Property-Facets.md
               - Collections: types/0/0021-Collections.md
@@ -470,6 +477,7 @@ nav:
               - Area 2 Data Assets: types/2/index.md
               - Connectors and Connections: types/2/0201-Connectors-and-Connections.md
               - Connection Linkage: types/2/0205-Connection-Linkage.md
+              - Data Values: types/2/0208-Data-Values.md
               - Data Stores: types/2/0210-Data-Stores.md
               - Tabular Data Sets: types/2/0211-Tabular-Data-Sets.md
               - Deployed APIs: types/2/0212-Deployed-APIs.md
@@ -542,7 +550,7 @@ nav:
               - External Schema Types: types/5/0507-External-Schema-Type.md
               - Map Schema Elements: types/5/0511-Map-Schema-Elements.md
               - Derived Schema Elements: types/5/0512-Derived-Schema-Elements.md
-              - Process Variables: types/5/0525-Process-Variables.md
+              - Process Schemas: types/5/0520-Process-Schemas.md
               - Tabular Schemas: types/5/0530-Tabular-Schemas.md
               - Document Schemas: types/5/0531-Document-Schemas.md
               - Object Schemas: types/5/0532-Object-Schemas.md
@@ -943,6 +951,7 @@ nav:
       - Solution Component: concepts/solution-component.md
       - Solution Role: concepts/solution-role.md
       - Specification: concepts/specification.md
+      - Statement of Applicability: concepts/statement-of-applicability.md
       - Storage Volume: concepts/storage-volume.md
       - Subject Area: concepts/subject-area.md
       - Survey Report: concepts/survey-report.md

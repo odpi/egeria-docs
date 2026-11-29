@@ -52,12 +52,14 @@ The *ExceptionType* entity describes an anticipated type of exception that may b
 
 ## Exception relationship
 
-The *Exception* relationship links an element that is suspected of having an exception to the associated exception type.
+The *Exception* relationship links an element that is suspected of having an exception to the associated exception type.  It is a subtype of [*StampedRelationship*](/types/0/0010-Base-Model), so it can carry a label and description, and a fingerprint and/or hash of the content that is in exception.
 
-##
-
-* *label* - Display label to use when displaying this lineage relationship in a lineage graph.
-* *description* - Description of the element or associated resource in free-text.
+* *label* - display label to use when the relationship is drawn in a graph.
+* *description* - description of the relationship in free-text.
+* *fingerprint* - A string value that represents the content that this relationship represents.
+* *fingerprintAlgorithm* - The algorithm used to generate the fingerprint (when present).
+* *hash* - A long value that represents the content that this relationship represents.
+* *hashAlgorithm* - The algorithm used to generate the hash (when present).
 * *affectedClassifications* - Map of element GUIDs to classification names that are affected by this exception.
 * *affectedElements* - List of additional element GUIDs that are affected by this exception.  This allows the exception to be attached to the anchor element and also list the anchored elements that are affected.
 * *affectedRelationships* - List of relationship GUIDs that are affected by this exception.  

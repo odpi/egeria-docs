@@ -33,6 +33,8 @@ Data classes can be used to augment the definition of a [DataStructure](/types/5
 
 Data value specifications can be assigned to elements to show that the data associated with the element conforms to the specification.  A [survey action service](/concepts/survey-action-service) can propose a list of data value assignments and these are stored in the [*DataClassAnnotation*](/types/6/0625-Data-Class-Discovery) or [*DataGrainAnnotation*](/types/6/0626-Data-Grain-Discovery).  Subsequent stewardship - either automated or with human assistance - can confirm the correct assignment using the *DataValueAssignment* relationship.
 
+* *label* - Short label to use when displaying this relationship.
+* *description* - Description of the assignment, such as why the data value specification applies to the element.
 * *method* - Method used to identify data class.
 * *assignmentStatus* - Defines the provenance and confidence of an assignment of a data definition such as a data class or a data grain to an element.
 * *threshold* - What was the percentage of matching values used to determine that the data class matched.

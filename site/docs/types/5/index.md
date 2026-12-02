@@ -46,6 +46,7 @@ described aimed at different types of technology.
 * **[0535 Event Schema](0535-Event-Schemas.md)**
 * **[0536 API Schemas](0536-API-Schemas.md)**
 * **[0537 Display Schemas](0537-Display-Schemas.md)**
+* **[0538 Directory Schemas](0538-Directory-Schemas.md)**
 
 Data value specification describe the characteristics of data values. For example, the data class specifies logical types of data - such as data, address, credit card, social security number.
 A data grain identifies the granularity of a row/object.

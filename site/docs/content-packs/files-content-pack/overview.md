@@ -74,6 +74,7 @@ The pack defines the *FilesIntegrationGroup* (`Egeria:IntegrationGroup:Files`), 
 | | `survey-data-file` | Data File Survey Service | Describes the characteristics of a single file, without looking inside it. |
 | | `survey-csv-file` | CSV File Survey Service | Describes a CSV file, extracting its schema and profiling its data. |
 | *FileGovernance* - Files and Directories Governance Engine | `copy-file`, `move-file`, `delete-file` | File {move, copy, delete} Governance Action Service | Copies, moves or deletes a file and maintains its catalog entries and lineage. |
+| | `adopt-directory-layout` | Adopt Directory Layout Governance Action Service | Adopts the layout that the folder survey proposed for a directory as its [layout standard](/egeria-solutions/leveraging-files/overview/#keeping-directories-to-a-standard-layout). |
 | | `create-file-folder`, `create-data-folder` | Create Asset Governance Service | Creates the directory's asset from its template. |
 | | `catalog-file-folder`, `catalog-data-folder` | Add Catalog Target to Asset Governance Service | Attaches the asset to the appropriate integration connector as a catalog target. |
 | | `delete-file-folder`, `delete-data-folder` | Delete Asset Governance Service | Deletes an asset that was created by a template. |

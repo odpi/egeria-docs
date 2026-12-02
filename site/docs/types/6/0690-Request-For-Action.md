@@ -16,6 +16,14 @@ The *RequestForAction* entity is a type of [DataFieldAnnotation](/types/6/0610-A
 * *actionProperties* - Additional information for use during action processing.
  
 
+## PathViolationAnnotation entity
+
+The *PathViolationAnnotation* entity is a *RequestForAction* that reports one file or directory that breaks the layout standard of a surveyed directory.  It is created when the layout standard is enforced (see [*LayoutStandardRule*](/types/4/0438-Naming-Standards)).
+
+* *ruleViolated* - The unique name of the rule (or, if there is no rule, of the layout) that is broken.
+* *offendingPath* - The path name of the file or directory that is missing, unexpected or badly named.
+* *expectedPattern* - The name pattern, or patterns, expected at this point in the directory tree.
+
 ## RequestForActionTarget relationship
 
 The *RequestForActionTarget* relationship identifies the [Referenceable](/types/0/0010-Base-Model) entity that needs work.  It may be the asset being surveyed, or a different element.

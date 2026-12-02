@@ -223,6 +223,7 @@ The optional parts of the cataloguing are controlled by configuration properties
 | `updateDataScope` | `true` | The [*DataScope*](/types/2/0210-Data-Stores) classification on the data assets that the runs read and write. |
 | `escalateFailures` | `true` | A *RequestForActionAnnotation* for each run that fails or is aborted, in a survey report for the run.  See [Failed runs](#failed-runs). |
 | `fileMatching` | `ignoreHost` | How a dataset in the `file` namespace is matched to the catalogued files, folders and data sets: `ignoreHost`, `fileSystem` or `hostName`. |
+| `bindToCompoundAssets` | `true` | Attach the lineage for a file inside a [compound asset](/egeria-solutions/leveraging-files/overview#treating-many-files-as-one-data-set) to the *DataFileCollection* for the compound asset, and record the path of the file in the *innerPaths* attribute of the lineage relationship.  If `false`, the file is catalogued as an asset of its own. |
 | `parameterMaterialization` | `perParameter` | How the parameter values of a run are recorded as data values when runs are catalogued: `perParameter`, `composite` or `none`.  See [Retries, superseded results and parameter studies](#retries-superseded-results-and-parameter-studies). |
 | `runRetryFacetNames` | | A comma-separated list of the names of a producer's own run facets that have the same properties as `egeria_runRetry`. |
 | `parametricSweepFacetNames` | | A comma-separated list of the names of a producer's own run facets that have the same properties as `egeria_parametricSweep`. |

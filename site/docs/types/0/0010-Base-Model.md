@@ -214,6 +214,7 @@ It adds two attributes of its own:
 
 * *iscQualifiedName* - unique name of the [information supply chain](/concepts/information-supply-chain) that this relationship belongs to.  For example, `InformationSupplyChain:Monthly Reporting`.
 * *derivation* - the rule or process that derived this relationship - for example, from other lineage, or by matching names and endpoints.  It is set by the tool that derived the relationship and is how that tool recognizes the relationships it maintains.  For example, `derived from data mappings`.
+* *innerPaths* - the paths of the files, inside a data set that is stored as many files, that this relationship is about.  Each path is relative to the location of the data set.  It is used when lineage is reported for a file inside a compound asset, such as a chunk of a Zarr store, and the relationship is attached to the data set as a whole.  For example, `["c/0/0", "c/0/1"]`.
 
 Because *iscQualifiedName* is defined here, the subtypes of *LineageRelationship* are exactly the relationships that can belong to an information supply chain.  Retrieving an information supply chain along with its implementation matches on this attribute alone, with no restriction on the relationship type, so a relationship that does not inherit from *LineageRelationship* can never form part of one.
 
@@ -243,6 +244,7 @@ It inherits these attributes from *LabeledRelationship*, *StampedRelationship* a
 * *hashAlgorithm* - The algorithm used to generate the hash (when present).
 * *iscQualifiedName* - unique name of the information supply chain that this relationship belongs to.
 * *derivation* - the rule or process that derived this relationship.
+* *innerPaths* - the paths of the files, inside a data set that is stored as many files, that this relationship is about.
 
 Its own attributes describe how the data moves:
 

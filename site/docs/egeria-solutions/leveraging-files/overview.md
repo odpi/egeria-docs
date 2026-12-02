@@ -107,6 +107,8 @@ The file survey connectors contain the implementation of four [survey action ser
     * `TOP_LEVEL_AND_FILES` produces statistics for the top-level directory and classifies all the files found directly within it.
     * `ALL_FOLDERS_AND_FILES` produces statistics for all directories and classifies all files, at every level.
 
+    It also checks the folder against its layout standard, if it has one.  See [Keeping directories to a standard layout](#keeping-directories-to-a-standard-layout).
+
 * **File Survey Service** - extracts properties about a single file and classifies it using Egeria's file reference data, as described above.
 
 * **CSV Survey Service** - analyses the internals of a CSV file to determine the schema (column structure) and to profile the data in each column.
@@ -163,6 +165,81 @@ These are the same configuration properties as are used by the equivalent connec
 
 The [Liskov Data Sharing Hub Manager](/patterns/harvest-and-publish/overview/#the-liskov-data-sharing-hub-manager) keeps Parquet files catalogued and surveyed, and adds their columns to the data dictionary of a [data sharing hub](/concepts/data-sharing-hub).  This applies to a Parquet file that is a member of the hub, and to the Parquet files catalogued from a directory that is a member.  The files in a directory are matched to it using their path names - see [File System Normalization](/features/file-system-normalization/overview).
 
+
+## Keeping directories to a standard layout
+
+Many directory trees are meant to follow a pattern.  For example, a simulation campaign has a directory for each design point, and each of those holds an input deck, a solver log and a results file.  Egeria can record that pattern as a *layout standard*, check a directory against it, and report what is missing, misplaced or badly named.
+
+A layout is a [*DirectorySchemaType*](/types/5/0538-Directory-Schemas) with a [*PathSegmentAttribute*](/types/5/0538-Directory-Schemas) for each expected file or directory.  It is easiest to read as a template, with one path per line:
+
+```
+# Simulation campaign
+campaign={id}/ [multiple]
+campaign={id}/dp={n}_pressure={p}/ [multiple]
+campaign={id}/dp={n}_pressure={p}/deck.inp [role=input deck]
+campaign={id}/dp={n}_pressure={p}/solver.log [role=solver log]
+campaign={id}/dp={n}_pressure={p}/kpis.json [role=results summary]
+campaign={id}/dp={n}_pressure={p}/restart_{step:\d+}.bin [optional] [multiple]
+```
+
+* A path that ends in `/` is a directory.
+* `{name}` matches any text and `{name:regex}` matches a regular expression.  Everything else must match exactly.
+* A file or directory is required, and may occur once, unless it is flagged `[optional]` or `[multiple]`.
+* `[role=...]` records what the file or directory is for.
+
+There are two ways to give a folder a layout standard:
+
+* Link the *DirectorySchemaType* to the folder with the *Schema* relationship.  The layout applies to that folder only.
+* Create a [*LayoutStandardRule*](/types/4/0438-Naming-Standards), link it to the *DirectorySchemaType* with *ImplementedBy*, and link each folder to the rule with *GovernedBy*.  The layout is shared by all of those folders.  The rule's *enforcementMode* is `enforced` (the default) or `advisory`.
+
+The **Folder Survey Service** uses the layout standard each time it surveys the folder.  Its `layoutAnalysis` request parameter controls what it does:
+
+* `VALIDATE` (the default) checks the directory if it has a layout standard, and does nothing if it has none.
+* `VALIDATE_OR_PROPOSE` also proposes a layout for a directory that has none.
+* `NONE` turns layout analysis off.
+
+When it checks a directory, the survey creates a [*DirectoryStructureAnnotation*](/types/6/0615-Schema-Extraction) with the *conformanceScore*: the percentage of the files and directories checked that conform.  The violations are listed in its *jsonProperties*.  There are four types:
+
+| Violation | Meaning |
+|---|---|
+| `MISSING_REQUIRED` | A required file or directory is not there. |
+| `UNEXPECTED_FILE` | A file does not match any pattern for its directory. |
+| `UNEXPECTED_DIRECTORY` | A directory does not match any pattern.  It is reported once and its contents are not checked. |
+| `TOO_MANY` | More than one file or directory matches a pattern that is not flagged `[multiple]`. |
+
+Files whose names start with a dot are ignored.  The contents of a directory are checked only if the layout describes them.
+
+If the layout is enforced - it is linked through a rule whose *enforcementMode* is not `advisory` - the survey also creates a [*PathViolationAnnotation*](/types/6/0690-Request-For-Action) for each violation.  This is a request for action that names the rule, the offending path and the expected pattern.  The `maxPathViolations` request parameter (default 100) limits how many are created; every violation still counts in the score.  A layout that is attached directly to the folder with no rule, or with an advisory rule, produces the score and the list of violations only.
+
+### Proposing a layout
+
+With `layoutAnalysis` set to `VALIDATE_OR_PROPOSE`, a directory with no layout standard is examined to see what layout it follows.  The survey groups the directories that sit in the same place in the tree and have the same kind of name (for example `run_001`, `run_002`, ...), finds the set of files and directories that most of them share, and writes that as a template in the *proposedTemplate* of a *DirectoryStructureAnnotation*.  The *homogeneity* is the percentage of those directories that share the structure, and the directories that differ are listed in *jsonProperties*.  The annotation's *confidence* is the homogeneity, reduced when there are fewer than five directories to compare.
+
+A proposal is for a steward to review.  Nothing is checked against it until it is adopted as the folder's layout standard.
+
+### Adopting a proposed layout
+
+The **Adopt Directory Layout** governance action service turns a proposal into the folder's layout standard.  It is run with the `adopt-directory-layout` request type of the *FileGovernance* engine in the [Files content pack](/content-packs/files-content-pack/overview).  The action target is the folder, in which case its most recent proposal is used, or the *DirectoryStructureAnnotation* that holds the proposal.
+
+| Request parameter | Effect |
+|---|---|
+| `enforcementMode` | If set (`enforced` or `advisory`), a *LayoutStandardRule* with this mode is created for the layout and the folder is linked to it with *GovernedBy*.  Other folders can then be linked to the same rule.  If not set, the layout is attached to the folder alone and is advisory. |
+| `minimumHomogeneity` | The lowest homogeneity (0-100) that a proposal must have to be adopted.  The default is 0. |
+| `layoutTemplate` | A layout template to adopt in place of the proposal.  Use it when the steward has corrected the proposal. |
+
+The service produces one of these guards:
+
+| Guard | Meaning |
+|---|---|
+| `layout-adopted` | The layout is now the folder's layout standard.  In a governance action process, the new *DirectorySchemaType* is passed to the next step as the `directoryLayout` action target, and any new rule as `layoutStandardRule`. |
+| `no-proposed-layout` | No layout has been proposed for the folder and none was supplied. |
+| `homogeneity-too-low` | The proposal's homogeneity is lower than `minimumHomogeneity`. |
+| `layout-already-defined` | The folder already has a layout standard.  It is not changed. |
+| `invalid-request-parameter` | A request parameter could not be used.  Nothing is changed. |
+| `invalid-action-target-type` | The action target is not a folder or a proposed layout. |
+| `no-targets-detected` | No action target was supplied. |
+
+The next survey of the folder checks it against the adopted layout.
 
 ## Controlling who can see newly catalogued files
 

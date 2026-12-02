@@ -325,6 +325,19 @@ Zones are set when a file is catalogued.  If the zones of a folder are changed l
 
 Each new file is linked to the folder for the directory that holds it with a [*NestedFile*](/types/2/0220-Files-and-Folders) relationship, and each new folder is linked to its parent folder with *FolderHierarchy*.  The catalog therefore shows the same tree as the file system.  The connector follows these links to find the files and directories that have been removed, so that their assets are archived or deleted when it next refreshes.
 
+## One identity for files seen from many machines
+
+Shared storage is often mounted in a different place on each machine that uses it: `/srv/hpc` on the machine that writes the files, `/mnt/hpc` on a workstation, `/data` inside a container.  The catalog needs one asset for each file, and the lineage and survey results from every machine attached to it.  Egeria does this by recording a *canonical path name* that does not depend on any machine's mount point.
+
+* Catalogue a [*FileSystem*](/types/0/0056-Resource-Managers) for the storage, with its `canonicalMountPoint` (the start of the path names to use in the catalog) and its `localMountPoint` (where the machine running the connector mounts it).  The same two values can be set as configuration properties of the files integration connectors.
+* The *Data Files Monitor Integration Connector* records the canonical path name of each file, folder and compound asset in both `pathName` and `resourceName`, and the OpenLineage namespace in `namespacePath`.  The namespace is `file` unless the connector's `openLineageNamespace` configuration property says otherwise.  Together, `namespacePath` and `resourceName` are the element's OpenLineage identity.
+* The *Folder Survey Service* writes the path names in its survey reports beneath the `pathName` of the folder it is surveying, so a survey run on any machine describes the files by their canonical path names.
+* The [Open Lineage Cataloguer](/egeria-solutions/leveraging-open-lineage/overview) attaches lineage to the catalogued file when an event names it by its namespace and canonical path name.  Producers that report the path name that their own machine sees are also matched: set the cataloguer's `fileMatching` configuration property to `fileSystem` and it maps their path names through the mount points of the catalogued file systems.
+
+This is the recommended pattern for a file estate that is shared between machines.  The result is one asset, and one node in the lineage graph, for each file.
+
+A job often reads or writes a file inside a [compound asset](#treating-many-files-as-one-data-set), such as one chunk of a Zarr store.  The chunk is not catalogued, so the cataloguer attaches the lineage to the `DataFileCollection` for the compound asset and adds the path of the chunk to the *innerPaths* attribute of the lineage relationship.  Set its `bindToCompoundAssets` configuration property to `false` to catalogue each such file instead.
+
 ## Connectors for working with Files
 
 Files provide storage for many types of data.  They are organized into folders (also known as directories on some operating systems).  Some connectors work with any type of file.  Other connectors are able to understand the content of specific types of file formats and so these connectors are organized by file type.

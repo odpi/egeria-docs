@@ -16,6 +16,11 @@ Profiling analysis looks at the different aspects of the resource and summarizes
 
 An annotation capturing digital resource fingerprint information.
 
+* *changeFingerprint* - a hash of the names, sizes and last modified times of the files and directories in a digital resource.  It is the same in two surveys if nothing has been added, removed, renamed, resized or rewritten.  The files are not opened, so it is a change detector and not a hash of their content.  A content hash is recorded in the *fingerprint* property of the element for the digital resource.
+* *changeFingerprintAlgorithm* - how the change fingerprint was calculated, for example `MerkleTree(name,size,lastModified)/SHA-256`.
+
+The folder survey uses change fingerprints to [survey only what has changed](/egeria-solutions/leveraging-files/overview/#surveying-only-what-has-changed).
+
 ## ResourceProfileAnnotation entity
 
 A collection of properties that characterize an aspect of a resource.

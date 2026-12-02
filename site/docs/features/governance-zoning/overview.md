@@ -127,6 +127,14 @@ Below is an example of the user account for the Jacquard Digital Product Loom.  
             - digital-products
 ```
 
+### Zones for files in a zoned folder
+
+The zones of an element are not inherited from the elements that it is linked to (other than its [anchor](/concepts/anchor)).  A connector that catalogues the contents of a container can pass the container's zones on the request to create each new element, so that the new element is in the right zones from the moment it is created.
+
+The [Data Files Monitor Integration Connector :material-github:](https://github.com/odpi/egeria/blob/main/open-metadata-implementation/adapters/open-connectors/integration-connectors/files-integration-connectors/README.md#governance-zones-and-parent-folders-for-new-files){ target=gh } (and the connectors that extend it) does this for files.  A new file is given exactly the zones of the nearest catalogued folder above it.  A new sub-directory is catalogued as a folder with the zones of the folder above it, before the files in it are catalogued.  The connector's `fallbackZones` configuration property supplies the zones for a file that has no catalogued folder above it, or whose folder has no zones.
+
+The default zones from the connector's user account, described above, are still added to the zones on the request.  Leave them unset for a connector that should create files with only the zones of their folder.
+
 ## Publish zone settings
 
 The user account above also shows the definition for the **publishZones**.  These are the zones that are set on an element when this user calls the `publishMetadataElement` operation of the [Metadata Expert API](/services/omvs/metadata-expert/overview).  They replace the element's current zones.

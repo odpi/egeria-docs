@@ -109,6 +109,8 @@ The file survey connectors contain the implementation of four [survey action ser
 
     It also checks the folder against its layout standard, if it has one.  See [Keeping directories to a standard layout](#keeping-directories-to-a-standard-layout).
 
+    It reports a set of files that form a single data set as one compound asset, and it does not profile again a directory that has not changed since an earlier survey.  See [Treating many files as one data set](#treating-many-files-as-one-data-set) and [Surveying only what has changed](#surveying-only-what-has-changed).
+
 * **File Survey Service** - extracts properties about a single file and classifies it using Egeria's file reference data, as described above.
 
 * **CSV Survey Service** - analyses the internals of a CSV file to determine the schema (column structure) and to profile the data in each column.
@@ -165,6 +167,73 @@ These are the same configuration properties as are used by the equivalent connec
 
 The [Liskov Data Sharing Hub Manager](/patterns/harvest-and-publish/overview/#the-liskov-data-sharing-hub-manager) keeps Parquet files catalogued and surveyed, and adds their columns to the data dictionary of a [data sharing hub](/concepts/data-sharing-hub).  This applies to a Parquet file that is a member of the hub, and to the Parquet files catalogued from a directory that is a member.  The files in a directory are matched to it using their path names - see [File System Normalization](/features/file-system-normalization/overview).
 
+
+## Treating many files as one data set
+
+Some data sets are stored as many files.  An OpenFOAM simulation case is a directory with `constant`, `system` and time directories.  A Zarr store is a directory with a file for each chunk of each array.  An XDMF file is of no use without the HDF5 file beside it.  Catalogued file by file, one of these becomes hundreds of `DataFile` assets that mean nothing on their own.
+
+A *compound asset* is a directory, or a group of files in the same directory, that is treated as a single data set.  Egeria recognizes compound assets with *compound asset rules*.  The survey and cataloguing connectors share the rules, so they agree on what is a compound asset.
+
+* The **Folder Survey Service** reports each compound asset in one *Compound Asset* annotation.  It names the rule, records what the rule found (the *fold evidence*), and gives the number of files and directories inside the compound asset, their total size and the time of the latest change.  The survey does not go any further into the compound asset, so its files are not classified or profiled individually.  They are included in the totals for the surveyed folder, which also gives the number of compound assets and the number of files inside them.
+* The **Data Files Monitor Integration Connector** catalogues each compound asset as one [`DataFileCollection`](/types/2/0220-Files-and-Folders).  The files inside it are not catalogued.  The data set's `resourceName` is the path name of the compound asset, its `deployedImplementationType` comes from the rule, and its `additionalProperties` record the rule, the fold evidence and the counts.  It is given the governance zones of the folder above it, in the same way as a file, and is linked to that folder with a *DataSetContent* relationship.  When the files inside it change, the counts are updated.  When it is removed from the file system, the data set is archived or deleted.
+
+When one compound asset is inside another, the outer one is used.  For example, a Zarr store in the `postProcessing` directory of an OpenFOAM case is part of the case.  The surveyed, or monitored, directory itself is never treated as a compound asset.
+
+### Compound asset rules
+
+There are five types of rule.
+
+| Rule type | Recognizes | Conditions |
+|---|---|---|
+| `directorySignature` | A directory that holds particular directories. | `requiredDirectories`, `anyOfDirectories` |
+| `marker` | A directory that holds a marker file. | `requiredFiles`, `anyOfFiles` |
+| `suffix` | A directory whose name follows a pattern. | `directoryNamePattern` |
+| `manifest` | A directory that holds a manifest file describing the files packaged with it. | `requiredFiles`, `anyOfFiles` |
+| `siblingPairing` | A file and the files of the same name, with other file extensions, beside it. | `primaryExtension`, `companionExtensions` |
+
+Any rule for a directory may combine `directoryNamePattern`, `requiredDirectories`, `anyOfDirectories`, `requiredFiles` and `anyOfFiles`.  Each is a comma-separated list of patterns, where `*` matches any characters, `?` matches one character and `[0-9]` matches one of a range of characters.  Every pattern in a `required...` condition, and at least one pattern in an `anyOf...` condition, must match the name of a file or directory directly inside the directory.  A rule may also give the `deployedImplementationType` for the data set.
+
+The [Files Content Pack](/content-packs/files-content-pack/overview) supplies a starter set of rules:
+
+| Rule | Type | Recognizes |
+|---|---|---|
+| `openfoam-case` | `directorySignature` | A directory with `constant` and `system` directories and at least one time directory, such as `0`. |
+| `zarr-v3-store` | `marker` | A directory with a `zarr.json` file. |
+| `zarr-v2-store` | `marker` | A directory with a `.zgroup`, `.zarray` or `.zmetadata` file. |
+| `zarr-directory` | `suffix` | A directory whose name ends in `.zarr`. |
+| `delta-lake-table` | `directorySignature` | A directory with a `_delta_log` directory. |
+| `ro-crate` | `manifest` | A directory with a `ro-crate-metadata.json` file. |
+| `frictionless-data-package` | `manifest` | A directory with a `datapackage.json` file. |
+| `xdmf-hdf5-pair` | `siblingPairing` | A `.xdmf` file with a `.h5` or `.hdf5` file of the same name. |
+
+The rules are stored in open metadata as [valid metadata values](/guides/planning/valid-values/overview) for the property name `compoundAssetRule`.  The preferred value is the name of the rule and the conditions are its additional properties.  To add a rule for everyone, add a valid metadata value.  The rules are used in name order, and the first rule that matches is used.
+
+To add a rule for one survey, or one cataloguer, use `compoundAssetRules`.  This is a request parameter of the folder survey and a configuration property of the Data Files Monitor Integration Connector (for the connector or for one catalog target).  It holds one rule per line, or rules separated by `|`.  A rule with the same name as a stored rule replaces it.
+
+```
+mesh-case: ruleType=directorySignature; requiredDirectories=mesh,results; deployedImplementationType=Mesh Case
+```
+
+To turn folding off, set `compoundAssetFolding` to `NONE` in the same place.  Every file is then surveyed, or catalogued, individually.
+
+## Surveying only what has changed
+
+A survey of a large directory tree takes time, and most of the tree is usually the same as it was the last time.  The Folder Survey Service records a *change fingerprint* for the surveyed folder and for the directories beneath it, and uses the fingerprints from earlier surveys to skip the directories that have not changed.
+
+* The change fingerprint of a directory is a hash of the names, sizes and last modified times of its files, and the names and fingerprints of its directories.  It is the same in two surveys only if nothing beneath the directory has been added, removed, renamed, resized or rewritten.
+* Each fingerprint is recorded in a [*FingerprintAnnotation*](/types/6/0620-Resource-Profiling) with the annotation type *Change Fingerprint*.  The fingerprint is in `changeFingerprint` and the way it was calculated is in `changeFingerprintAlgorithm`.  The profile of the directory is kept with it.
+* When a later survey finds a directory with the same change fingerprint, it takes the directory's profile from the earlier survey.  It does not classify or measure the files again.
+* Two surveys of an unchanged folder report exactly the same annotations.  The [Liskov Data Sharing Hub Manager](/patterns/harvest-and-publish/overview/#the-liskov-data-sharing-hub-manager) relies on this to survey a folder less often while it is not changing.
+* The audit log message `SURVEY-ACTION-SERVICE-0019` gives, for each survey, the number of directories that were checked, the number that were unchanged and the number of files in them.
+
+The files are not opened, so the fingerprint is quick to calculate.  It is a change detector and nothing more.  It is not a hash of the content of the files, and it is not evidence that a file has not been altered: a file that is rewritten with content of the same length, and has its last modified time put back, has the same change fingerprint.  A hash of the content of a file or data value belongs in its `fingerprint` property.
+
+The survey is controlled by two request parameters:
+
+* `changeDetection` is `SKIP_UNCHANGED` by default.  `FULL_RESCAN` profiles every directory again and records new fingerprints.  Use it after adding to the [file reference data](#understanding-file-content-through-egerias-file-reference-data), since the classification of a file is not part of the fingerprint.  `NONE` neither uses nor records fingerprints.
+* `changeDetectionDepth` is the number of levels of directory, beneath the surveyed folder, that have their own fingerprint.  The default is 2.  A larger value lets the survey skip smaller parts of a tree that has changed, at the cost of more annotations.
+
+Nothing is skipped when the `analysisLevel` asks for measurements of every folder or file, or for a directory whose profile was too large to keep with its fingerprint or included files that could not be read.  A profile is only used by a survey that folds compound assets with the same rules.
 
 ## Keeping directories to a standard layout
 

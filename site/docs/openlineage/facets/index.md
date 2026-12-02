@@ -5,12 +5,14 @@
 
 The [Open Lineage standard](https://github.com/OpenLineage/OpenLineage/blob/main/spec/OpenLineage.md) lets any producer add its own *custom facets* to an event, alongside the standard ones.  A custom facet is keyed `{prefix}_{name}`, and it carries a `_schemaURL` that points to an immutable, versioned JSON schema describing it.
 
-Egeria defines two custom run facets.  Both use the `egeria` prefix, and their schemas are published here:
+Egeria defines four custom run facets.  They use the `egeria` prefix, and their schemas are published here:
 
 | Facet key                       | Schema                                                                                                  | Purpose                                                                                     |
 |---------------------------------|---------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------|
 | `egeria_governanceAction`       | [EgeriaGovernanceActionRunFacet.json](/openlineage/facets/1-0-0/EgeriaGovernanceActionRunFacet.json)             | Describes the Egeria governance action (engine action) that a run represents.              |
 | `egeria_informationSupplyChain` | [EgeriaInformationSupplyChainRunFacet.json](/openlineage/facets/1-1-0/EgeriaInformationSupplyChainRunFacet.json) | Names the [information supply chains](/concepts/information-supply-chain) that a run is part of. |
+| `egeria_runRetry`               | [EgeriaRunRetryRunFacet.json](/openlineage/facets/1-0-0/EgeriaRunRetryRunFacet.json)                             | Says that a run is another attempt at an earlier run, and which earlier results it replaces. |
+| `egeria_parametricSweep`        | [EgeriaParametricSweepRunFacet.json](/openlineage/facets/1-0-0/EgeriaParametricSweepRunFacet.json)               | Says which parameter study a run belongs to, and which design point it evaluates.           |
 
 Published schema versions are never changed.  A change to a facet is published as a new version in a new folder, and the version is part of each facet's `_schemaURL`.
 
@@ -86,6 +88,74 @@ Schema URL: `https://egeria-project.org/openlineage/facets/1-1-0/EgeriaInformati
 The Open Lineage Cataloguer tags the lineage relationships that it creates from the event (for example *DataFlow* and *DataMapping*) with these information supply chains.  The lineage relationships are multi-link, so it creates each relationship once for each supply chain.  It does the same when it links a physical data asset to its abstractions with *DataSetContent*.  If a run has no `egeria_informationSupplyChain` facet, the cataloguer uses the `iscQualifiedName` from the `egeria_governanceAction` facet, if one is present.
 
 [Version 1-0-0](/openlineage/facets/1-0-0/EgeriaInformationSupplyChainRunFacet.json) of this facet has `iscQualifiedName` only.  Events that use it are still accepted.
+
+
+## egeria_runRetry
+
+Any producer can add this facet to a run that is another attempt at the work of an earlier run: a retry after a failure, a restart from a checkpoint, or a restatement of results.
+
+| Property             | Description                                                                                                                             |
+|----------------------|-----------------------------------------------------------------------------------------------------------------------------------------|
+| `priorRunId`         | Run id of the earlier run that this run is another attempt at.                                                                          |
+| `priorJobNamespace`  | Namespace of the job of the earlier run.  Only needed when it is not the job of this run.                                               |
+| `priorJobName`       | Name of the job of the earlier run.  Only needed when it is not the job of this run.                                                    |
+| `attempt`            | Number of this attempt.  The first attempt is 1, so the first retry is 2.                                                               |
+| `reason`             | Reason for the new attempt.                                                                                                             |
+| `supersededDatasets` | The datasets written by earlier runs that this run's results replace.  Each has a `namespace` and `name`, and may have its own `reason`. |
+
+Schema URL: `https://egeria-project.org/openlineage/facets/1-0-0/EgeriaRunRetryRunFacet.json#/$defs/EgeriaRunRetryRunFacet`
+
+```json
+"egeria_runRetry": {
+  "_producer": "https://example.com/producer",
+  "_schemaURL": "https://egeria-project.org/openlineage/facets/1-0-0/EgeriaRunRetryRunFacet.json#/$defs/EgeriaRunRetryRunFacet",
+  "priorRunId": "0190a8f2-3c4d-7e5f-8a9b-0c1d2e3f4a5b",
+  "attempt": 2,
+  "reason": "non-convergence after 500 iterations",
+  "supersededDatasets": [
+    { "namespace": "file", "name": "/studies/thickness/17/attempt-1/results.h5" }
+  ]
+}
+```
+
+When the Open Lineage Cataloguer receives an event with this facet:
+
+* It records the prior run, attempt and reason in the *additionalProperties* of the run, if runs are catalogued.
+* If both runs are catalogued, it links the earlier run to this run with a *ControlFlow* relationship whose *guard* is `RETRY`.
+* When the run's `COMPLETE` event arrives, it attaches the [*Superseded*](/types/0/0010-Base-Model/#superseded-classification) classification to the element that represents each of the `supersededDatasets`.  A retry that fails supersedes nothing.
+
+See [Retries, superseded results and parameter studies](/egeria-solutions/leveraging-open-lineage/overview/#retries-superseded-results-and-parameter-studies).
+
+
+## egeria_parametricSweep
+
+Any producer can add this facet to a run that evaluates one design point of a parameter study - a set of runs of the same job that each use a different combination of parameter values.
+
+| Property           | Description                                                                 |
+|--------------------|-----------------------------------------------------------------------------|
+| `sweepName`        | Name of the parameter study.  Runs in the same job namespace that give the same name belong to the same study. |
+| `sweepDescription` | Description of the parameter study.                                         |
+| `designPoint`      | Identifier of the design point, within the study, that this run evaluates.  |
+| `parameters`       | The parameter values for this design point, as a map of parameter name to value. |
+
+Schema URL: `https://egeria-project.org/openlineage/facets/1-0-0/EgeriaParametricSweepRunFacet.json#/$defs/EgeriaParametricSweepRunFacet`
+
+```json
+"egeria_parametricSweep": {
+  "_producer": "https://example.com/producer",
+  "_schemaURL": "https://egeria-project.org/openlineage/facets/1-0-0/EgeriaParametricSweepRunFacet.json#/$defs/EgeriaParametricSweepRunFacet",
+  "sweepName": "thickness study",
+  "designPoint": "17",
+  "parameters": { "thickness": "1.2", "angle": "45" }
+}
+```
+
+The Open Lineage Cataloguer creates a [*ParametricSweep*](/types/2/0265-Analytics-Assets) collection for the study and adds the run to it, or the job's process if runs are not catalogued.  The parameter values are recorded with the run, along with those from the standard `executionParameters` run facet.
+
+
+## Using a producer's own facets
+
+A producer that already adds facets of its own with the same properties as `egeria_runRetry` or `egeria_parametricSweep` does not need to change.  List the names of its facets in the `runRetryFacetNames` and `parametricSweepFacetNames` configuration properties of the Open Lineage Cataloguer.  Egeria's facet is used if a run has both.
 
 
 ## Related information

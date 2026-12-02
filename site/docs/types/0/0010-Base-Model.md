@@ -312,4 +312,17 @@ Finally, the *Memento* classification identifies that the Referenceable entity i
 * *archiveMethod* - Name of method that created this classification.
 * *archiveProperties* - Properties to locate the real-world counterpart in the archive.
 
+## Superseded classification
+
+The *Superseded* classification identifies that the Referenceable entity it is attached to describes something that has been replaced - for example, the results from a failed run of a simulation that has since been re-run.  The entity is retained, with its relationships, so that the history is not lost.  The time when it was superseded is the start of the classification's effectivity (*effectiveFrom*).
+
+* *supersededBy* - Unique identifier of the element that replaces this one, or that is responsible for replacing it (such as the process run that produced the new results).
+* *reason* - Why the element was superseded.
+
+A query that should only return current elements lists *Superseded* in its `skipClassifiedElements` option.  This option is also honoured when a lineage graph is retrieved: the graph stops at a superseded element.
+
+!!! info "Further information on the use of Superseded"
+    * The classification is attached, updated and removed through the [Classification Explorer API](/services/omvs/classification-explorer/overview).
+    * The [Open Lineage Cataloguer](/egeria-solutions/leveraging-open-lineage/overview/#retries-superseded-results-and-parameter-studies) attaches it to the datasets that a retried run replaces.
+
 --8<-- "snippets/abbr.md"

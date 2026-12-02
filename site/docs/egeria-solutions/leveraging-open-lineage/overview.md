@@ -211,7 +211,7 @@ The templates only affect jobs and datasets that are created after the change.  
 
 #### Configuration properties
 
-The optional parts of the cataloguing are controlled by configuration properties in the connection of the cataloguer's integration connector.  They are all booleans.
+The optional parts of the cataloguing are controlled by configuration properties in the connection of the cataloguer's integration connector.
 
 | Property | Default | Controls |
 |---|---|---|
@@ -221,10 +221,43 @@ The optional parts of the cataloguing are controlled by configuration properties
 | `captureStatistics` | `true` | Annotations from the *inputStatistics*, *outputStatistics* and *dataQualityMetrics* facets in a survey report for the run. |
 | `captureDataQuality` | `true` | Annotations from the *dataQualityAssertions* and *test* facets in a survey report for the run. |
 | `updateDataScope` | `true` | The [*DataScope*](/types/2/0210-Data-Stores) classification on the data assets that the runs read and write. |
+| `escalateFailures` | `true` | A *RequestForActionAnnotation* for each run that fails or is aborted, in a survey report for the run.  See [Failed runs](#failed-runs). |
+| `fileMatching` | `ignoreHost` | How a dataset in the `file` namespace is matched to the catalogued files, folders and data sets: `ignoreHost`, `fileSystem` or `hostName`. |
+| `parameterMaterialization` | `perParameter` | How the parameter values of a run are recorded as data values when runs are catalogued: `perParameter`, `composite` or `none`.  See [Retries, superseded results and parameter studies](#retries-superseded-results-and-parameter-studies). |
+| `runRetryFacetNames` | | A comma-separated list of the names of a producer's own run facets that have the same properties as `egeria_runRetry`. |
+| `parametricSweepFacetNames` | | A comma-separated list of the names of a producer's own run facets that have the same properties as `egeria_parametricSweep`. |
+
+#### Failed runs
+
+A run that ends with a `FAIL` or `ABORT` event is counted in the *RunMetrics* classification of its job's process (`FAIL` events only).  So that a failure is not missed, the cataloguer also creates a *RequestForActionAnnotation* for it, in a survey report for the run.
+
+* The annotation's summary carries the error message from the *errorMessage* run facet.  Its *actionProperties* hold the run id, the job, the event time, the error message, the programming language, the start of the stack trace and the task counts from the *extractionError* facet.
+* The annotation is linked to the job's process with a *RequestForActionTarget* relationship named `failedJob`, and to the run (if runs are catalogued) with one named `failedRun`.  The failure is visible whether or not runs are catalogued.
+* The annotation type is `OpenLineage Failed Run` or `OpenLineage Aborted Run`.
+* Runs of Egeria's own governance action processes are not escalated, because their failures are already recorded by their engine actions.
+
+Set `escalateFailures` to `false` to turn this off.
+
+#### Retries, superseded results and parameter studies
+
+Compute-heavy work, such as engineering simulation, re-runs a job until it succeeds, and runs the same job many times with different parameter values.  Egeria defines two custom run facets for a producer to describe this: [`egeria_runRetry`](/openlineage/facets/#egeria_runretry) and [`egeria_parametricSweep`](/openlineage/facets/#egeria_parametricsweep).
+
+* **Retries** - a run with the `egeria_runRetry` facet names the earlier run that it is another attempt at.  When runs are catalogued, the earlier run is linked to the retry with a *ControlFlow* relationship whose *guard* is `RETRY`, so the chain of attempts can be followed.
+* **Superseded results** - the facet can also list the datasets, written by earlier attempts, that the retry's results replace.  When the retry completes, the element for each of these datasets is given the [*Superseded*](/types/0/0010-Base-Model/#superseded-classification) classification, naming the run that replaced it.  Nothing is deleted.  A query that should only see current results asks for elements with the *Superseded* classification to be skipped (`skipClassifiedElements`).  A lineage graph requested this way stops at a superseded element.
+* **Parameter studies** - a run with the `egeria_parametricSweep` facet names the study it belongs to and the design point it evaluates.  The cataloguer creates a [*ParametricSweep*](/types/2/0265-Analytics-Assets) collection for the study, and adds each run to it (or the job's process, if runs are not catalogued).
+* **Parameters** - the parameter values of a run are taken from the standard *executionParameters* run facet and from the `parameters` of the `egeria_parametricSweep` facet.  They are always recorded in the *additionalProperties* of the run.  When runs are catalogued, they are also recorded as [data values](/types/2/0208-Data-Values) linked to the run by *ProcessingVariable* relationships.  The `parameterMaterialization` configuration property sets how:
+
+    | Value | Data values created | Use when |
+    |---|---|---|
+    | `perParameter` (default) | One *LiteralDataValue* for each distinct value of each parameter in a job namespace, shared by every run that used it. | The runs that used a particular value need to be found from the value. |
+    | `composite` | One *LiteralDataValue* for each run, holding all of its parameter values in *dataValueMap*. | Runs have many parameters, or values rarely repeat. |
+    | `none` | None. | The values in the run's *additionalProperties* are enough. |
+
+A producer that already adds its own facets with the same properties can keep them: name them in the `runRetryFacetNames` and `parametricSweepFacetNames` configuration properties.
 
 #### Governance action runs and information supply chains
 
-Egeria defines two custom run facets, described in [Egeria's Open Lineage Facets](/openlineage/facets):
+Egeria defines two custom run facets for its own governance, described in [Egeria's Open Lineage Facets](/openlineage/facets):
 
 * **`egeria_governanceAction`** is added by the Governance Action Open Lineage connector to the events it creates for Egeria's own [engine actions](/concepts/engine-action).  A run with this facet is not catalogued as a new job.  Instead its lineage is attached to the [governance action process](/concepts/governance-action-process) that the run is part of.  Provisioning services connect their own lineage to this same element, so the lineage from every run of the process meets there.  The *RunMetrics* classification is kept on the [process step](/concepts/governance-action-process-step), because each step runs separately.  The governance action process instance represents the run, so the *catalogRuns* and *catalogRunLineage* options do not apply to these runs.
 * **`egeria_informationSupplyChain`** can be added by any producer - for example [Apache Airflow](/egeria-solutions/leveraging-apache-airflow/overview) - to name the [information supply chains](/concepts/information-supply-chain) that the run belongs to - one in `iscQualifiedName`, or several in `iscQualifiedNames`.
@@ -260,6 +293,8 @@ Three [Lovelace services :material-github:](https://github.com/odpi/egeria/tree/
 | **Profile OpenLineage Runs**           | The START, COMPLETE, FAIL and ABORT events of each job's runs.            | The run profile in the *additionalProperties* of the process's [*RunMetrics*](/types/2/0215-Software-Components) classification: runs per day, failure rate, the mean, median and range of the interval between runs, how regular that interval is and an inferred schedule (such as HOURLY or DAILY), typical and worst-case duration, and the mean data volume per run.  |
 | **Refine OpenLineage Data Scope**      | The writes (with lifecycle, subset and statistics facets) and reads of each dataset. | The [*DataScope*](/types/2/0210-Data-Stores) classification of the asset: whether the store is REPLACED, PARTITIONED or APPENDED by its writers, the data collection window (restarted at the latest rebuild, or extended back to the earliest known write), and the rates of writes and reads.                                                     |
 | **Summarise OpenLineage Data Quality** | The data quality assertions of each dataset and the tests of each job.    | A survey report per dataset (and per job) holding a *QualityAnnotation* per quality dimension whose score is the pass rate over the window, plus an overall pass rate, so that the current quality of a dataset can be read without scanning the run history.                                                                              |
+
+For jobs whose runs carry the `egeria_runRetry` facet, **Profile OpenLineage Runs** also records the retry rate, the highest attempt number, the time spent in runs that were later retried (in total and as a share of all run time) and the number of failed runs that were never retried.  For jobs whose runs carry the `egeria_parametricSweep` facet, it records the number of design points and the number that were abandoned - those whose runs all failed or were aborted.
 
 The services are supplied in the Open Lineage content pack, so a deployment that loads the pack for the connectors has them available to Babbage as well.  Running the cataloguer without the analysis services still gives complete lineage and current values; running the analysis services without the cataloguer still works for processes and assets that are already catalogued, but nothing new is created.
 

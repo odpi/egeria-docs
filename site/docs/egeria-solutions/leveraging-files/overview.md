@@ -164,6 +164,21 @@ These are the same configuration properties as are used by the equivalent connec
 The [Liskov Data Sharing Hub Manager](/patterns/harvest-and-publish/overview/#the-liskov-data-sharing-hub-manager) keeps Parquet files catalogued and surveyed, and adds their columns to the data dictionary of a [data sharing hub](/concepts/data-sharing-hub).  This applies to a Parquet file that is a member of the hub, and to the Parquet files catalogued from a directory that is a member.  The files in a directory are matched to it using their path names - see [File System Normalization](/features/file-system-normalization/overview).
 
 
+## Controlling who can see newly catalogued files
+
+A directory often holds files that only some people should see.  When the folder for that directory is catalogued in one or more [governance zones](/features/governance-zoning/overview), the files that the *Data Files Monitor Integration Connector* catalogues beneath it are created in the same zones.
+
+* The connector looks for the nearest catalogued folder above the new file.  It starts with the directory that holds the file and works up the directory tree.
+* If that folder has zones, the new file is given exactly those zones.
+* A directory beneath the monitored directory that is not yet catalogued is catalogued first, as a `FileFolder` with the zones of the folder above it.  A job that writes its results to a new sub-directory of a restricted directory, such as `postproc_attempt=02`, does not need to catalogue the sub-directory: the connector creates its folder in the zones of the restricted folder above, and then catalogues the files in the same zones.
+* If there is no catalogued folder above the file, or it has no zones, the connector uses the zones from its `fallbackZones` configuration property.  This can be set for the connector as a whole, or for one catalog target.
+
+The zones are set by the request that creates the `DataFile` asset.  There is no time when the file is in the catalog but visible outside of its zones.
+
+Zones are set when a file is catalogued.  If the zones of a folder are changed later, for example when it is published, the zones of the files that are already catalogued do not change with it.
+
+Each new file is linked to the folder for the directory that holds it with a [*NestedFile*](/types/2/0220-Files-and-Folders) relationship, and each new folder is linked to its parent folder with *FolderHierarchy*.  The catalog therefore shows the same tree as the file system.  The connector follows these links to find the files and directories that have been removed, so that their assets are archived or deleted when it next refreshes.
+
 ## Connectors for working with Files
 
 Files provide storage for many types of data.  They are organized into folders (also known as directories on some operating systems).  Some connectors work with any type of file.  Other connectors are able to understand the content of specific types of file formats and so these connectors are organized by file type.

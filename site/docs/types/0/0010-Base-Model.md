@@ -66,6 +66,19 @@ The *DeploymentStatus* shows the status of digital resources as they are develop
 
 It is used in *Infrastructure* and [DigitalProduct](/types/7/0710-Digital-Products) entities.
 
+## SealStatus enumeration
+
+The *SealStatus* enumeration records what the last verification of sealed content found.
+
+| Enumeration     | Value | Name           | Description                                                                                                                                 |
+|-----------------|-------|----------------|---------------------------------------------------------------------------------------------------------------------------------------------|
+| INTACT          | 0     | Intact         | The members of the sealed content are all present and are as they were when the content was sealed.                                         |
+| CHANGED         | 1     | Changed        | A member of the sealed content, or the manifest that describes it, is different from when the content was sealed, or a member has been added. |
+| MISSING_MEMBERS | 2     | MissingMembers | One or more of the members of the sealed content can not be found.                                                                          |
+| NOT_VERIFIED    | 99    | NotVerified    | The sealed content has not been compared with its manifest, or the comparison could not be completed.  This is the default.                 |
+
+It is used in the [*Sealed*](#sealed-classification) classification.
+
 ## OpenMetadataRoot entity
 
 *OpenMetadataRoot* is the root entity (super-type) for all open metadata entity types.  It has the following attribute:
@@ -357,5 +370,28 @@ A query lists the relevance classes that it does not want in its `skipContentRel
     * The classification is attached, updated and removed through the [Classification Explorer API](/services/omvs/classification-explorer/overview).
     * The [Data Files Monitor Integration Connector](/egeria-solutions/leveraging-files/overview/#separating-the-content-that-matters-from-the-clutter) assigns it to the files that it catalogues.
     * [*GeneratedTarget*](/types/2/0280-Software-Development-Assets) identifies one particular kind of generated content: the output of a build.
+
+## Sealed classification
+
+The *Sealed* classification is the evidence that the content described by the Referenceable entity it is attached to - a file, or the files in a directory - was sealed: recorded as it was at a point in time, and not expected to change again.  Approved simulation results, a released data set and the inputs to a regulatory submission are examples.
+
+The members of the sealed content are listed in a *manifest*, with the size, last modified time and content hash of each one.  The manifest is a file kept outside the sealed content.  The classification says where it is, and holds its hash, so that neither the content nor the manifest can be changed without it showing.
+
+* *sealedTime* - When the content was sealed.
+* *sealedBy* - The person, team or engine that sealed it.
+* *manifestReference* - Where to find the manifest.
+* *manifestFingerprint* - The hash of the manifest.
+* *fingerprintAlgorithm* - The algorithm used for the manifest fingerprint and for the content hashes in the manifest (`SHA-256`).
+* *lastVerifiedTime* - When the content was last compared with its manifest.
+* *lastVerifiedBy* - The person, team or engine that last compared them.
+* *verificationLevel* - How thorough that comparison was: `QUICK` compares the names, sizes and last modified times of the members; `FULL` also compares their content hashes.
+* *sealStatus* - What that comparison found, from the [*SealStatus*](#sealstatus-enumeration) enumeration.
+
+A change to sealed content is not routine change.  It is reported as a high severity integrity finding: a *Broken Seal* [*RequestForActionAnnotation*](/types/6/0690-Request-For-Action) linked to the sealed element.
+
+!!! info "Further information on the use of Sealed"
+    * The file and folder surveys [seal content and verify it](/egeria-solutions/leveraging-files/overview/#sealing-results-that-must-not-change).
+    * The classification can also be attached, updated and removed through the [Classification Explorer API](/services/omvs/classification-explorer/overview), for content that is sealed by another tool.
+    * *Sealed* says that the content has not changed.  [*Retention*](/types/4/0422-Governed-Data-Classifications) says how long it must be kept.  The [*fingerprint*](#referenceable-entity) of an element is the hash of its content now; the seal is the proof of what it was.
 
 --8<-- "snippets/abbr.md"

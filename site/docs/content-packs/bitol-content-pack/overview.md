@@ -28,7 +28,40 @@ The pack defines the *BitolIntegrationGroup* (`Egeria:IntegrationGroup:Bitol`), 
 
 The files receiver and the file store also catalog the files they read and write as data assets with the ODCS or ODPS deployed implementation type, linked to the catalogued agreement or digital product as a *Bitol Document* resource.  No catalog targets are attached to any of the connectors in the content pack.
 
-The pack defines no governance engines, technology types or templates of its own.
+The pack defines no governance engines or technology types of its own.
+
+## Enforcing a data contract
+
+The pack adds the *ODCS Contract Evaluator* governance action service to the *Stewardship* governance engine from the [Core Content Pack](/content-packs/core-content-pack/overview), with the request type `evaluate-data-contract`.  The evaluator checks an asset against its data contract as the contract is catalogued in open metadata.  It does not open the asset's data.  It compares the contract's schema and quality rules with what is already known about the asset: the values and declared fields in the annotations from its [surveys](/concepts/survey-report), and the data values linked to it.
+
+The evaluator finds the contract from the `contract` action target, the `contractGUID` or `contractId` request parameter, or the agreement that the asset - or a folder or data set that it belongs to - is an [agreement item](/types/7/0711-Agreements) of.  Its output [guard](/concepts/guard) is one of:
+
+| Guard | Meaning |
+|---|---|
+| `contract-passed` | Every check that could be made was passed.  A rule with `warning` or `info` severity that fails is reported, but does not fail the contract. |
+| `contract-business-violation` | A measured value breaks a quality rule of `error` severity, or is outside the minimum or maximum that the contract gives for it. |
+| `contract-critical-drift` | The shape of the data differs from the contract: a value is in a different unit, a field has a different type, or a required or critical field is missing.  Drift takes precedence over a violation because a value in the wrong unit can not be compared with a limit. |
+| `contract-not-found` | No contract was found for the asset. |
+| `contract-not-measured` | There is a contract, but nothing is known about the asset that it can be checked against.  Survey the asset first. |
+
+Units are compared exactly and are not converted.  Each finding is written to the audit log, and the `contractName`, `contractResult` and `contractFindings` request parameters are passed to the steps that follow.
+
+The pack also has the `Egeria::EnforceDataContractProcess` [governance action process](/concepts/governance-action-process), which keeps an asset that breaks its contract away from its consumers until a steward has dealt with it.  Start it with the asset as the `newAsset` action target and the unique identifier of the steward in the `stewardGUID` request parameter.  Its steps run in the *Stewardship*, *AssetOnboarding* and *EgeriaWatchdog* engines from the Core Content Pack, so the [engine host](/concepts/engine-host) needs to be running all three.
+
+1. `get-element-type` checks that the action target is an asset.
+2. `evaluate-data-contract` checks the asset against its contract.  If it passes, the process ends.
+3. `set-zone-membership` moves an asset with a violation or drift into the `quarantine` [governance zone](/concepts/governance-zone) and remembers the zones that it was in.  Use the `quarantineZones` request parameter to choose different zones.
+4. `inform-steward` creates a [to do](/concepts/to-do) for the steward from the `Egeria::DataContractFailureToDoTemplate` template.  It names the contract and lists the findings.
+5. `wait-for-steward` waits until the to do is completed.
+6. `evaluate-data-contract` checks the asset again.  If it still fails, the process returns to step 4.
+7. `set-zone-membership` returns the asset to the zones that it came from.
+8. `record-decision` records the release as a [*Decision*](/types/0/0018-Decisions).  The asset is the outcome of the decision.  The contract and the steward's to do are the evidence that was assessed, with the steward as the assessor.
+
+!!! attention "Define the quarantine zone before using it"
+    A zone that has no governance zone access control in the user directory of the metadata access store's security connector locks everyone out of the elements in it.  The `quarantine` zone is defined in the `coco-user-directory` and `egeria-user-directory` supplied with Egeria; it is visible to the metadata architects and to the governance engines and integration connectors.  If you use a different zone, or your own user directory, define the zone first and make sure that the governance engine's user is able to read and update the elements in it.
+
+!!! info "Regulated electronic signatures"
+    Where the release needs a regulated electronic signature, the signature is made and kept in the validated system.  The `signatureRecordReference` request parameter of `record-decision` records where to find that signature record in the additional properties of the decision.  The decision refers to the signature; it is not the signature.
 
 ## Solution blueprint
 

@@ -254,6 +254,7 @@ Many files carry a description of the data: a manifest that lists the files in a
 | STEP | `.step`, `.stp`, `.p21` | The file description, file name and schema from the header, and the application protocol (such as AP242) that the schema names. |
 | OpenFOAM dictionary | `controlDict`, `fvSchemes`, `fvSolution`, `blockMeshDict`, `decomposeParDict` and the property files | The `FoamFile` header, the top-level settings and the settings in each sub-dictionary. |
 | CalculiX input deck | `.inp` | Heading, the number of times each keyword is used, materials, element types, analysis procedures and included files. |
+| KPI values | `kpis.json`, `kpi.json`, `*.kpis.json`, `*.kpi.json` | Each named value, with its unit if the file gives one. |
 
 An extractor reads only the manifest or the header.  It never reads the data, and it stops when it has read its *byte budget* from a file.  It needs no extra libraries; the HDF5 extractor reads the structure of the file directly.
 
@@ -268,6 +269,8 @@ In the format metadata annotation:
 In the declared schema annotation, `schemaName` is the title of the file, `schemaType` is the format and `jsonProperties` lists each field with its container, data type, shape and description.  The schema is what the file declares.  The data is not read to check it.
 
 A file that has a matching name but is not in the format is ignored.  A file that is malformed, or that cannot be read, is reported with a note that says why; the survey carries on.  If the byte budget is used up, the description holds what was read so far, `truncated` is `true` and a note says so.  The HDF5 extractor does not read groups or attributes that are held in a fractal heap (dense storage), which some files with many objects use; it adds a note when it meets one.
+
+The KPI values extractor reads the few named results that a simulation run, experiment or pipeline writes beside its data.  Each value is in `resourceProperties` as `value.NAME`, with its unit as `unit.NAME`.  The *ODCS Contract Evaluator* reads these properties to check the file against its data contract without opening the file again - see [Enforcing a data contract](/content-packs/bitol-content-pack/overview/#enforcing-a-data-contract).
 
 The extractors are controlled by two request parameters, on both surveys:
 

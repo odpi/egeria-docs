@@ -405,6 +405,86 @@ The measurements that the *Folder Survey Service* reports for a folder, and for 
 
 A survey never invents a time.  Some file systems return zero (1 January 1970) for a modification time that they do not have.  That is ignored: reporting it would make the folder look decades old, and using the time of the survey in its place would make it look freshly changed.  When the dormancy is not established, no times are reported.  The *File Survey Service* reports `dormancyEvidence` for a single file in the same way.
 
+## Sealing results that must not change
+
+Some content is finished: the approved results of a simulation campaign, a released data set, the files behind a regulatory submission.  From then on, any change to it is a problem to be explained, not an update to be catalogued.  Egeria records this with a *seal*.
+
+Sealing a directory reads every file in it, and in the directories beneath it, and writes a *manifest*: a JSON file that lists each file with its size, last modified time and SHA-256 content hash.  The catalog entry for the directory is given the [*Sealed*](/types/0/0010-Base-Model/#sealed-classification) classification, which records when and by whom it was sealed, where the manifest is, and the hash of the manifest.  A single file is sealed in the same way.
+
+To seal content, run one of these request types from the [Files Content Pack](/content-packs/files-content-pack/overview) with the catalog entry as the action target:
+
+* `seal-folder` - seals a directory (the *Folder Survey Service* with `sealAction=SEAL`).
+* `seal-file` - seals a file (the *File Survey Service* with `sealAction=SEAL`).
+
+| Request parameter | Purpose |
+|---|---|
+| `sealManifestDirectory` | Where the manifest is written.  It must be outside the content being sealed, somewhere that later surveys can read and that the people working on the content can not write to.  The default is `seals`, beneath the working directory of the engine host. |
+| `sealElementGUID` | With `seal-folder`: seal a catalogued file, directory or [compound asset](#treating-many-files-as-one-data-set) beneath the surveyed directory, rather than the surveyed directory itself.  This is how the results of one run are sealed inside a campaign that goes on being surveyed as a whole. |
+
+The manifest is named after the catalog entry and the time of sealing.  It is written once.  The survey never writes inside the sealed content.
+
+```json
+{
+  "manifestVersion" : 1,
+  "sealedElementGUID" : "f1a8f6c8-0b0e-4a43-8f0f-1f4b1c3f8f10",
+  "rootPathName" : "/data/campaign-7/dp-003/results",
+  "algorithm" : "SHA-256",
+  "sealedTime" : "2026-12-03T19:40:12.345Z",
+  "sealedBy" : "garygeeke",
+  "memberCount" : 2,
+  "totalSize" : 48211,
+  "members" : [ {
+    "path" : "kpis.json",
+    "size" : 211,
+    "lastModified" : 1796326812000,
+    "hash" : "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+  }, {
+    "path" : "pressure/field.dat",
+    "size" : 48000,
+    "lastModified" : 1796326810000,
+    "hash" : "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae"
+  } ]
+}
+```
+
+### Every survey verifies the seal
+
+From then on, every file or folder survey that covers sealed content compares it with its manifest.  A folder survey verifies the surveyed directory, if it is sealed, and every sealed file, directory and compound asset catalogued beneath it.
+
+The `sealVerification` request parameter sets how thorough the comparison is:
+
+| Value | What is compared | Cost |
+|---|---|---|
+| `QUICK` (default) | The names, sizes and last modified times of the members, and that no file has been added. | No file is opened. |
+| `FULL` | The names and sizes, the content hash of every member, and that no file has been added. | Every file is read. |
+| `NONE` | Nothing.  The seal is left as it is. | |
+
+In both cases, the manifest itself is checked first against the hash recorded in the classification.
+
+The result is recorded in three places:
+
+* The *Sealed* classification is updated with the status, the time, who asked for the survey and the level of the verification.
+* The survey report has a *Seal Verification* annotation for each seal, with the status and the number of members checked, changed, missing and added.
+* If the seal is not intact, the survey report has a *Broken Seal* [*RequestForActionAnnotation*](/types/6/0690-Request-For-Action), linked to the sealed element with a *RequestForActionTarget* relationship named `sealedElement`.  Its `actionProperties` include `severity=high` and `findingType=integrity`; its `jsonProperties` name up to 100 of the members affected in each of `changedMembers`, `missingMembers`, `addedMembers` and `unreadableMembers`.  The audit log has message `SURVEY-ACTION-SERVICE-0024`.
+
+| Status | Meaning |
+|---|---|
+| `INTACT` | Every member is present and matches the manifest. |
+| `CHANGED` | A member is different, a file has been added, or the manifest is not the one written when the content was sealed. |
+| `MISSING_MEMBERS` | A member can not be found.  This is reported in preference to `CHANGED` when both are true; the annotation lists both. |
+| `NOT_VERIFIED` | The comparison could not be made: the manifest can not be read, or (in a full verification) a member can not be read.  This is also reported as a request for action, because removing the manifest must not be a way to silence the finding. |
+
+!!! attention "What a quick verification can and can not tell you"
+    A quick verification does not open the files.  It will not notice a file that has been rewritten with content of the same length and had its modification time put back; only a full verification will.  It will, on the other hand, report `CHANGED` for a file whose modification time is different although its content is the same - for example, after the files have been restored from a backup.  When a quick verification reports a broken seal, run a full verification to find out whether the content itself has changed.  Plan a full verification at an interval that suits the importance of the content.
+
+### A seal is never replaced by a survey
+
+Asking to seal content that is already sealed does not make a new seal: the survey gives the existing seal a full verification instead.  To seal content afresh - for example, after an authorized correction - a steward first removes the *Sealed* classification through the [Classification Explorer API](/services/omvs/classification-explorer/overview).  The removal is recorded in the history of the catalog entry, and the original manifest is left where it is.
+
+A seal is a different thing from the [change fingerprint](#surveying-only-what-has-changed) that the folder survey uses to skip unchanged directories.  The change fingerprint is a cheap way to avoid work and is expected to change.  A seal is evidence, and is expected never to.
+
+Content that is sealed by another tool can be given the *Sealed* classification through the Classification Explorer API.  Egeria's surveys verify it if its `manifestReference` is a manifest file in the format above.
+
 ## Separating the content that matters from the clutter
 
 Most of the files in a working directory tree are not the content it exists to hold.  They are logs, checkpoints, temporary files, backups and build output.  The *Data Files Monitor Integration Connector* attaches a [*ContentRelevance*](/types/0/0010-Base-Model/#contentrelevance-classification) classification to the files that it recognizes as one of these, so that searches and lineage graphs can leave them out.

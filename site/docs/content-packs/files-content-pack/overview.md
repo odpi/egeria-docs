@@ -19,7 +19,7 @@ Three further connectors are pre-configured to catalog the directories of Egeria
 
 ## Reference data
 
-The pack defines the reference data used to recognise files: 115 file types, 107 file extensions and 14 specific file names (such as `pom.xml`, `build.gradle` and `Dockerfile`), linked to each other and to the technology types defined in the Core Content Pack.  These are listed under [file type](/concepts/file-type).  It also defines 18 annotation types used in the file and folder survey reports, and the 8 starter [compound asset rules](/egeria-solutions/leveraging-files/overview/#compound-asset-rules) that recognize a data set stored as many files, such as an OpenFOAM case or a Zarr store.
+The pack defines the reference data used to recognise files: 115 file types, 107 file extensions and 14 specific file names (such as `pom.xml`, `build.gradle` and `Dockerfile`), linked to each other and to the technology types defined in the Core Content Pack.  These are listed under [file type](/concepts/file-type).  It also defines 22 annotation types used in the file and folder survey reports, and the 8 starter [compound asset rules](/egeria-solutions/leveraging-files/overview/#compound-asset-rules) that recognize a data set stored as many files, such as an OpenFOAM case or a Zarr store.
 
 ## Technology types and templates
 

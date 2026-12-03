@@ -327,4 +327,35 @@ A query that should only return current elements lists *Superseded* in its `skip
     * The classification is attached, updated and removed through the [Classification Explorer API](/services/omvs/classification-explorer/overview).
     * The [Open Lineage Cataloguer](/egeria-solutions/leveraging-open-lineage/overview/#retries-superseded-results-and-parameter-studies) attaches it to the datasets that a retried run replaces.
 
+## ContentRelevance classification
+
+The *ContentRelevance* classification records the part that the Referenceable entity it is attached to plays in the work it belongs to.  Real directory trees are dominated by scratch files, logs, checkpoints and backups, and these distort every count and crowd every search result.  With this classification, a query can leave them out, and say how many it left out.
+
+* *relevanceClass* - The part the element plays.  The values supplied in the [Core Content Pack](/content-packs/core-content-pack/overview) are listed below; they are [valid metadata values](/guides/planning/valid-values/overview), so an organization can add its own.
+* *basis* - Why this relevance class was chosen: for example, the name of the rule that assigned it, or a steward's reasoning.
+* *confidence* - How confident the assigner is that the relevance class is right, from 0 to 100.
+
+| Relevance class | Meaning |
+|---|---|
+| `primary` | The content that the work exists to produce or to hold. |
+| `supporting` | Content that explains or accompanies the primary content, such as documentation and notices. |
+| `intermediate` | Content written part way through a piece of work, such as checkpoints and restart files. |
+| `scratch` | Temporary content that has no value once the work is finished. |
+| `derived` | Content calculated from the primary content, such as plots and reports. |
+| `generated` | Content produced as a by-product of running a tool, such as logs and compiled code. |
+| `archive` | A backup, copy or archive of other content. |
+| `audit` | A write-once record of what happened, such as an audit trail or a signature. |
+| `unknown` | The content has been assessed and its relevance could not be decided. |
+
+A query lists the relevance classes that it does not want in its `skipContentRelevanceClasses` option.  The elements in those classes are left out of the results, and the response's `hiddenElementCounts` says how many elements of each listed class matched the query and were left out - across the whole result set, not just the page returned - so hiding is never silent.
+
+* The option is honoured by the searches (by search string, by search conditions, and within an anchor domain or anchor scope) and by the lineage graph.  A lineage graph stops at a hidden element; it counts each element that it stops at.  The elements that are only reachable through a hidden element are not in the graph and are not counted, whatever their relevance class, so the count is of the places where the graph was cut short.  This is the same behaviour as for [*Superseded*](#superseded-classification) elements.
+* An element without the classification is never hidden.
+* The counts are of the elements in the repository.  They are not reduced to the elements that the caller is allowed to see.
+
+!!! info "Further information on the use of ContentRelevance"
+    * The classification is attached, updated and removed through the [Classification Explorer API](/services/omvs/classification-explorer/overview).
+    * The [Data Files Monitor Integration Connector](/egeria-solutions/leveraging-files/overview/#separating-the-content-that-matters-from-the-clutter) assigns it to the files that it catalogues.
+    * [*GeneratedTarget*](/types/2/0280-Software-Development-Assets) identifies one particular kind of generated content: the output of a build.
+
 --8<-- "snippets/abbr.md"

@@ -405,6 +405,65 @@ The measurements that the *Folder Survey Service* reports for a folder, and for 
 
 A survey never invents a time.  Some file systems return zero (1 January 1970) for a modification time that they do not have.  That is ignored: reporting it would make the folder look decades old, and using the time of the survey in its place would make it look freshly changed.  When the dormancy is not established, no times are reported.  The *File Survey Service* reports `dormancyEvidence` for a single file in the same way.
 
+## Separating the content that matters from the clutter
+
+Most of the files in a working directory tree are not the content it exists to hold.  They are logs, checkpoints, temporary files, backups and build output.  The *Data Files Monitor Integration Connector* attaches a [*ContentRelevance*](/types/0/0010-Base-Model/#contentrelevance-classification) classification to the files that it recognizes as one of these, so that searches and lineage graphs can leave them out.
+
+The classification has a *relevanceClass*, the *basis* for choosing it (the name of the rule) and the rule's *confidence*.  The [Files Content Pack](/content-packs/files-content-pack/overview) supplies a starter set of rules:
+
+| Rule | Relevance class | Recognizes | Confidence |
+|---|---|---|---|
+| `05-audit-files` | `audit` | Files named `*.audit`, `*.sig`, `*.asc`, `*.sha256`, `*.sha512`, `*.md5`, `audit*.log` | 60 |
+| `10-scratch-files` | `scratch` | Files named `*.tmp`, `*.temp`, `*.swp`, `*.lock`, `~*`, `*~`, `.#*`, `*.part`, `.DS_Store`, `Thumbs.db` | 90 |
+| `15-scratch-directories` | `scratch` | Files beneath a directory named `tmp`, `temp`, `scratch`, `.cache`, `__pycache__`, `.ipynb_checkpoints` | 80 |
+| `20-backup-files` | `archive` | Files named `*.bak`, `*.backup`, `*.old`, `*.orig`, `copy_of_*`, `copy of *`, `*.tar`, `*.tar.gz`, `*.tgz`, `*.tar.bz2`, `*.7z` | 70 |
+| `25-backup-directories` | `archive` | Files beneath a directory named `backup`, `backups`, `archive`, `archives`, `copy_of_*`, `copy of *` | 70 |
+| `30-checkpoint-files` | `intermediate` | Files named `*.chk`, `*.ckpt`, `*.checkpoint`, `*.restart`, `*.rst` | 70 |
+| `35-checkpoint-directories` | `intermediate` | Files beneath a directory named `checkpoint`, `checkpoints`, `restart`, `restarts`, `intermediate` | 70 |
+| `40-generated-files` | `generated` | Files named `*.log`, `*.out`, `*.err`, `*.pyc`, `*.o`, `*.class` | 70 |
+| `45-generated-directories` | `generated` | Files beneath a directory named `build`, `target`, `dist`, `node_modules`, `logs`, `log` | 70 |
+| `50-derived-directories` | `derived` | Files beneath a directory named `plots`, `figures`, `thumbnails`, `postProcessing`, `post-processing` | 50 |
+| `60-supporting-files` | `supporting` | Files named `README*`, `LICENSE*`, `NOTICE*`, `CHANGELOG*` | 60 |
+
+No rule assigns `primary`.  A file that no rule matches is left without the classification, and is never hidden.
+
+A rule has a `relevanceClass`, a `confidence` and one or both of `fileNames` and `directoryNames`.  Each is a comma-separated list of patterns, where `*` matches any characters, `?` matches one character and `[0-9]` matches one of a range of characters; the match ignores case.  `fileNames` is tested against the name of the file.  `directoryNames` is tested against the name of each directory between the monitored directory and the file, so the name of the monitored directory itself, and of the directories above it, never matter.  When a rule has both, both must match.
+
+The rules are stored in open metadata as [valid metadata values](/guides/planning/valid-values/overview) for the property name `contentRelevanceRule`.  The preferred value is the name of the rule and the conditions are its additional properties.  The rules are used in name order, and the first rule that matches is used; this is why the names of the starter rules begin with a number.  To add a rule for everyone, add a valid metadata value.
+
+To add a rule for one connector, or one catalog target, use the `contentRelevanceRules` configuration property.  It holds one rule per line, or rules separated by `|`.  A rule with the same name as a stored rule replaces it.
+
+```
+12-solver-scratch: relevanceClass=scratch; directoryNames=processor*; confidence=75
+```
+
+Set `contentRelevanceAssignment` to `NONE` in the same place to turn the assignment off.
+
+The connector adds the classification only to a file that does not have one.  A relevance class set by a steward, through the [Classification Explorer API](/services/omvs/classification-explorer/overview), is therefore never replaced; nor is one that the connector set earlier, so a change to the rules applies to the files catalogued after it.
+
+!!! tip "Many scratch files are not catalogued at all"
+    The connector only catalogues the files whose type it recognizes from the [file reference data](#understanding-file-content-through-egerias-file-reference-data), unless its `catalogAllFiles` configuration property is set.  The rules for file names such as `*.tmp` therefore matter most when everything is catalogued.  The rules for directories apply to every catalogued file beneath them.
+
+To leave the clutter out of a search, list the relevance classes in the `skipContentRelevanceClasses` option of the request:
+
+```json
+{
+  "class" : "SearchStringRequestBody",
+  "searchString" : "pressure",
+  "skipContentRelevanceClasses" : [ "scratch", "generated", "intermediate" ]
+}
+```
+
+The response has a `hiddenElementCounts` map beside its elements, with an entry for each class listed, saying how many elements matching the search were left out:
+
+```json
+{
+  "hiddenElementCounts" : { "scratch" : 412, "generated" : 97, "intermediate" : 0 }
+}
+```
+
+The same option on a request for a lineage graph stops the graph at a hidden element, and the graph's `hiddenElementCounts` says how many elements it stopped at.  Anything that is only reachable through a hidden element is not in the graph and is not counted, so treat each count as a place where the graph was cut short rather than as the number of elements missing.
+
 ## One identity for files seen from many machines
 
 Shared storage is often mounted in a different place on each machine that uses it: `/srv/hpc` on the machine that writes the files, `/mnt/hpc` on a workstation, `/data` inside a container.  The catalog needs one asset for each file, and the lineage and survey results from every machine attached to it.  Egeria does this by recording a *canonical path name* that does not depend on any machine's mount point.

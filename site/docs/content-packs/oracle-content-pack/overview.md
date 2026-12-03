@@ -51,6 +51,12 @@ There is no Oracle-specific database cataloguer.  The `catalog-oracle-database` 
 
 The governance engines run in an [engine host](/concepts/engine-host).
 
+## Solution blueprint
+
+The pack's [solution blueprint](/concepts/solution-blueprint) shows the solution components that this pack defines - the cataloguer, the governance action types and the governance action processes - and how they link to the Oracle Database technology and to the *JDBC Database Cataloguer*.
+
+--8<-- "snippets/blueprints/content-packs/oracle-database-content-pack-solution-blueprint-mermaid-graph.md"
+
 ## Technology type reports
 
 The technology type reports, taken from Egeria's quickstart, show how the template, governance action processes, integration connector and governance action types are linked to each technology type.

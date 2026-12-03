@@ -56,48 +56,58 @@ subgraph 1 [Components and Actors]
 **Babbage Analytical Engine**"}
 26@{ shape: subproc, label: "*Solution Component*
 **Create a software server in Open Metadata**"}
-27@{ shape: lin-cyl, label: "*Solution Component*
+27@{ shape: subproc, label: "*Solution Component*
+**Record Decision**"}
+28@{ shape: subproc, label: "*Solution Component*
+**Get Element Type**"}
+29@{ shape: lin-cyl, label: "*Solution Component*
 **JDBC Relational Database**"}
-28@{ shape: div-rect, label: "*Solution Component*
-**Product Dependency Manager**"}
-29@{ shape: div-rect, label: "*Solution Component*
-**Activity Observer**"}
 30@{ shape: div-rect, label: "*Solution Component*
+**Product Dependency Manager**"}
+31@{ shape: div-rect, label: "*Solution Component*
+**Activity Observer**"}
+32@{ shape: div-rect, label: "*Solution Component*
 **Smart Collections Membership Manager**"}
-31@{ shape: subproc, label: "*Solution Component*
-**Set Origin**"}
-32@{ shape: subproc, label: "*Solution Component*
-**Evaluate Annotations**"}
 33@{ shape: subproc, label: "*Solution Component*
+**Set Origin**"}
+34@{ shape: subproc, label: "*Solution Component*
+**Evaluate Annotations**"}
+35@{ shape: subproc, label: "*Solution Component*
 **Watch for Element Changes**"}
-34@{ shape: div-rect, label: "*Solution Component*
+36@{ shape: div-rect, label: "*Solution Component*
 **JDBC Database Cataloguer**"}
-35@{ shape: div-rect, label: "*Solution Component*
+37@{ shape: div-rect, label: "*Solution Component*
 **Automated Duplicate Manager**"}
-36@{ shape: subproc, label: "*Solution Component*
+38@{ shape: subproc, label: "*Solution Component*
 **Qualified Name Deduplication**"}
-37@{ shape: subproc, label: "*Solution Component*
-**Write to Audit Log**"}
-38@{ shape: lin-cyl, label: "*Solution Component*
-**Tabular Data Set**"}
 39@{ shape: subproc, label: "*Solution Component*
+**Write to Audit Log**"}
+40@{ shape: lin-cyl, label: "*Solution Component*
+**Tabular Data Set**"}
+41@{ shape: subproc, label: "*Solution Component*
 **Set Zone Membership**"}
-40@{ shape: subproc, label: "*Solution Component*
+42@{ shape: subproc, label: "*Solution Component*
 **Wait For Steward**"}
+43@{ shape: trap-t, label: "*Solution Actor Role*
+**Open Metadata User**"}
 14==>|"step 1,
 [Solution Linking Wire]"|2
 25==>|"schedules,
 [Solution Linking Wire]"|11
+43==>|"delete Apache Kafka Topic,
+[Solution Component Actor]"|14
 18==>|"step 1,
 [Solution Linking Wire]"|15
 18==>|"step 2,
-[Solution Linking Wire]"|37
+[Solution Linking Wire]"|39
+43==>|"requests daily process,
+[Solution Component Actor]"|18
 23==>|"works with,
-[Solution Linking Wire]"|38
-37==>|"works with,
+[Solution Linking Wire]"|40
+39==>|"works with,
 [Solution Linking Wire]"|24
-34==>|"Catalog Resource,
-[Solution Linking Wire]"|27
+36==>|"Catalog Resource,
+[Solution Linking Wire]"|29
 end
 style 22 color:#000000, fill:#DDA0DD, stroke:#000000
 style 23 color:#000000, fill:#DDA0DD, stroke:#000000
@@ -137,32 +147,35 @@ style 7 color:#000000, fill:#DDA0DD, stroke:#000000
 style 8 color:#000000, fill:#DDA0DD, stroke:#000000
 style 9 color:#000000, fill:#DDA0DD, stroke:#000000
 style 40 color:#000000, fill:#DDA0DD, stroke:#000000
+style 41 color:#000000, fill:#DDA0DD, stroke:#000000
 style 20 color:#000000, fill:#DDA0DD, stroke:#000000
+style 42 color:#000000, fill:#DDA0DD, stroke:#000000
 style 21 color:#000000, fill:#DDA0DD, stroke:#000000
+style 43 color:#000000, fill:#FFE599, stroke:#000000
 click 22 "https://egeria-project.org/concepts/integration-connector/" "Click for more documentation" _blank
 click 23 "https://egeria-project.org/concepts/governance-action-type/" "Click for more documentation" _blank
 click 24 "https://egeria-project.org/concepts/audit-log-destination-connector/" "Click for more documentation" _blank
 click 25 "https://egeria-project.org/concepts/integration-connector/" "Click for more documentation" _blank
 click 26 "https://egeria-project.org/concepts/governance-action-type/" "Click for more documentation" _blank
-click 27 "https://en.wikipedia.org/wiki/Java_Database_Connectivity" "Click for more documentation" _blank
-click 28 "https://egeria-project.org/concepts/integration-connector/" "Click for more documentation" _blank
-click 29 "https://egeria-project.org/concepts/integration-connector/" "Click for more documentation" _blank
+click 27 "https://egeria-project.org/concepts/governance-action-type/" "Click for more documentation" _blank
+click 28 "https://egeria-project.org/concepts/governance-action-type/" "Click for more documentation" _blank
+click 29 "https://en.wikipedia.org/wiki/Java_Database_Connectivity" "Click for more documentation" _blank
 click 30 "https://egeria-project.org/concepts/integration-connector/" "Click for more documentation" _blank
-click 31 "https://egeria-project.org/concepts/governance-action-type/" "Click for more documentation" _blank
+click 31 "https://egeria-project.org/concepts/integration-connector/" "Click for more documentation" _blank
 click 10 "https://egeria-project.org/concepts/governance-action-type/" "Click for more documentation" _blank
-click 32 "https://egeria-project.org/concepts/governance-action-type/" "Click for more documentation" _blank
+click 32 "https://egeria-project.org/concepts/integration-connector/" "Click for more documentation" _blank
 click 11 "https://egeria-project.org/concepts/governance-action-type/" "Click for more documentation" _blank
 click 33 "https://egeria-project.org/concepts/governance-action-type/" "Click for more documentation" _blank
 click 12 "https://egeria-project.org/concepts/governance-action-type/" "Click for more documentation" _blank
-click 34 "https://egeria-project.org/concepts/integration-connector/" "Click for more documentation" _blank
+click 34 "https://egeria-project.org/concepts/governance-action-type/" "Click for more documentation" _blank
 click 13 "https://egeria-project.org/concepts/governance-action-type/" "Click for more documentation" _blank
-click 35 "https://egeria-project.org/concepts/integration-connector/" "Click for more documentation" _blank
+click 35 "https://egeria-project.org/concepts/governance-action-type/" "Click for more documentation" _blank
 click 14 "https://egeria-project.org/egeria-solutions/leveraging-apache-kafka/overview/" "Click for more documentation" _blank
-click 36 "https://egeria-project.org/concepts/governance-action-type/" "Click for more documentation" _blank
+click 36 "https://egeria-project.org/concepts/integration-connector/" "Click for more documentation" _blank
 click 15 "https://egeria-project.org/concepts/governance-action-type/" "Click for more documentation" _blank
-click 37 "https://egeria-project.org/concepts/governance-action-type/" "Click for more documentation" _blank
+click 37 "https://egeria-project.org/concepts/integration-connector/" "Click for more documentation" _blank
 click 16 "https://egeria-project.org/concepts/governance-action-type/" "Click for more documentation" _blank
-click 38 "https://egeria-project.org/concepts/tabular-data-set/" "Click for more documentation" _blank
+click 38 "https://egeria-project.org/concepts/governance-action-type/" "Click for more documentation" _blank
 click 17 "https://egeria-project.org/concepts/integration-connector/" "Click for more documentation" _blank
 click 39 "https://egeria-project.org/concepts/governance-action-type/" "Click for more documentation" _blank
 click 18 "https://egeria-project.org/concepts/guard/" "Click for more documentation" _blank
@@ -175,8 +188,10 @@ click 6 "https://egeria-project.org/concepts/integration-connector/" "Click for 
 click 7 "https://egeria-project.org/concepts/governance-action-type/" "Click for more documentation" _blank
 click 8 "https://egeria-project.org/concepts/governance-action-type/" "Click for more documentation" _blank
 click 9 "https://egeria-project.org/concepts/governance-action-type/" "Click for more documentation" _blank
-click 40 "https://egeria-project.org/concepts/governance-action-type/" "Click for more documentation" _blank
+click 40 "https://egeria-project.org/concepts/tabular-data-set/" "Click for more documentation" _blank
+click 41 "https://egeria-project.org/concepts/governance-action-type/" "Click for more documentation" _blank
 click 20 "https://egeria-project.org/concepts/governance-action-type/" "Click for more documentation" _blank
+click 42 "https://egeria-project.org/concepts/governance-action-type/" "Click for more documentation" _blank
 click 21 "https://egeria-project.org/concepts/governance-action-type/" "Click for more documentation" _blank
 ```
-> Core Content Pack: Solution blueprint for a default setup. (Extracted from 6.3-SNAPSHOT)
+> Core Content Pack: Solution blueprint for a default setup. (Extracted from 6.4-SNAPSHOT)

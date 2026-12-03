@@ -95,7 +95,7 @@ The pack defines four governance engines.  The technology content packs add thei
     | `seek-origin-of-asset` | Locate and Set Origin Governance Action Service | Follows the lineage of an asset back to its origin. |
     | `set-origin` | Set Origin Governance Action Service | Sets the *DigitalResourceOrigin* classification. |
     | `set-owner` | Set Owner Governance Action Service | Sets the *Ownership* classification. |
-    | `set-zone-membership` | Update Asset's Zone Membership Governance Action Service | Assigns the configured governance zones. |
+    | `set-zone-membership` | Update Asset's Zone Membership Governance Action Service | Assigns the configured governance zones.  The zones that the assets were in are passed on in the `previousZones` request parameter. |
     | `set-retention-period` | Add a Retention classification to an Asset Governance Action Service | Assigns the configured retention classification. |
     | `verify-asset` | Verify an Asset Governance Action Service | Checks that an asset has its zones, owner and origin set up. |
     | `create-software-server`, `create-kafka-topic` | Create Asset Governance Service | Creates an asset from a template. |
@@ -110,7 +110,8 @@ The pack defines four governance engines.  The technology content packs add thei
     |---|---|---|
     | `evaluate-annotations` | Verify annotations in a Survey Report | Raises a [to do](/concepts/to-do) for each *Request for Action* annotation in a survey report. |
     | `print-survey-report` | Print a Survey Report as a markdown document | Writes a survey report out as a file. |
-    | `inform-steward` | Inform a Steward Governance Action Service | Creates a to do for a steward from a template. |
+    | `inform-steward` | Inform a Steward Governance Action Service | Creates a to do for a steward from a template.  The to do is passed on as the `newAsset` action target, or under the name in the `toDoActionTargetName` request parameter. |
+    | `record-decision` | Record a Decision Governance Action Service | Records a [*Decision*](/types/0/0018-Decisions) about the `newAsset` action targets, with the other action targets as the evidence that was assessed. |
     | `report-incident` | Report an Incident Governance Action Service | Creates an [incident report](/concepts/incident-report) from a template. |
     | `write-to-audit-log` | Write an Audit Log Message | Writes a requested message to the audit log. |
     | `get-day-of-week` | Detect the day of the week | Outputs the day of the week as a [guard](/concepts/guard). |

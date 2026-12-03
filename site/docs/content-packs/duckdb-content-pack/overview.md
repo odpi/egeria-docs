@@ -67,6 +67,12 @@ The `catalog-duckdb-schema` request type attaches a schema directly to the *JDBC
 
 The governance engines run in an [engine host](/concepts/engine-host).
 
+## Solution blueprint
+
+The pack's [solution blueprint](/concepts/solution-blueprint) shows the solution components that this pack defines - the cataloguer, the governance action types and the governance action processes - and how they link to the DuckDB technology and to the *JDBC Database Cataloguer*.
+
+--8<-- "snippets/blueprints/content-packs/duckdb-content-pack-solution-blueprint-mermaid-graph.md"
+
 ## Technology type report
 
 The technology type report for *DuckDB Relational Database*, taken from Egeria's quickstart, shows how the template, governance action processes, integration connector and governance action types are linked to the technology type.

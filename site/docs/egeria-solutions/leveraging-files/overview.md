@@ -365,9 +365,45 @@ A directory often holds files that only some people should see.  When the folder
 
 The zones are set by the request that creates the `DataFile` asset.  There is no time when the file is in the catalog but visible outside of its zones.
 
-Zones are set when a file is catalogued.  If the zones of a folder are changed later, for example when it is published, the zones of the files that are already catalogued do not change with it.
+Zones are set when a file is catalogued.  If the zones of a folder are changed later, for example when it is published, the zones of the files that are already catalogued do not change with it - unless the change is cascaded.
+
+### Changing the zones of a folder and everything in it
+
+The *Zone Publisher* governance action service (request type `set-zone-membership` in the [core content pack](/content-packs/core-content-pack/overview)) changes the zones of a folder and of everything catalogued beneath it in one governance action when its `cascade` request parameter is `true`.
+
+* The cascade follows the *FolderHierarchy*, *NestedFile* and *CollectionMembership* relationships, so it reaches the folders and files at every level beneath the folder.
+* A folder or file that is in a protected zone is left where it is, with everything beneath it.  The protected zones come from the `protectedZones` request parameter, which defaults to `quarantine`.  Publishing a folder therefore does not release a file that has been quarantined.
+* The engine action is the audit record.  Its completion message (`GOVERNANCE-ACTION-CONNECTORS-0066`) says how many elements were changed, how many were already in the right zones and how many were protected.
 
 Each new file is linked to the folder for the directory that holds it with a [*NestedFile*](/types/2/0220-Files-and-Folders) relationship, and each new folder is linked to its parent folder with *FolderHierarchy*.  The catalog therefore shows the same tree as the file system.  The connector follows these links to find the files and directories that have been removed, so that their assets are archived or deleted when it next refreshes.
+
+## When files go missing
+
+Storage is not always there.  A network mount that is briefly unavailable looks exactly like a deleted directory, and a catalog that removed every entry beneath it would lose the governance metadata attached to them.  The *Data Files Monitor Integration Connector* therefore treats one absence as a finding, not a fact.
+
+* The first refresh that can not find a catalogued file, directory or compound asset keeps the catalog entry and reports the absence.  The report is a [*RequestForActionAnnotation*](/types/6/0690-Request-For-Action) with the annotation type *Missing Resource*, in a survey report attached to the catalog entry.  It records the path name and when the resource was first found to be missing.
+* If the next refresh also finds it missing, the catalog entry is archived (given the [*Memento*](/concepts/memento) classification) or deleted, according to the connector's configuration.
+* If the resource is back, the report is withdrawn and nothing else changes.
+* A missing directory is reported once, on its folder.  The entries for its contents are removed with the folder when its absence is confirmed.
+
+A steward can settle the matter without waiting.  The *Missing Resource Resolver* governance action service in the [core content pack](/content-packs/core-content-pack/overview) is called with the annotation, or the catalog entry, as its action target:
+
+* `confirm-missing-resource` archives the catalog entry, and the entries beneath it, straight away.
+* `dismiss-missing-resource` keeps the catalog entry.  The connector then leaves it alone until the resource returns.
+
+Either way, the decision, who made it and when are recorded on the annotation.
+
+Set the connector's `missingResourceConfirmation` configuration property to `IMMEDIATE` to remove a catalog entry the first time its file is missing, as earlier releases did.
+
+## How long has a folder been dormant?
+
+The measurements that the *Folder Survey Service* reports for a folder, and for a compound asset, include the evidence for judging how long it has been dormant:
+
+* `lastFileModificationTime` - the modification time of the file changed most recently.
+* `oldestFileModificationTime` - the modification time of the file left unchanged for the longest.
+* `dormancyEvidence` - `measured` when those times were read from the file system; `notEstablished` when the file system did not supply them, or there are no files.
+
+A survey never invents a time.  Some file systems return zero (1 January 1970) for a modification time that they do not have.  That is ignored: reporting it would make the folder look decades old, and using the time of the survey in its place would make it look freshly changed.  When the dormancy is not established, no times are reported.  The *File Survey Service* reports `dormancyEvidence` for a single file in the same way.
 
 ## One identity for files seen from many machines
 

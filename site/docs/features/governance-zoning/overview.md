@@ -135,6 +135,14 @@ The [Data Files Monitor Integration Connector :material-github:](https://github.
 
 The default zones from the connector's user account, described above, are still added to the zones on the request.  Leave them unset for a connector that should create files with only the zones of their folder.
 
+### Cascading a zone change
+
+Changing the zones of a container does not change the zones of its contents.  When they should move together - for example when a folder of results is published - use the *Zone Publisher* governance action service (request type `set-zone-membership` in the [core content pack](/content-packs/core-content-pack/overview)) with its `cascade` request parameter set to `true`.
+
+* The zones in `publishZones` are given to each action target and to the elements beneath it, following the *FolderHierarchy*, *NestedFile* and *CollectionMembership* relationships.
+* An element beneath an action target that is in one of the `protectedZones` (default `quarantine`) is not changed, and nor is anything beneath it.  This stops a cascade from quietly releasing something that was deliberately isolated.
+* The whole cascade is one engine action, with one completion message that counts the elements changed, unchanged and protected.
+
 ## Publish zone settings
 
 The user account above also shows the definition for the **publishZones**.  These are the zones that are set on an element when this user calls the `publishMetadataElement` operation of the [Metadata Expert API](/services/omvs/metadata-expert/overview).  They replace the element's current zones.

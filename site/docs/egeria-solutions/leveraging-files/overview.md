@@ -111,7 +111,9 @@ The file survey connectors contain the implementation of four [survey action ser
 
     It reports a set of files that form a single data set as one compound asset, and it does not profile again a directory that has not changed since an earlier survey.  See [Treating many files as one data set](#treating-many-files-as-one-data-set) and [Surveying only what has changed](#surveying-only-what-has-changed).
 
-* **File Survey Service** - extracts properties about a single file and classifies it using Egeria's file reference data, as described above.
+    It reads the manifest and header files inside each compound asset.  See [Reading what a file says about itself](#reading-what-a-file-says-about-itself).
+
+* **File Survey Service** - extracts properties about a single file and classifies it using Egeria's file reference data, as described above.  If the file is a manifest, or is in a scientific format that describes itself, it also reports what the file says.  See [Reading what a file says about itself](#reading-what-a-file-says-about-itself).
 
 * **CSV Survey Service** - analyses the internals of a CSV file to determine the schema (column structure) and to profile the data in each column.
 
@@ -234,6 +236,45 @@ The survey is controlled by two request parameters:
 * `changeDetectionDepth` is the number of levels of directory, beneath the surveyed folder, that have their own fingerprint.  The default is 2.  A larger value lets the survey skip smaller parts of a tree that has changed, at the cost of more annotations.
 
 Nothing is skipped when the `analysisLevel` asks for measurements of every folder or file, or for a directory whose profile was too large to keep with its fingerprint or included files that could not be read.  A profile is only used by a survey that folds compound assets with the same rules.
+
+## Reading what a file says about itself
+
+Many files carry a description of the data: a manifest that lists the files in a data set, or the header of a scientific file that names the arrays inside it.  The file surveys read these descriptions with *format extractors* and report them as annotations.  Nothing is added to the catalog apart from the annotations.
+
+| Format | Files recognized | What is reported |
+|---|---|---|
+| RO-Crate | `ro-crate-metadata.json` | Name, description, license, author, publisher and keywords of the root data set; its parts; the number of entities of each type. |
+| Frictionless Data Package | `datapackage.json` | Title, version and licenses; each resource; the fields of each table schema. |
+| DVC | `dvc.yaml`, `dvc.lock`, `*.dvc` | Each stage with its command, dependencies, outputs, metrics and parameters. |
+| Kedro Data Catalog | `catalog*.yml`, `catalog*.yaml` | Each data set with its type and location. |
+| CDISC Define-XML | `define*.xml` | Study, standard, each data set and its variables. |
+| Zarr | `.zgroup`, `.zarray`, `.zattrs`, `.zmetadata`, `zarr.json` | Format version, attributes, and each array with its data type, shape and compressor. |
+| HDF5 | `.h5`, `.hdf5`, `.hdf`, `.he5`, `.nc`, `.nc4`, `.cgns`, `.med`, `.h5m` | Each group; each data set with its datatype and shape; the simple attributes. |
+| XDMF | `.xdmf`, `.xmf` | Each grid with its topology, geometry and attributes; the data files it names. |
+| STEP | `.step`, `.stp`, `.p21` | The file description, file name and schema from the header, and the application protocol (such as AP242) that the schema names. |
+| OpenFOAM dictionary | `controlDict`, `fvSchemes`, `fvSolution`, `blockMeshDict`, `decomposeParDict` and the property files | The `FoamFile` header, the top-level settings and the settings in each sub-dictionary. |
+| CalculiX input deck | `.inp` | Heading, the number of times each keyword is used, materials, element types, analysis procedures and included files. |
+
+An extractor reads only the manifest or the header.  It never reads the data, and it stops when it has read its *byte budget* from a file.  It needs no extra libraries; the HDF5 extractor reads the structure of the file directly.
+
+* The **File Survey Service** uses the extractor that fits the file it is surveying.  The description is in a [*ResourceMeasureAnnotation*](/types/6/0660-Resource-Measures) with the annotation type *Format Metadata*.  If the file declares fields, such as the columns of the tables in a data package or the data sets in an HDF5 file, they are listed in a [*SchemaAnalysisAnnotation*](/types/6/0615-Schema-Extraction) with the annotation type *Declared Schema*.
+* The **Folder Survey Service** uses the extractors on each [compound asset](#treating-many-files-as-one-data-set) that it finds.  For a directory, it reads the files that an extractor recognizes in the directory and in the two levels of directory beneath it, up to 12 files.  For a group of sibling files, it reads the files in the group.  The annotation types are *Compound Asset Format Metadata* and *Compound Asset Declared Schema*.  It does not read files that are outside compound assets.
+
+In the format metadata annotation:
+
+* `resourceProperties` holds the `format`, `formatVersion`, `sourceFile`, `title`, `description`, `memberCount`, `fieldCount`, `truncated` and `bytesRead`, followed by the properties that the file declares.  The Folder Survey Service adds the `relativePath` and `compoundAssetRule` of the compound asset.
+* `jsonProperties` holds the whole description: the properties, the members (the files, groups or stages that the file names) and any notes.
+
+In the declared schema annotation, `schemaName` is the title of the file, `schemaType` is the format and `jsonProperties` lists each field with its container, data type, shape and description.  The schema is what the file declares.  The data is not read to check it.
+
+A file that has a matching name but is not in the format is ignored.  A file that is malformed, or that cannot be read, is reported with a note that says why; the survey carries on.  If the byte budget is used up, the description holds what was read so far, `truncated` is `true` and a note says so.  The HDF5 extractor does not read groups or attributes that are held in a fractal heap (dense storage), which some files with many objects use; it adds a note when it meets one.
+
+The extractors are controlled by two request parameters, on both surveys:
+
+* `formatExtraction` is `EXTRACT` by default.  `NONE` turns the extractors off, so that no file is opened.
+* `formatByteBudget` is the most bytes read from one file.  The default is 1048576 (1 MiB).
+
+The Folder Survey Service reads the files again on each survey, including a survey that [skips an unchanged directory](#surveying-only-what-has-changed), so the annotations for an unchanged compound asset are the same each time.
 
 ## Keeping directories to a standard layout
 

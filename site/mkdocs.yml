@@ -764,6 +764,7 @@ nav:
               - Home Classifications: guides/cts/repository-workbench/profiles/home-classifications.md
               - Instance Versions: guides/cts/repository-workbench/profiles/instance-versions.md
               - Restore from Backup: guides/cts/repository-workbench/profiles/restore-from-backup.md
+              - Instance Changes: guides/cts/repository-workbench/profiles/instance-changes.md
               - Test Cases:
                   - Repository type definition test case: guides/cts/repository-workbench/test-cases/repository-attribute-typedef-test-case.md
                   - Repository classification lifecycle test case: guides/cts/repository-workbench/test-cases/repository-classification-lifecycle-test-case.md

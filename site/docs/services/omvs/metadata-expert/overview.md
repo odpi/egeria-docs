@@ -116,6 +116,15 @@ There is more information on the different types of delete in the [developer gui
 
 
 
+## Governance context bundles and the change feed
+
+Two groups of operations help a caller that needs to reproduce, and keep up with, the governance context of its data:
+
+* `getGovernanceContextBundle` and `getGovernanceContextBundles` return the governance context of an element at a point in time - its zones and governance classifications, glossary terms, data classes, governance definitions, licenses, certifications, agreements with their contracts, external references and the same for its schema attributes - as canonical JSON with a SHA-256 fingerprint.  The same governance context always has the same fingerprint, and the bundle for a past `asOfTime` is byte-identical each time it is requested.
+* `getMetadataChanges` returns the changes made since a watermark, oldest first, with the watermark for the next request.  Changes that restate the past - an element marked as *Superseded*, a restore, or effectivity dates set in the past - are flagged with the reason.
+
+Both are described in [versioning](/features/versioning/overview/#pinning-down-the-governance-context-at-a-point-in-time).
+
 ## Common request options
 
 

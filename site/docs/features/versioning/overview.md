@@ -120,10 +120,133 @@ Each entry in the result is a complete copy of the element at that version, with
     * Repository versioning is always on.  Read the `versions` section of the element header to see which version you have and who last changed it.
     * Use `asOfTime` to reconstruct what a query would have returned at a time in the past - for example, to explain a decision that was made using the metadata as it was then.
     * Use the history operations to list the versions of a single element, relationship or classification for comparison and analysis.
+    * Use the governance context bundle to record, as a fingerprint, the governance context that a piece of work ran under.
+    * Use the change feed to keep a copy of the metadata up to date, and to hear about restatements.
     * Do not use repository versions to represent different releases of a resource.  Only the latest version is returned by a normal query, so the earlier releases would disappear from the catalog.
 
 !!! attention "Repository history can only go forward"
     The version number is incremented each time an element is updated.  If an update is undone, the previous version's attributes are restored, but the version number is incremented.  Similarly, if a deleted element is restored, its previous state before deletion is restored, but the version number is incremented.  The undo and restore operations are described in the [Metadata Expert API](/services/omvs/metadata-expert/overview#undoing-updates-and-restoring-deleted-elements).
+
+### Pinning down the governance context at a point in time
+
+`asOfTime` answers one query.  A process that needs to record *which governance context it ran under* - for example, a simulation run that must later show which definitions, classifications and agreements applied to its inputs - needs something it can store and compare.  The *governance context bundle* is that: the governance context of one element at a point in time, written in a canonical form and identified by its fingerprint.
+
+The bundle for an element contains:
+
+* the element's unique identifier, type and qualified name;
+* its governance classifications - the classifications whose [purpose](/concepts/classification-purpose) is *governance* (such as *Confidentiality*, *Retention*, *Ownership* and *Sealed*) plus its [governance zones](/concepts/governance-zone);
+* the [glossary terms](/concepts/glossary-term) assigned to it (*SemanticAssignment*), its data value specifications such as data classes (*DataValueDefinition*) and its valid values (*ValidValuesAssignment*);
+* the governance definitions that govern it (*GovernedBy*), and its *License* and *Certification* relationships;
+* the agreements that it is an item of (*AgreementItem*), each with the contracts linked to the agreement (*ContractLink*);
+* its external references (*ExternalReferenceLink*); and
+* the same for each schema attribute in its schema.
+
+Each related element is included with its properties and its own governance classifications, so a change to the definition of an assigned glossary term changes the bundle.  The element's own descriptive properties are not part of its governance context, and neither are the properties that record when the context was last checked (for example, when a seal was last verified).
+
+| Operation | URL (after `/servers/{serverName}/api/open-metadata/{urlMarker}`) | Returns |
+|:--|:--|:--|
+| `getGovernanceContextBundle` | `/metadata-elements/{elementGUID}/governance-context-bundle` | The bundle for one element. |
+| `getGovernanceContextBundles` | `/metadata-elements/governance-context-bundles` | A bundle for each element listed in `elementGUIDs`, all read at the same time, in the order of their unique identifiers. |
+
+```
+###
+# @name getGovernanceContextBundle
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/metadata-expert/metadata-elements/{{elementGUID}}/governance-context-bundle
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class": "GovernanceContextBundleRequestBody",
+  "asOfTime": "2026-12-03T10:15:30.000+00:00"
+}
+```
+
+```json
+{
+  "class": "GovernanceContextBundlesResponse",
+  "relatedHTTPCode": 200,
+  "bundles": [ {
+    "elementGUID": "f2a1...",
+    "asOfTime": "2026-12-03T10:15:30.000+00:00",
+    "effectiveTime": "2026-12-03T10:15:30.000+00:00",
+    "bundleFormat": "egeria-governance-context/1",
+    "fingerprintAlgorithm": "SHA-256",
+    "fingerprint": "9c1d...",
+    "canonicalBundle": "{\"bundleFormat\":\"egeria-governance-context/1\",\"classifications\":[...],\"element\":{...},\"governanceRelationships\":[...],\"schemaAttributes\":[...]}"
+  } ]
+}
+```
+
+The bundle is computed when it is requested - nothing is stored.  `asOfTime` is the repository time to read at, and `effectiveTime` selects the classifications and relationships that were in force (it defaults to the `asOfTime`).  When `asOfTime` is left out the bundle describes now, and the response says which time that was.
+
+The `canonicalBundle` is JSON text written so that the same governance context always produces the same bytes:
+
+* the members of each object are in ascending order of their names, and there is no whitespace between tokens (the style of [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785));
+* lists are sorted: classifications by name; relationships by relationship type, then the unique identifier of the related element, then the unique identifier of the relationship; schema attributes by unique identifier;
+* members with no value are left out;
+* dates are ISO 8601 strings in UTC with milliseconds; whole numbers are digits; floating point numbers are strings; and
+* the text is UTF-8.
+
+The `fingerprint` is the SHA-256 digest of those bytes in lowercase hexadecimal.  The requested times are returned alongside the canonical bundle rather than inside it, so two bundles have the same fingerprint exactly when they describe the same governance context - whenever they were requested.  Requesting the bundle again for the same `asOfTime` returns the same bytes, however much has changed since.  A caller can store just the fingerprint, and check its own copy of a bundle by hashing the `canonicalBundle`.
+
+!!! attention "A replay is only as stable as the history beneath it"
+    The bundle for a past time is reproduced from the versions that the repository keeps.  A [purge](/guides/developer/maintaining-metadata/overview#deleting-metadata) removes those versions, so the bundle for a time when a purged element was part of the context is different after the purge.
+
+### Following the changes with a watermark
+
+The history operations show how one element has changed.  A consumer that keeps its own copy of part of the metadata - a cache, a search index, a downstream catalog - needs the opposite view: *everything that has changed since I last looked*.  The change feed provides it.
+
+```
+###
+# @name getMetadataChanges
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/metadata-expert/metadata-changes/since-watermark
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class": "MetadataChangesRequestBody",
+  "watermark": "2026-12-03T10:15:30.000+00:00",
+  "maxChanges": 100
+}
+```
+
+The response is a list of changes, oldest first, a `nextWatermark` and a `caughtUp` flag.  The caller stores the `nextWatermark` and passes it as the `watermark` of its next request.  Every change earlier than the `nextWatermark` has been returned and none at, or after, it has, so following the watermarks returns each change exactly once.  Leaving the `watermark` out starts from the earliest change that the repository holds.
+
+Each change is one new version of an element, a relationship or a classification:
+
+| Property | Meaning |
+|:--|:--|
+| `changeCategory` | `ELEMENT`, `RELATIONSHIP` or `CLASSIFICATION`. |
+| `changeType` | `CREATED` (the first version the repository has), `UPDATED`, `DELETED` (a soft delete, or a classification being removed) or `RESTORED`. |
+| `elementGUID`, `relationshipGUID`, `classificationName` | What changed.  A classification change names the element that the classification is attached to.  A relationship change also gives `elementGUIDAtEnd1` and `elementGUIDAtEnd2`. |
+| `typeName`, `version`, `status`, `previousStatus` | The type, the new version number, and the status after and before the change. |
+| `changeTime` | When the change was made.  Reading the element with this as the `asOfTime` returns it as the change left it. |
+| `effectiveFromTime`, `effectiveToTime` | The [effectivity dates](/features/effectivity-dates/overview) of the new version. |
+| `updatedBy`, `lastOperationId` | Who made the change, and the identifier shared by all of the changes made by the same command (for example, a cascaded delete). |
+| `restatement`, `restatementReasons` | Whether, and why, the change restates the past - see below. |
+
+The change does not carry the properties of the element.  The consumer retrieves what it needs - the element, or its [governance context bundle](#pinning-down-the-governance-context-at-a-point-in-time) - using the `changeTime` as the `asOfTime`.
+
+A change is only returned to a caller that is able to read the element it was made to, as the element was at the time of the change - or, for a delete, just before it.  The check is the same as for any other retrieval, so an element in a [governance zone](/concepts/governance-zone) that the caller can not see does not appear in the caller's feed.  A change to a relationship is returned when the caller can read the elements at both of its ends.
+
+#### Restatements
+
+Most changes record something new.  A *restatement* is a change that alters what was previously understood to be true, so a consumer may need to revisit conclusions it has already drawn rather than simply applying the change.  A change is marked as a restatement, with one or more reasons, when:
+
+| Reason | The change |
+|:--|:--|
+| `SUPERSEDED` | adds the [*Superseded*](/types/0/0010-Base-Model/#superseded-classification) classification to an element: it has been replaced and is no longer the one to use. |
+| `RESTORED` | brings back a deleted element, relationship or classification.  A consumer that acted on the delete needs to reinstate it. |
+| `BACK_DATED_EFFECTIVITY` | sets an effectivity date to a time before the change was made, so it alters what was in force in the past. |
+
+#### What to expect from the feed
+
+* **Changes settle before they appear.**  A change is stamped with the time its request started and becomes visible when the request completes.  The feed therefore stops two seconds short of now, so that the watermark never moves past a change that is about to appear.
+* **Pages end between change times.**  `maxChanges` is the number of changes wanted (the default is 500).  The changes made at the same millisecond are never split across pages, so a page can hold more than `maxChanges`.
+* **An empty page still moves the watermark.**  When nothing has changed, or the caller can not see the elements that changed, the list of changes is empty and `nextWatermark` advances to the end of the period that was checked.  The `caughtUp` flag in the response is `true` when the watermark has reached the latest settled change; when it is `false` there is more to retrieve now, even if the page was empty.
+* **A purge leaves nothing behind.**  A soft delete is a version of the element and so it is reported.  A purge removes every version of the element; it is used for legal or space reasons and, by design, no record of the purged element remains - not in the repository and not in this feed.  The changes to a purged element stop appearing and the purge itself is not reported.  A consumer that must notice purges compares what it holds with the repository from time to time.
+* **An undo is an update.**  Undoing an update creates a new version with the earlier values.  It appears as an `UPDATED` change and is not marked as a restatement.
+* **The feed comes from the local repository's history.**  It is an optional capability of a repository: the PostgreSQL and in-memory repositories provide it, and a repository that does not keep versions rejects the request.  The changes are those stored by the metadata access store's own repository, including the reference copies it saves of elements from other members of a [cohort](/concepts/cohort-member).  A reference copy carries the time it was changed in its home repository, so one that arrives late can fall before a watermark that has already passed.
 
 ## Explicit element versions
 

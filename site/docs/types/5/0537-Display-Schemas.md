@@ -32,7 +32,7 @@ A data display field.
 
 ## DisplayDataSchemaType entity
 
-A structure describing data that is to be displayed.
+A [*RootSchemaType*](/types/5/0530-Tabular-Schemas) describing data that is to be displayed.
 
 ## QueryDataContainer entity
 

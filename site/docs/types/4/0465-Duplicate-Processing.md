@@ -18,6 +18,31 @@ When a governance engine or steward detects that two elements are duplicates of 
 * *source* - Details of the organization, person or process that created the element, or provided the information used to create the element.
 * *notes* - Notes on why decision were made relating to this element, and other useful information.
 
+The link is also used when one element appears to be a *copy* of the content of the other - for example, a directory that has been copied.  A copy is a separate resource rather than a second description of the same resource, so such a link stays at `DISCOVERED` unless a steward decides otherwise, and it carries the evidence:
+
+* *contentMatch* - How the content of the two elements compares, from the [*ContentMatch*](#contentmatch-enumeration) enumeration.
+* *likelySourceGUID* - The unique identifier of the element that is likely to be the original.
+* *membersMatched* - The number of members - the files in a directory - that are at the same place in both elements and have the same content.
+* *membersDiffering* - The number of members that are at the same place in both elements and have different content.
+* *membersOnlyAtEnd1* - The number of members that are only in the element at end 1.
+* *membersOnlyAtEnd2* - The number of members that are only in the element at end 2.
+
+!!! info "Further information"
+    The [Mendel Automated Duplicate Manager](/features/duplicate-management/overview/#linking-the-copies-of-a-folder) creates these links from the content fingerprints recorded by the [folder survey](/egeria-solutions/leveraging-files/overview/#finding-the-copies-of-a-directory).
+
+## ContentMatch enumeration
+
+The *ContentMatch* enumeration records how the content of two elements compares.
+
+| Enumeration | Value | Name      | Description                                                                                                                                      |
+|-------------|-------|-----------|--------------------------------------------------------------------------------------------------------------------------------------------------|
+| IDENTICAL   | 0     | Identical | The two elements have the same members and each member has the same content.                                                                     |
+| SUBSET      | 1     | Subset    | Every member of one element is in the other with the same content, and the other has more members.                                               |
+| DIVERGED    | 2     | Diverged  | The two elements share members with the same content, and each also has members that are different from, or missing from, the other.             |
+| OTHER       | 99    | Other     | The content of the two elements has not been compared, or compares in another way.  This is the default.                                         |
+
+It is used in the [*PeerDuplicateLink*](#peerduplicatelink) relationship.
+
 ## KnownDuplicate
 
 When the duplicate is confirmed (either by a steward, or a governance engine) the *KnownDuplicate* classification is added to the entities that are linked with the *PeerDuplicateLink*.   This classification is detected by metadata retrieval processes and triggers the following duplicate processing:

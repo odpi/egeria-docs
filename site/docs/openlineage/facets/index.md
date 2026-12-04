@@ -122,7 +122,7 @@ When the Open Lineage Cataloguer receives an event with this facet:
 
 * It records the prior run, attempt and reason in the *additionalProperties* of the run, if runs are catalogued.
 * If both runs are catalogued, it links the earlier run to this run with a *ControlFlow* relationship whose *guard* is `RETRY`.
-* When the run's `COMPLETE` event arrives, it attaches the [*Superseded*](/types/0/0010-Base-Model/#superseded-classification) classification to the element that represents each of the `supersededDatasets`.  A retry that fails supersedes nothing.
+* When the run's `COMPLETE` event arrives, it attaches the [*Superseded*](/types/2/0265-Analytics-Assets/#superseded-classification) classification to the element that represents each of the `supersededDatasets`.  A retry that fails supersedes nothing.
 
 See [Retries, superseded results and parameter studies](/egeria-solutions/leveraging-open-lineage/overview/#retries-superseded-results-and-parameter-studies).
 

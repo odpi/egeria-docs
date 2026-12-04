@@ -73,6 +73,7 @@ The pack defines the *FilesIntegrationGroup* (`Egeria:IntegrationGroup:Files`), 
 | | `survey-all-folders-and-files` | Folder (directory) Survey Service | Characterises each file in a directory and the nested directories beneath it. |
 | | `survey-data-file` | Data File Survey Service | Describes the characteristics of a single file, without looking inside it. |
 | | `seal-folder` | Folder (directory) Survey Service | [Seals](/egeria-solutions/leveraging-files/overview/#sealing-results-that-must-not-change) a directory: writes a manifest of its files and their content hashes and attaches the *Sealed* classification. |
+| | `fingerprint-folder` | Folder (directory) Survey Service | Records the [content fingerprints](/egeria-solutions/leveraging-files/overview/#finding-the-copies-of-a-directory) of the files and directories beneath a directory, so that its copies can be found. |
 | | `seal-file` | Data File Survey Service | Seals a single file. |
 | | `survey-csv-file` | CSV File Survey Service | Describes a CSV file, extracting its schema and profiling its data. |
 | *FileGovernance* - Files and Directories Governance Engine | `copy-file`, `move-file`, `delete-file` | File {move, copy, delete} Governance Action Service | Copies, moves or deletes a file and maintains its catalog entries and lineage. |

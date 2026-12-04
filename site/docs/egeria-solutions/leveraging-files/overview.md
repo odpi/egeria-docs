@@ -283,7 +283,7 @@ The Folder Survey Service reads the files again on each survey, including a surv
 
 Many directory trees are meant to follow a pattern.  For example, a simulation campaign has a directory for each design point, and each of those holds an input deck, a solver log and a results file.  Egeria can record that pattern as a *layout standard*, check a directory against it, and report what is missing, misplaced or badly named.
 
-A layout is a [*DirectorySchemaType*](/types/5/0538-Directory-Schemas) with a [*PathSegmentAttribute*](/types/5/0538-Directory-Schemas) for each expected file or directory.  It is easiest to read as a template, with one path per line:
+A layout is a [*DirectorySchemaType*](/types/5/0538-Directory-Schemas/#directoryschematype-entity) with a [*PathSegmentAttribute*](/types/5/0538-Directory-Schemas/#pathsegmentattribute-entity) for each expected file or directory.  It is easiest to read as a template, with one path per line:
 
 ```
 # Simulation campaign
@@ -303,7 +303,7 @@ campaign={id}/dp={n}_pressure={p}/restart_{step:\d+}.bin [optional] [multiple]
 There are two ways to give a folder a layout standard:
 
 * Link the *DirectorySchemaType* to the folder with the *Schema* relationship.  The layout applies to that folder only.
-* Create a [*LayoutStandardRule*](/types/4/0438-Naming-Standards), link it to the *DirectorySchemaType* with *ImplementedBy*, and link each folder to the rule with *GovernedBy*.  The layout is shared by all of those folders.  The rule's *enforcementMode* is `enforced` (the default) or `advisory`.
+* Create a [*LayoutStandardRule*](/types/4/0438-Naming-Standards/#layoutstandardrule-entity), link it to the *DirectorySchemaType* with *ImplementedBy*, and link each folder to the rule with *GovernedBy*.  The layout is shared by all of those folders.  The rule's *enforcementMode* is `enforced` (the default) or `advisory`.
 
 The **Folder Survey Service** uses the layout standard each time it surveys the folder.  Its `layoutAnalysis` request parameter controls what it does:
 
@@ -311,7 +311,7 @@ The **Folder Survey Service** uses the layout standard each time it surveys the 
 * `VALIDATE_OR_PROPOSE` also proposes a layout for a directory that has none.
 * `NONE` turns layout analysis off.
 
-When it checks a directory, the survey creates a [*DirectoryStructureAnnotation*](/types/6/0615-Schema-Extraction) with the *conformanceScore*: the percentage of the files and directories checked that conform.  The violations are listed in its *jsonProperties*.  There are four types:
+When it checks a directory, the survey creates a [*DirectoryStructureAnnotation*](/types/6/0615-Schema-Extraction/#directorystructureannotation-entity) with the *conformanceScore*: the percentage of the files and directories checked that conform.  The violations are listed in its *jsonProperties*.  There are four types:
 
 | Violation | Meaning |
 |---|---|
@@ -322,7 +322,7 @@ When it checks a directory, the survey creates a [*DirectoryStructureAnnotation*
 
 Files whose names start with a dot are ignored.  The contents of a directory are checked only if the layout describes them.
 
-If the layout is enforced - it is linked through a rule whose *enforcementMode* is not `advisory` - the survey also creates a [*PathViolationAnnotation*](/types/6/0690-Request-For-Action) for each violation.  This is a request for action that names the rule, the offending path and the expected pattern.  The `maxPathViolations` request parameter (default 100) limits how many are created; every violation still counts in the score.  A layout that is attached directly to the folder with no rule, or with an advisory rule, produces the score and the list of violations only.
+If the layout is enforced - it is linked through a rule whose *enforcementMode* is not `advisory` - the survey also creates a [*PathViolationAnnotation*](/types/6/0690-Request-For-Action/#pathviolationannotation-entity) for each violation.  This is a request for action that names the rule, the offending path and the expected pattern.  The `maxPathViolations` request parameter (default 100) limits how many are created; every violation still counts in the score.  A layout that is attached directly to the folder with no rule, or with an advisory rule, produces the score and the list of violations only.
 
 ### Proposing a layout
 
@@ -409,7 +409,7 @@ A survey never invents a time.  Some file systems return zero (1 January 1970) f
 
 Some content is finished: the approved results of a simulation campaign, a released data set, the files behind a regulatory submission.  From then on, any change to it is a problem to be explained, not an update to be catalogued.  Egeria records this with a *seal*.
 
-Sealing a directory reads every file in it, and in the directories beneath it, and writes a *manifest*: a JSON file that lists each file with its size, last modified time and SHA-256 content hash.  The catalog entry for the directory is given the [*Sealed*](/types/0/0010-Base-Model/#sealed-classification) classification, which records when and by whom it was sealed, where the manifest is, and the hash of the manifest.  A single file is sealed in the same way.
+Sealing a directory reads every file in it, and in the directories beneath it, and writes a *manifest*: a JSON file that lists each file with its size, last modified time and SHA-256 content hash.  The catalog entry for the directory is given the [*Sealed*](/types/2/0265-Analytics-Assets/#sealed-classification) classification, which records when and by whom it was sealed, where the manifest is, and the hash of the manifest.  A single file is sealed in the same way.
 
 To seal content, run one of these request types from the [Files Content Pack](/content-packs/files-content-pack/overview) with the catalog entry as the action target:
 
@@ -487,7 +487,7 @@ Content that is sealed by another tool can be given the *Sealed* classification 
 
 ## Separating the content that matters from the clutter
 
-Most of the files in a working directory tree are not the content it exists to hold.  They are logs, checkpoints, temporary files, backups and build output.  The *Data Files Monitor Integration Connector* attaches a [*ContentRelevance*](/types/0/0010-Base-Model/#contentrelevance-classification) classification to the files that it recognizes as one of these, so that searches and lineage graphs can leave them out.
+Most of the files in a working directory tree are not the content it exists to hold.  They are logs, checkpoints, temporary files, backups and build output.  The *Data Files Monitor Integration Connector* attaches a [*ContentRelevance*](/types/2/0265-Analytics-Assets/#contentrelevance-classification) classification to the files that it recognizes as one of these, so that searches and lineage graphs can leave them out.
 
 The classification has a *relevanceClass*, the *basis* for choosing it (the name of the rule) and the rule's *confidence*.  The [Files Content Pack](/content-packs/files-content-pack/overview) supplies a starter set of rules:
 
@@ -546,7 +546,7 @@ The same option on a request for a lineage graph stops the graph at a hidden ele
 
 ## Knowing what can be regenerated
 
-Much of the content in a file estate was produced by a job from other content.  If the job and its inputs are still there, the content can be produced again, and that changes how long it is worth keeping, whether it needs backing up and how many copies are needed.  The *Regenerability Assessor* governance action service in the [core content pack](/content-packs/core-content-pack/overview) works this out from the lineage and records the answer in the [*DerivedData*](/types/0/0010-Base-Model/#deriveddata-classification) classification.
+Much of the content in a file estate was produced by a job from other content.  If the job and its inputs are still there, the content can be produced again, and that changes how long it is worth keeping, whether it needs backing up and how many copies are needed.  The *Regenerability Assessor* governance action service in the [core content pack](/content-packs/core-content-pack/overview) works this out from the lineage and records the answer in the [*DerivedData*](/types/2/0265-Analytics-Assets/#deriveddata-classification) classification.
 
 Run the `assess-regenerability` request type of the Stewardship Engine with a file, a folder, a data set or a collection as its action target.  For each element, the service:
 
@@ -569,6 +569,30 @@ An assessment is only as current as the last time the service ran.  Run it again
 A steward who knows more than the lineage says can set the classification through the [Classification Explorer API](/services/omvs/classification-explorer/overview).  The service recognizes its own assessments by their *basis* and leaves any other alone, completing with the `steward-assessment-kept` guard.
 
 The guards that the request completes with say what it found: `regenerable`, `not-regenerable`, `regenerability-not-established`, `not-derived`, `steward-assessment-kept` and `no-targets`.  The audit log has message `GOVERNANCE-ACTION-CONNECTORS-0068` for each assessment recorded.
+
+## Finding the copies of a directory
+
+Directories get copied - `copy_of_dp003`, `backup_2024`, `results_old` - and the copies outlive the reason for making them.  Egeria finds them from the content of the files, so it does not matter what a copy is called, where it is or when it was made.
+
+It takes two steps, because one needs access to the files and the other needs the whole catalog.
+
+**The survey records content fingerprints.**  Run the `fingerprint-folder` request type of the File Survey Engine on a catalogued directory, or add `contentFingerprints=RECORD` to the request parameters of any folder survey.  Because it reads every file, `fingerprint-folder` is only run when it is asked for: it is not one of the surveys listed for the *File System Directory* technology type, so [Liskov](/patterns/harvest-and-publish/overview/#the-liskov-data-sharing-hub-manager) and other automation that runs a technology type's surveys do not start it.  The *Folder Survey Service* reads every file beneath the directory and records:
+
+* For each catalogued file, the SHA-256 hash of its content, in its *fingerprint* property (with `SHA-256` in *fingerprintAlgorithm*).
+* For the surveyed directory, and each directory and [compound asset](#treating-many-files-as-one-data-set) catalogued beneath it, a fingerprint that is the hash of the relative paths and content hashes of all of the files beneath it - catalogued or not.  Two directories with the same fingerprint hold the same files with the same content.
+
+The survey report has a *Content Fingerprint* annotation that records the fingerprint of the surveyed directory and how many files were read.  The audit log has message `SURVEY-ACTION-SERVICE-0029`.
+
+Fingerprints are not recorded by default because every file is read.  A fingerprint that has not changed is not written again, so repeating the survey adds a version only to the elements whose content changed.  A directory with a file beneath it that can not be read has no fingerprint, and loses the one it had, because its content is not known.  Symbolic links are not followed and empty directories have no fingerprint.
+
+**Mendel compares them.**  On each refresh, the [Mendel Automated Duplicate Manager](/features/duplicate-management/overview/#linking-the-copies-of-a-folder) compares the fingerprints across the catalog and links each pair of copies with a [*PeerDuplicateLink*](/types/4/0465-Duplicate-Processing/#peerduplicatelink) relationship.  The link says whether the copy is `IDENTICAL`, a `SUBSET` or has `DIVERGED`, which directory is likely to be the original (the one whose files were created first), and how many files matched, differed and were only in one of them.
+
+The link is evidence for the people deciding which copies to keep.  It stays at `DISCOVERED`: Egeria does not treat a copy as a duplicate catalog entry, so the two directories are not combined.  When a later survey shows that the copy has changed, the link is updated, and it is withdrawn if the two are no longer copies.
+
+Use it with [regenerability](#knowing-what-can-be-regenerated) and [content relevance](#separating-the-content-that-matters-from-the-clutter): an identical copy of content that is sealed elsewhere, or that can be regenerated, is a candidate for removal.
+
+!!! tip "Fingerprints need the directories to be catalogued"
+    The comparison is between catalogued directories.  The *Data Files Monitor Integration Connector* catalogues each sub-directory that holds a catalogued file, so monitor the directory tree before surveying it.
 
 ## One identity for files seen from many machines
 

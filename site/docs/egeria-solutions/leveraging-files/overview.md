@@ -544,6 +544,32 @@ The response has a `hiddenElementCounts` map beside its elements, with an entry 
 
 The same option on a request for a lineage graph stops the graph at a hidden element, and the graph's `hiddenElementCounts` says how many elements it stopped at.  Anything that is only reachable through a hidden element is not in the graph and is not counted, so treat each count as a place where the graph was cut short rather than as the number of elements missing.
 
+## Knowing what can be regenerated
+
+Much of the content in a file estate was produced by a job from other content.  If the job and its inputs are still there, the content can be produced again, and that changes how long it is worth keeping, whether it needs backing up and how many copies are needed.  The *Regenerability Assessor* governance action service in the [core content pack](/content-packs/core-content-pack/overview) works this out from the lineage and records the answer in the [*DerivedData*](/types/0/0010-Base-Model/#deriveddata-classification) classification.
+
+Run the `assess-regenerability` request type of the Stewardship Engine with a file, a folder, a data set or a collection as its action target.  For each element, the service:
+
+* Finds its *recipe*: the process that supplies it through a [*DataFlow*](/types/7/0750-Data-Passing) relationship.  When the lineage is attached to one run of a job, as the [Open Lineage Cataloguer](/egeria-solutions/leveraging-open-lineage/overview) does it, the recipe is the job rather than the run.  If several processes write the element, the recipe is the one that ran successfully most recently.
+* Counts the recipe's direct inputs - the data that flows into it - and sorts them into three:
+    * *present* - the input is in the catalog and something has looked for it: it, or a folder above it, is a catalog target of an integration connector, or it has a survey report.
+    * *missing* - the input is archived (it has the [*Memento*](/concepts/memento) classification) or deleted, or a steward has confirmed a report that it is [missing](#when-files-go-missing).
+    * *not measured* - nobody has looked for the input, or it is reported as missing and the report has not been settled.
+* Sets *regenerable* to `YES` when every input is present; to `NO` when an input is missing, or the recipe itself has been archived; and to `NOT_ESTABLISHED` otherwise.  The service never assumes that an input it has no evidence for is there.
+* Sets the *regenerationCostHint* to the elapsed time of the recipe's last successful run, when the lineage records one.  It is left unset otherwise; the service does not guess.
+
+An element that no process produces is not classified, unless its [*ContentRelevance*](#separating-the-content-that-matters-from-the-clutter) says that it is derived, generated or intermediate, in which case its regenerability is recorded as not established.
+
+The service looks only at the recipe and its direct inputs.  It does not ask whether a missing input could itself be regenerated.
+
+By default, the service also assesses the folders and files beneath a folder, the content of a data set and the members of a collection.  Set the `assessMembers` request parameter to `false` to assess only the action targets, and `maxElements` to change the limit of 5000 elements in one request.
+
+An assessment is only as current as the last time the service ran.  Run it again after the lineage or the files change - for example from a [governance action process](/concepts/governance-action-process) that follows the cataloguing of a folder.  An assessment that has not changed is not written again, so repeating the request does not add versions to the elements.
+
+A steward who knows more than the lineage says can set the classification through the [Classification Explorer API](/services/omvs/classification-explorer/overview).  The service recognizes its own assessments by their *basis* and leaves any other alone, completing with the `steward-assessment-kept` guard.
+
+The guards that the request completes with say what it found: `regenerable`, `not-regenerable`, `regenerability-not-established`, `not-derived`, `steward-assessment-kept` and `no-targets`.  The audit log has message `GOVERNANCE-ACTION-CONNECTORS-0068` for each assessment recorded.
+
 ## One identity for files seen from many machines
 
 Shared storage is often mounted in a different place on each machine that uses it: `/srv/hpc` on the machine that writes the files, `/mnt/hpc` on a workstation, `/data` inside a container.  The catalog needs one asset for each file, and the lineage and survey results from every machine attached to it.  Egeria does this by recording a *canonical path name* that does not depend on any machine's mount point.

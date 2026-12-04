@@ -113,6 +113,7 @@ The pack defines four governance engines.  The technology content packs add thei
     | `inform-steward` | Inform a Steward Governance Action Service | Creates a to do for a steward from a template.  The to do is passed on as the `newAsset` action target, or under the name in the `toDoActionTargetName` request parameter. |
     | `confirm-missing-resource` | Resolve a Missing Resource Governance Action Service | Confirms that a resource [reported as missing](/egeria-solutions/leveraging-files/overview/#when-files-go-missing) has gone.  The element that describes it, and the elements beneath it, are archived. |
     | `dismiss-missing-resource` | Resolve a Missing Resource Governance Action Service | Dismisses the report that a resource is missing.  The element that describes it is kept. |
+    | `assess-regenerability` | Assess Regenerability Governance Action Service | Works out from the lineage whether [derived content can be produced again](/egeria-solutions/leveraging-files/overview/#knowing-what-can-be-regenerated), and records the answer in the *DerivedData* classification. |
     | `record-decision` | Record a Decision Governance Action Service | Records a [*Decision*](/types/0/0018-Decisions) about the `newAsset` action targets, with the other action targets as the evidence that was assessed. |
     | `report-incident` | Report an Incident Governance Action Service | Creates an [incident report](/concepts/incident-report) from a template. |
     | `write-to-audit-log` | Write an Audit Log Message | Writes a requested message to the audit log. |

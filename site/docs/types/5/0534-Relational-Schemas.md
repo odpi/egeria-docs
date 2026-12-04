@@ -23,7 +23,7 @@ The starting entity for a relational schema (also a the [*RootSchemaType*](/type
 
 The *RelationalTable* entity represents a table in a relational schema.  *RelationalTable* inherits from [*SchemaAttribute*](/types/5/0505-Schema-Attributes).  The schema type to use with a *RelationalTable* is *RelationalTableType*.
 
-## RelationalTableType enity
+## RelationalTableType entity
 
 *RelationalTableType* is the schema type for a *RelationalTable* entity.  It inherits from [*ComplexSchemaType*](/types/5/0505-Schema-Attributes) to show that it is made up of multiple elements - in this case, the elements are *RelationalColumn* entities.
 

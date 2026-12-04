@@ -235,7 +235,7 @@ Most changes record something new.  A *restatement* is a change that alters what
 
 | Reason | The change |
 |:--|:--|
-| `SUPERSEDED` | adds the [*Superseded*](/types/0/0010-Base-Model/#superseded-classification) classification to an element: it has been replaced and is no longer the one to use. |
+| `SUPERSEDED` | adds the [*Superseded*](/types/2/0265-Analytics-Assets/#superseded-classification) classification to an element: it has been replaced and is no longer the one to use. |
 | `RESTORED` | brings back a deleted element, relationship or classification.  A consumer that acted on the delete needs to reinstate it. |
 | `BACK_DATED_EFFECTIVITY` | sets an effectivity date to a time before the change was made, so it alters what was in force in the past. |
 

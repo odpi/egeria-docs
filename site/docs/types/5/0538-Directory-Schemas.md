@@ -5,9 +5,11 @@
 
 Model 0538 describes the expected layout of the files and directories beneath a directory (folder).  The layout is a schema for a directory tree, in the same way that a relational schema describes the tables and columns of a database.  It is used to check that a directory follows its layout standard and to record the layout that a survey proposes for a directory that has none.
 
+![UML](0538-Directory-Schemas.svg)
+
 ## DirectorySchemaType entity
 
-The *DirectorySchemaType* entity is the root of a directory layout.  It inherits from [*ComplexSchemaType*](/types/5/0505-Schema-Attributes) and is linked to the top-level *PathSegmentAttribute* entities with the [*AttributeForSchema*](/types/5/0505-Schema-Attributes) relationship.
+The *DirectorySchemaType* entity is a [*RootSchemaType*](/types/5/0530-Tabular-Schemas) that describes the root of a directory layout.  It inherits from [*RootSchemaType*](/types/5/0530-Tabular-Schemas/#rootschematype-entity) and is linked to the top-level *PathSegmentAttribute* entities with the [*AttributeForSchema*](/types/5/0505-Schema-Attributes) relationship.
 
 A *DirectorySchemaType* is attached in one of two ways:
 

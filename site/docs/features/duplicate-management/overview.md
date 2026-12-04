@@ -333,7 +333,7 @@ It is defined in the [core content pack](/content-packs/core-content-pack/overvi
 | **Provider class** | `org.odpi.openmetadata.adapters.connectors.mendel.MendelAutomatedDuplicateManagerProvider` |
 | **Connector userId** | `mendelnpa` |
 | **Refresh interval** | 24 hours |
-| **Configuration properties** | `duplicateClusterSize` - the number of validated peer duplicates that must be linked together before they are consolidated into a single element.  The default is 3; a configured value of 1 or less falls back to that default, since a cluster of one is a single element.<br>`duplicateRelationshipTypes` - the relationship types whose [exact duplicates](#removing-exact-duplicates) are removed.  The core content pack sets *AgreementItem* and *ExternalReferenceLink*.<br>`duplicateAttachmentTypes` - the relationship types whose exact duplicate attached elements are removed.  The core content pack sets *SearchKeywordLink*.<br>`reportDuplicatesOnly` - report the exact duplicates rather than remove them.  The default is `false`. |
+| **Configuration properties** | `duplicateClusterSize` - the number of validated peer duplicates that must be linked together before they are consolidated into a single element.  The default is 3; a configured value of 1 or less falls back to that default, since a cluster of one is a single element.<br>`duplicateRelationshipTypes` - the relationship types whose [exact duplicates](#removing-exact-duplicates) are removed.  The core content pack sets *AgreementItem* and *ExternalReferenceLink*.<br>`duplicateAttachmentTypes` - the relationship types whose exact duplicate attached elements are removed.  The core content pack sets *SearchKeywordLink*.<br>`reportDuplicatesOnly` - report the exact duplicates rather than remove them.  The default is `false`.<br>`contentCopyDetection` - set to `NONE` to stop Mendel [linking the copies of a folder](#linking-the-copies-of-a-folder).  The default is `DETECT`.<br>`contentCopyOverlapThreshold` - the percentage of the files in the smaller of two folders that must be in the other, at the same place and with the same content, for the two to be linked as copies that have diverged.  The default is 50. |
 | **Audit log messages** | `MENDEL-DUPLICATE-MANAGER-` |
 
 Mendel works across the whole open metadata ecosystem rather than through [catalog targets](/concepts/catalog-target), and every read and write it makes sets `forDuplicateProcessing` to `true`.  A connector that manages duplicates has to be able to see them: reading [the combined view](#requests-that-do-not-deduplicate) would mean seeing one element where there are three, with the relationships of all three merged onto it, which is neither what is stored nor what needs changing.
@@ -500,6 +500,39 @@ Every property has to match, so elements that carry a unique name, such as a *qu
 | `MENDEL-DUPLICATE-MANAGER-0021` | The duplicates of a type could not be removed - for example, the type name is not known.  The other types are still processed, and the type is tried again on the next refresh. |
 
 Duplicates that reappear on every refresh mean that something is still creating them: the audit log messages say which type to look at.
+
+#### Linking the copies of a folder
+
+A directory that has been copied is not a duplicate in the sense used so far.  The two directories are separate resources that happen to hold the same content, and each is rightly catalogued.  What the people managing the storage need to know is that the copy exists, which is the original, and whether the copy is still the same.
+
+Each refresh, Mendel compares the *content fingerprints* of the catalogued [*FileFolder*](/types/2/0220-Files-and-Folders) and *DataFileCollection* elements and links each pair of copies with a [*PeerDuplicateLink*](/types/4/0465-Duplicate-Processing/#peerduplicatelink) relationship.  The fingerprints are recorded in the *fingerprint* property of the folders and their files by the [folder survey](/egeria-solutions/leveraging-files/overview/#finding-the-copies-of-a-directory); Mendel does not read any files, and a folder that has no fingerprint is not compared.
+
+| *contentMatch* | Evidence |
+|---|---|
+| `IDENTICAL` | The two folders have the same content fingerprint, so they hold the same files, at the same relative paths, with the same content. |
+| `SUBSET` | Every catalogued file in one folder is at the same place in the other with the same content, and the other has more.  At least two files must match. |
+| `DIVERGED` | At least two files match, and at least `contentCopyOverlapThreshold` percent of the files in the smaller folder are in the other at the same place with the same content; each folder has files that differ from, or are missing from, the other. |
+
+The link also records the counts of the files compared (*membersMatched*, *membersDiffering*, *membersOnlyAtEnd1* and *membersOnlyAtEnd2*) and, in *likelySourceGUID*, the folder that is likely to be the original: the one whose files have the earliest *storeCreateTime*.  The likely source is at end 1 of the link.  If the creation times do not say, *likelySourceGUID* is not set.  The *notes* describe the evidence in words.
+
+These links are evidence, not decisions:
+
+* They are created at `DISCOVERED` and Mendel leaves them there.  [Pass one](#pass-one-the-links-waiting-for-a-decision) skips a link that has a *contentMatch*, so it is never validated, no to do is raised, and the two folders are never classified as *KnownDuplicate*, combined on retrieval or consolidated.  A steward who decides that two catalog entries really do describe the same folder changes the status of the link as for any other.
+* A link follows the evidence while it is `DISCOVERED`.  When a later survey records different fingerprints, the next refresh updates the link - an identical copy that has been edited becomes `DIVERGED` - and a link whose folders are no longer copies is withdrawn by setting it to `DEPRECATED`.  A link that anyone else created, or whose status a steward has changed, is not touched.
+* A link whose evidence has not changed is not updated, so a refresh that finds nothing new adds no versions.
+
+To keep the links few enough to be useful:
+
+* When two folders are linked, the folders at the same place beneath each of them are not linked as well.
+* Where several folders are identical, each is linked to the likely original rather than to every other, and only the likely original is compared with the folders that are partly the same.
+* A file that is at the same place with the same content in more than 50 folders - a licence file, say - and an empty file, are not used to find candidate pairs.
+
+Subset and diverged copies are found from the files that are catalogued, so a difference in a file that is not catalogued shows only as different fingerprints for the folders: such a pair is `DIVERGED` with no differing members.
+
+| Audit log message | Meaning |
+|---|---|
+| `MENDEL-DUPLICATE-MANAGER-0022` | The number of folders compared, the pairs of copies linked, the links whose evidence was updated and the links withdrawn.  It is only written when something changed. |
+| `MENDEL-DUPLICATE-MANAGER-0023` | The comparison failed.  It is tried again on the next refresh; the rest of Mendel's work continues. |
 
 #### Reacting to duplicate links as they appear
 

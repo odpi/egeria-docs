@@ -79,6 +79,18 @@ The *SealStatus* enumeration records what the last verification of sealed conten
 
 It is used in the [*Sealed*](#sealed-classification) classification.
 
+## Regenerability enumeration
+
+The *Regenerability* enumeration records whether content that was produced by a process can be produced again.
+
+| Enumeration     | Value | Name           | Description                                                                                                                                              |
+|-----------------|-------|----------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
+| YES             | 0     | Yes            | The process that produces the content is known, and each of its inputs has been looked for and found.                                                    |
+| NO              | 1     | No             | The process that produces the content, or one of its inputs, is known to have gone.                                                                      |
+| NOT_ESTABLISHED | 99    | NotEstablished | There is not enough evidence to say: the process is not known, or it is not known whether one or more of its inputs are still there.  This is the default. |
+
+It is used in the [*DerivedData*](#deriveddata-classification) classification.
+
 ## OpenMetadataRoot entity
 
 *OpenMetadataRoot* is the root entity (super-type) for all open metadata entity types.  It has the following attribute:
@@ -393,5 +405,26 @@ A change to sealed content is not routine change.  It is reported as a high seve
     * The file and folder surveys [seal content and verify it](/egeria-solutions/leveraging-files/overview/#sealing-results-that-must-not-change).
     * The classification can also be attached, updated and removed through the [Classification Explorer API](/services/omvs/classification-explorer/overview), for content that is sealed by another tool.
     * *Sealed* says that the content has not changed.  [*Retention*](/types/4/0422-Governed-Data-Classifications) says how long it must be kept.  The [*fingerprint*](#referenceable-entity) of an element is the hash of its content now; the seal is the proof of what it was.
+
+## DerivedData classification
+
+The *DerivedData* classification says that the content described by the Referenceable entity it is attached to was produced by a process, and whether it could be produced again.  Content that can be regenerated does not need the same retention, backup and copies as content that can not, provided that the answer rests on evidence.
+
+* *regenerable* - Whether the content can be produced again, from the [*Regenerability*](#regenerability-enumeration) enumeration.
+* *recipeProcessGUID* - The unique identifier of the process that produces the content: its recipe.
+* *inputCount* - The number of inputs that the recipe needs.
+* *inputsPresent* - The number of those inputs that have been looked for and found.
+* *inputsMissing* - The number of those inputs that are known to have gone.
+* *inputsNotMeasured* - The number of those inputs that nobody has looked for, or whose absence is reported but not confirmed.
+* *regenerationCostHint* - How long it is likely to take to produce the content again, in milliseconds.  It is left unset if there is no measurement to base it on.
+* *costHintBasis* - Where the cost hint came from.
+* *basis* - What the assessment is based on.
+
+The three counts of inputs add up to *inputCount*.  The content is regenerable only when every input is present; it is not regenerable as soon as one input, or the recipe itself, is known to have gone; otherwise regenerability is not established.
+
+!!! info "Further information on the use of DerivedData"
+    * The *Regenerability Assessor* governance action service works the classification out from the [lineage and the physical status of the inputs](/egeria-solutions/leveraging-files/overview/#knowing-what-can-be-regenerated).
+    * The classification can also be attached, updated and removed through the [Classification Explorer API](/services/omvs/classification-explorer/overview).  An assessment made by a steward is not replaced by the service.
+    * [*ContentRelevance*](#contentrelevance-classification) says what part the content plays in the work it belongs to; its `derived` class is a judgement made from the name of a file.  *DerivedData* is the evidence from lineage.
 
 --8<-- "snippets/abbr.md"

@@ -46,6 +46,9 @@ user_pwd = os.environ.get("EGERIA_USER_PASSWORD")
 !!! tip "Default values"
     If a constructor parameter is omitted, pyegeria fills it in from its configuration: the `EGERIA_VIEW_SERVER`, `EGERIA_PLATFORM_URL`, `EGERIA_USER` and `EGERIA_USER_PASSWORD` environment variables, then the pyegeria configuration file (`config.json`, located using `PYEGERIA_ROOT_PATH` and `PYEGERIA_CONFIG_FILE`), then the built-in defaults.
 
+!!! tip "Checking the platform's certificate"
+    By default, pyegeria does not check the TLS certificate of the platform it calls.  To turn the check on, set the `PYEGERIA_SSL_VERIFY` environment variable to `true`.  If the platform's certificate is not signed by a public certificate authority, as with Egeria's example certificates, also set `PYEGERIA_CA_BUNDLE` to the PEM file of the CA that signed it.  See [Other clients](/guides/admin/omag-server-platform-transport-level-security/#other-clients) for details.
+
 ### EgeriaTech help
 
 This is the call to create the client.

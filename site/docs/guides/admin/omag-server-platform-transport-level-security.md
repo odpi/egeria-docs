@@ -96,9 +96,7 @@ not use spring conventions.
 
 ## Other clients
 
-Similar principles to those documented for java should apply. If you need further assistance please
-contact the team on our slack channel at http://slack.lfaidata.foundation . A Pull Request (or issue) with contributed documentation
-is very welcome !
+--8<-- "snippets/admin/trusting-the-platform-certificate-from-other-clients.md"
 
 ## Example script to launch Egeria
 

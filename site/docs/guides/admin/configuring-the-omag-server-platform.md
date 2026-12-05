@@ -261,7 +261,7 @@ Note that in the case of Java clients, these are system properties, and do not u
 
 #### Other clients
 
-Similar principles to those documented for Java should apply. If you need further assistance, please contact the team on [Slack :material-slack:](https://slack.lfaidata.foundation){ target=slack }. A pull request (or issue) with contributed documentation is also very welcome!
+--8<-- "snippets/admin/trusting-the-platform-certificate-from-other-clients.md"
 
 #### Example to launch Egeria
 

@@ -74,6 +74,8 @@ ls platform
 README.md                  data       keystore.p12     logs                            truststore.p12
 application.properties     extra      lib              omag-server-platform-4.3.jar
 ```
+From release 6.3, the `platform` directory also holds `omag-server-platform-{release}.cdx.json`.  This is the platform's [software bill of materials](/guides/security/#software-bill-of-materials), which lists the components it is built from so that they can be checked for known vulnerabilities.
+
 The `platform/lib` directory is where the jar files for connectors, samples and new registered services are installed.  It includes the connectors that are located in the `egeria.git` repository.
 ```bash
 ls platform/lib

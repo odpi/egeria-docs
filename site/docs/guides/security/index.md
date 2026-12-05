@@ -416,6 +416,38 @@ The security connectors log these messages (defined in `OpenMetadataSecurityAudi
 !!! summary "Usage"
     Route `Security` records from every server, the platform's `security.log` file, and the `org.odpi.openmetadata.userauthn` log into your security monitoring, and set alerts for repeated refusals and for any change to user accounts or access controls.
 
+## Software bill of materials
+
+From release 6.3, the platform comes with a software bill of materials (SBOM) that lists the components it is built from.  Use it to find out whether a deployment includes a component with a known vulnerability, and which licenses apply to the components it includes.
+
+The SBOM is the file `omag-server-platform-{release}.cdx.json`, in [CycloneDX :material-dock-window:](https://cyclonedx.org/){ target=cyclonedx } JSON format.  It is next to the platform's jar file:
+
+* in the `assembly/platform` directory of the [platform's distribution](/education/tutorials/building-egeria-tutorial/overview);
+* in the `/deployments` directory of the `odpi/egeria-platform` container image.
+
+These commands copy the SBOM out of the 6.3 container image without starting the platform:
+
+```bash
+$ docker create --name egeria-sbom odpi/egeria-platform:6.3
+$ docker cp egeria-sbom:/deployments/omag-server-platform-6.3.cdx.json .
+$ docker rm egeria-sbom
+```
+
+The SBOM describes the platform's runtime classpath: the platform itself, the connectors in its `lib` directory, and the third-party libraries that they use.  Each component is identified by its [package URL :material-dock-window:](https://github.com/package-url/purl-spec){ target=purl } and version.  The third-party components also have the hashes of their jar files and the licenses that their POMs declare.  Load the file into a tool that reads CycloneDX SBOMs, such as [OWASP Dependency-Track :material-dock-window:](https://dependencytrack.org/){ target=dependencytrack }, to check the components against vulnerability databases.
+
+!!! warning "What the SBOM does not include"
+    * The jar files that you add to the platform's `extra` directory, or to any other directory on its loader path (`LOADER_PATH` or `loader.path`), such as connectors from other repositories and the libraries they need.  Check these separately.
+    * The Java runtime, and the operating system packages of the container image.  Scan the container image itself for these.
+
+If you build Egeria from source, the build can produce the SBOMs too:
+
+* `./gradlew cyclonedxDirectBom` writes an SBOM for each module, describing the module's runtime classpath, to `build/reports/cyclonedx-direct/bom.json` and `bom.xml` in the module's directory.
+* `./gradlew cyclonedxBom` combines them into one SBOM for the whole repository, in the `build/reports/cyclonedx` directory at the top of the repository.
+* Building the distribution adds the platform's SBOM to `assembly/platform`.
+
+!!! summary "Usage"
+    Keep the SBOM of each platform release that you deploy, with a list of the jar files that you added to it, and check them again whenever new vulnerabilities are published.
+
 ## Hardening checklist
 
 The shipped `application.properties` and the egeria-workspaces samples are designed to be easy to start, not to be secure.  Before a deployment holds real metadata:
@@ -431,7 +463,7 @@ The shipped `application.properties` and the egeria-workspaces samples are desig
 | `logging.level.root=OFF` | Record failed log ons, and collect `logs/security/security.log`. |
 | OpenAPI documentation published | Set `springdoc.api-docs.enabled=false` if it should not be visible. |
 
-In addition, follow the deployment guidance in [Planning for security](/guides/planning/security/overview): run the platform on a patched operating system and Java runtime, place it in a private network segment behind a reverse proxy or API gateway, and secure the Kafka brokers and databases it uses.
+In addition, follow the deployment guidance in [Planning for security](/guides/planning/security/overview): run the platform on a patched operating system and Java runtime, place it in a private network segment behind a reverse proxy or API gateway, and secure the Kafka brokers and databases it uses.  Check the components in the platform's [software bill of materials](#software-bill-of-materials) for known vulnerabilities too.
 
 !!! summary "Usage"
     Work through this checklist for each platform, and record the evidence for each item as part of the deployment's security assurance.

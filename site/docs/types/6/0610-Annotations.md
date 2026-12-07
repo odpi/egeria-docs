@@ -20,6 +20,10 @@ for capturing analysis from third-party tools.
 The *Annotation* entity inherits from [*AuthoredReferenceable*](/types/0/0010-Base-Model) and adds the following attributes:
 
 * *annotationType* - descriptive string that acts as an identifier for the specific annotation type.  This is a simple means to sub-type any one of the annotation subclasses.
+* *annotationSubject* - identifying information for what was measured, or the value being proposed, such as the name of the table that was measured or the classification that is proposed.  It distinguishes annotations with the same *annotationType* that describe the same element.
+* *measurementScope* - how much of the data was measured, for example, a 10% sample or a full survey.
+* *measurementState* - whether the measurement was made, and what it found.  The standard values are `measured`, `nothing found`, `not measured`, `not applicable` and `failed`.  They are defined as [valid metadata values](/guides/planning/valid-values/overview) for the *measurementState* property.
+* *measurementTime* - the time that the measurement was last made.
 * *summary* - a human-readable string to describe the annotation.
 * *confidence* - an indicator of the certainty that the annotation is correct.
 * *expression* - this attribute is used to provide more detail on how the asset is related to the annotation.
@@ -27,6 +31,14 @@ The *Annotation* entity inherits from [*AuthoredReferenceable*](/types/0/0010-Ba
 * *analysisStep* - identifier of the step in the survey action service that detected the annotation.
 * *jsonProperties* - the properties that were used to initiate the survey action service.
 * *additionalProperties* - additional properties published by the survey action service.
+* *sampleSize* - Count of elements in the sample.
+* *samplePercent* - Percentage of total elements in the sample.
+* *samplingMethod* - Description of the technique used to create the sample.
+* *units* - The units of measure used in the data value.
+* *absoluteUncertainty* - The range of variation in the accuracy of the measurement expressed in the units of the measurement.
+* *relativeUncertainty* - The range of variation in the accuracy of the measurement expressed as a percentage.
+
+The *annotationType*, *annotationSubject* and the element that the annotation describes (through the [*AssociatedAnnotation*](#associatedannotation-relationship) relationship) identify the finding that the annotation records.  When a later survey makes the same finding, the existing annotation is updated with the new results rather than a new annotation created.  See [Reusing annotations](/concepts/survey-report/#reusing-annotations).
 
 The types that follow provide more specialized annotations.
 
@@ -42,13 +54,6 @@ The types that follow provide more specialized annotations.
 * **[0680 Code Analysis](0680-Code-Analysis.md)**
 * **[0690 Request for Action](0690-Request-For-Action.md)**
 
-* *sampleSize* - Count of elements in the sample.
-* *samplePercent* - Percentage of total elements in the sample.
-* *samplingMethod* - Description of the technique used to create the sample.
-* *units* - The units of measure used in the data value.
-* *absoluteUncertainty* - The range of variation in the accuracy of the measurement expressed in the units of the measurement.
-* *relativeUncertainty* - The range of variation in the accuracy of the measurement expressed as a percentage.
-
 ## DataFieldAnnotation entity
 
 The *DataFieldAnnotation* type is used as a marker to indicate that the annotations that inherit from it will typically refer to a single schema attribute (data field) rather than the whole resource.
@@ -59,7 +64,7 @@ The *DataFieldAnnotation* type is used as a marker to indicate that the annotati
 
 ## ReportedAnnotation relationship
 
-The *ReportedAnnotation* relationship links an annotation to the [*SurveyReport*](/types/6/0603-Survey-Reports) entities.  It is used with [survey action services](/concepts/survey-action-service).  The annotation is created on the first run on the survey that discovers the fact it contains.  If subsequent surveys discover that the values have not changed, a new *ReportedAnnotation* relationship is linked between the new survey report and the existing annotation.  This relationship identifies when the annotation was true.
+The *ReportedAnnotation* relationship links an annotation to the [*SurveyReport*](/types/6/0603-Survey-Reports) entities.  It is used with [survey action services](/concepts/survey-action-service).  The annotation is created by the first survey that makes the finding it records.  When a later survey makes the same finding, the annotation is updated with the new results and a new *ReportedAnnotation* relationship links it to the later survey report.  The survey reports linked to an annotation therefore show every survey that made the finding.
 
 ## AssociatedAnnotation relationship
 

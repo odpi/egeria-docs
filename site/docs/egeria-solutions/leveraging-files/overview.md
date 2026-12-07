@@ -225,7 +225,7 @@ A survey of a large directory tree takes time, and most of the tree is usually t
 * The change fingerprint of a directory is a hash of the names, sizes and last modified times of its files, and the names and fingerprints of its directories.  It is the same in two surveys only if nothing beneath the directory has been added, removed, renamed, resized or rewritten.
 * Each fingerprint is recorded in a [*FingerprintAnnotation*](/types/6/0620-Resource-Profiling) with the annotation type *Change Fingerprint*.  The fingerprint is in `changeFingerprint` and the way it was calculated is in `changeFingerprintAlgorithm`.  The profile of the directory is kept with it.
 * When a later survey finds a directory with the same change fingerprint, it takes the directory's profile from the earlier survey.  It does not classify or measure the files again.
-* Two surveys of an unchanged folder report exactly the same annotations.  The [Liskov Data Sharing Hub Manager](/patterns/harvest-and-publish/overview/#the-liskov-data-sharing-hub-manager) relies on this to survey a folder less often while it is not changing.
+* Two surveys of an unchanged folder report the same annotations.  The second survey reuses each annotation from the first, and only its *measurementTime* changes.  The [Liskov Data Sharing Hub Manager](/patterns/harvest-and-publish/overview/#the-liskov-data-sharing-hub-manager) relies on this to survey a folder less often while it is not changing.
 * The audit log message `SURVEY-ACTION-SERVICE-0019` gives, for each survey, the number of directories that were checked, the number that were unchanged and the number of files in them.
 
 The files are not opened, so the fingerprint is quick to calculate.  It is a change detector and nothing more.  It is not a hash of the content of the files, and it is not evidence that a file has not been altered: a file that is rewritten with content of the same length, and has its last modified time put back, has the same change fingerprint.  A hash of the content of a file or data value belongs in its `fingerprint` property.
@@ -313,16 +313,16 @@ The **Folder Survey Service** uses the layout standard each time it surveys the 
 
 When it checks a directory, the survey creates a [*DirectoryStructureAnnotation*](/types/6/0615-Schema-Extraction/#directorystructureannotation-entity) with the *conformanceScore*: the percentage of the files and directories checked that conform.  The violations are listed in its *jsonProperties*.  There are four types:
 
-| Violation | Meaning |
-|---|---|
-| `MISSING_REQUIRED` | A required file or directory is not there. |
-| `UNEXPECTED_FILE` | A file does not match any pattern for its directory. |
-| `UNEXPECTED_DIRECTORY` | A directory does not match any pattern.  It is reported once and its contents are not checked. |
-| `TOO_MANY` | More than one file or directory matches a pattern that is not flagged `[multiple]`. |
+| Violation | Meaning | annotationType of its PathViolationAnnotation |
+|---|---|---|
+| `MISSING_REQUIRED` | A required file or directory is not there. | `Missing Required Path` |
+| `UNEXPECTED_FILE` | A file does not match any pattern for its directory. | `Unexpected File` |
+| `UNEXPECTED_DIRECTORY` | A directory does not match any pattern.  It is reported once and its contents are not checked. | `Unexpected Directory` |
+| `TOO_MANY` | More than one file or directory matches a pattern that is not flagged `[multiple]`. | `Too Many Path Matches` |
 
 Files whose names start with a dot are ignored.  The contents of a directory are checked only if the layout describes them.
 
-If the layout is enforced - it is linked through a rule whose *enforcementMode* is not `advisory` - the survey also creates a [*PathViolationAnnotation*](/types/6/0690-Request-For-Action/#pathviolationannotation-entity) for each violation.  This is a request for action that names the rule, the offending path and the expected pattern.  The `maxPathViolations` request parameter (default 100) limits how many are created; every violation still counts in the score.  A layout that is attached directly to the folder with no rule, or with an advisory rule, produces the score and the list of violations only.
+If the layout is enforced - it is linked through a rule whose *enforcementMode* is not `advisory` - the survey also creates a [*PathViolationAnnotation*](/types/6/0690-Request-For-Action/#pathviolationannotation-entity) for each violation.  This is a request for action that names the rule, the offending path and the expected pattern.  Its *annotationType* is the kind of violation, shown in the table above, and its *annotationSubject* is the canonical path name of the offending file or directory.  For a missing file or directory, which has no path of its own, the subject is the path of the directory it is missing from followed by the expected pattern.  So a violation that is found again by a later survey updates the same annotation.  The `maxPathViolations` request parameter (default 100) limits how many are created; every violation still counts in the score.  A layout that is attached directly to the folder with no rule, or with an advisory rule, produces the score and the list of violations only.
 
 ### Proposing a layout
 

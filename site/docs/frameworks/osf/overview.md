@@ -36,16 +36,27 @@ Different types of annotations provide different types of information.
 
 | Annotation type                     | Description                                                                                                                                                                  |
 |-------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Classification annotation           | Captures a recommendation of which classifications to attach to this asset. It can be made at the asset or data field level.                                                 |
-| Data class annotation               | Captures a recommendation of which data class this data field closely represents.                                                                                            |
+| Schema analysis annotation          | Documents the structure of the data (schema) inside the resource. The data fields it finds are linked off of it.                                                             |
+| Directory structure annotation      | Documents the layout of the files and directories beneath a directory, and how well they conform to the directory's layout standard.                                         |
 | Resource profile annotation         | Captures the characteristics of a resource.                                                                                                                                  |
 | Resource profile log annotation     | Captures the names of the log files where profile characteristics of the resource are stored. This is used when the profile results are too large to store in open metadata. |
+| Fingerprint annotation              | Captures the characteristics of the data values in a data field, or in the whole resource, as a single value that can be compared with the fingerprints of other resources.  |
+| Data class annotation               | Captures a recommendation of which data class this data field closely represents.                                                                                            |
+| Data grain annotation               | Captures an assessment of how well a data grain matches the values stored in a data row or object of the resource.                                                           |
+| Semantic annotation                 | Documents suggested meanings for this data based on the values and name of the field.                                                                                        |
+| Classification annotation           | Captures a recommendation of which classifications to attach to this asset. It can be made at the asset or data field level.                                                 |
+| Quality annotation                  | Documents the calculated quality scores on different dimensions.                                                                                                             |
+| Relationship advice annotation      | Documents a recommended relationship that should be established with the asset.                                                                                              |
 | Resource measurement annotation     | Collects arbitrary properties about a data source.                                                                                                                           |
 | Resource physical status annotation | Documents the physical characteristics of a data source asset.                                                                                                               |
-| Relationship advice annotation      | Documents a recommended relationship that should be established with the asset.                                                                                              |
-| Quality annotation                  | Documents the calculated quality scores on different dimensions.                                                                                                             |
-| Semantic annotation                 | Documents suggested meanings for this data based on the values and name of the field.                                                                                        |
+| Security finding annotation         | Documents a weakness found in a resource by a security test, such as a vulnerability scan or a penetration test, with its severity, where it was found and how to fix it.    |
+| Vulnerability annotation            | A kind of security finding annotation that documents a known vulnerability in the software used by a resource, with the affected package and the versions that fix it.       |
+| Penetration test finding annotation | A kind of security finding annotation that documents a weakness a penetration test was able to exploit, how it was exploited and what was gained.                            |
+| Security posture annotation         | A kind of resource measurement annotation that summarizes the findings and coverage of one run of a security test.                                                           |
+| Code analysis annotation            | Documents the content of the code in a source code repository, such as one in GitHub.                                                                                        |
+| Contributor analysis annotation     | Documents the level of activity around a source code repository, such as one in GitHub.                                                                                      |
 | Request for Action annotation       | Documents details of an issue or situation that needs a steward's attention.                                                                                                 |
+| Path violation annotation           | A kind of request for action annotation that identifies a file or directory that breaks the layout standard for its parent directory.                                        |
 
 #### Schema extraction
 
@@ -138,7 +149,9 @@ The survey context provides parameters used by a survey action service to locate
 
 The annotation store provides a survey action service with methods to write [annotations](#annotations) to an open metadata repository. These annotations describe the results of the analysis performed on an asset by the survey action service.
 
-The annotations are automatically linked to the survey report that is in turn linked off of the analysed asset.  Each annotation can also be linked to other metadata elements that is describes.
+The annotations are automatically linked to the survey report that is in turn linked off of the analysed asset.  Each annotation can also be linked to other metadata elements that it describes.
+
+Before the annotation store creates an annotation, it checks whether an earlier survey has already recorded the same finding about the same element: an annotation of the same type with the same *annotationType* and *annotationSubject*.  If it has, that annotation is updated with the new results and linked to this survey's report, and the annotation store returns its unique identifier.  A repeated survey of a resource therefore adds no new annotations for the findings it makes again.  The rules are described in [Reusing annotations](/concepts/survey-report/#reusing-annotations).
 
 ## Survey asset store
 

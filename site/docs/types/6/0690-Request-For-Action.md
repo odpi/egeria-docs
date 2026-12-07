@@ -20,6 +20,8 @@ The *RequestForAction* entity is a type of [DataFieldAnnotation](/types/6/0610-A
 
 The *PathViolationAnnotation* entity is a *RequestForAction* that reports one file or directory that breaks the layout standard of a surveyed directory.  It is created when the layout standard is enforced (see [*LayoutStandardRule*](/types/4/0438-Naming-Standards)).
 
+The *annotationType* says what kind of violation it is (for example, `Missing Required Path` or `Unexpected File` when it is created by the Folder Survey Service), and the *annotationSubject* is the canonical path name of the offending file or directory.
+
 * *ruleViolated* - The unique name of the rule (or, if there is no rule, of the layout) that is broken.
 * *offendingPath* - The path name of the file or directory that is missing, unexpected or badly named.
 * *expectedPattern* - The name pattern, or patterns, expected at this point in the directory tree.

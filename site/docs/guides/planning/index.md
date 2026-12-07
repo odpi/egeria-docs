@@ -23,7 +23,7 @@ The *Planning Guide* provides information to help you plan the deployment of Ege
 
 As a general rule of thumb, we suggest using Egeria's components as supplied and only customize them as you get more confident.  To this end, when you [build the main egeria repository](/education/tutorials/building-egeria-tutorial/overview) (called [egeria.git](https://github.com/odpi/egeria)), it creates a distribution folder containing content packs, connectors, sample configuration and the runtime libraries along with `README.md` files describing how to use this content.  
 
---8<-- "snippets/inside-egerias-distribution.md"
+--8<-- "snippets/egerias-distribution.md"
 
 The Egeria project also includes additional content, such as connectors, in other repositories that can be built and added to this distribution.  The distribution also includes a Docker script file so that, once you have all of the content you need assembled, it can be turned into a docker container for deployment.  Alternatively it can be run directly on a local machine running Linux or MacOS (bare metal).
 

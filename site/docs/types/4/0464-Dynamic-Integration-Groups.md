@@ -63,6 +63,8 @@ An integration connector may have multiple catalog targets.  The attributes of t
   - `ARCHIVE` is the default value and means that the element is archived so that it is still available for lineage queries, even though it is no longer returned on normal queries.
   - `SOFT_DELETE` means that the element is deleted.  It is no longer visible to metadata queries.  However it can be restored back into the active repository if it has been deleted in error.
 
+* *defaultZoneMembership* is the list of [governance zones](/features/governance-zoning/overview#default-zones-for-connectors-and-governance-services) that the integration connector places the elements that it creates in whilst it is processing the catalog target.  Anchored elements are placed in these zones too, so they can be hidden even when their anchor is visible.  A catalog target that the connector creates is given the same zones unless the connector sets them itself.
+
 * *metadataCollectionQualifiedName* - Qualified name of a metadata collection asset that is the home of the metadata catalogued by the integration connector.
 
 --8<-- "snippets/abbr.md"

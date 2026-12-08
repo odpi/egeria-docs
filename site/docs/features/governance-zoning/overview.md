@@ -27,10 +27,10 @@ Governance zones help to support the following types of use cases:
 
 * Data sovereignty - by defining zones that represent the origin of data and using visibility rules that match consumer to origin.
 * Adjustments for legal jurisdiction - by defining zones for each jurisdiction and attaching appropriate rules to each.
-* Asset visibility and access control - by defining zones that group elements into 
+* Asset visibility and access control - by defining zones that group elements into collections that are visible to, or maintained by, particular groups of users.
 * Data access control - using the zones assigned to the element [when setting up security tags](/features/synchronized-access-control/overview/#consolidate).
 * Maintenance and backup processing - by defining zones that represent different archiving or maintenance requirements.  The engines that perform the automated maintenance work through the list of elements in the relevant zones.
-* Understanding dependencies between different parts of the organizations to support the information supply chains - by defining zones for different parts of the organization and visualizing 
+* Understanding dependencies between different parts of the organizations to support the information supply chains - by defining zones for different parts of the organization and visualizing how elements in one zone depend on elements in another.
 * Metering and billing - by defining zones that represent the cost structure of assets and using the zone membership of assets being used to determine the charge.
 
 
@@ -42,8 +42,22 @@ The [ZoneMembership classification](/types/4/0424-Governance-Zones/)  specifies 
 
 If zoneMembership is null or empty, the element belongs to all zones, just as if the element had no ZoneMembership classification.  Otherwise, it belongs only to the zones that are listed.  It is added to or removed from a zone by updating the *ZoneMembership* classification.
 
+An element that is [anchored](/concepts/anchor) to another element does not usually have a ZoneMembership classification of its own: it is governed by its anchor's zones.  See [Zones and anchored elements](#zones-and-anchored-elements) below.
+
 ![Figure 3](asset-in-many-zones.svg)
 > **Figure 3:** Use of multiple zones
+
+## Zones and anchored elements
+
+Many elements only make sense as part of another element - a schema and its columns are part of the asset they describe, a survey report and its annotations are part of the asset that was surveyed, and so on.  These elements are [anchored](/features/anchor-management/overview) to that element, and normally they share its visibility.  There is no need to give each of them a ZoneMembership classification; the server records the zones that govern each anchored element in its *Anchors* classification (its `zoneMembership` property):
+
+* An element with a ZoneMembership classification of its own is governed by those zones.  This is true of anchors, and also of anchored elements: a ZoneMembership classification on an anchored element **replaces** its anchor's zones rather than adding to them.  So an anchored element can be more restricted than its anchor - for example, a sensitive survey report attached to an asset that everyone may see - or more widely visible.
+* An anchored element with no ZoneMembership classification is governed by its anchor's zones.
+* Anchors can themselves be anchored.  For example, a database is anchored to the software server that hosts it, and the database's schemas, tables and columns are anchored to the database.  The zones are passed down the levels: a column takes the zones that govern the database, which, if the database has no zones of its own, are the server's.
+
+The server keeps the Anchors classifications up to date.  When the zones of an element change, the change is passed to every element anchored to it that has no zones of its own, and on down through each level of anchoring.  An anchored element with zones of its own stops the change: it, and the elements beneath it, keep the zones they have.
+
+The Anchors classification of an anchored element shows the zones that govern it, and is what the search filters use (see [Access control through governance zones](#access-control-through-governance-zones) and [Using zone membership to filter query results](#using-zone-membership-to-filter-query-results)).
 
 ## Using templates
 
@@ -77,7 +91,7 @@ These rules belong to the security connector: the rest of the OMAG Server treats
 
 Searches are filtered in the repository by the zones each user may read.  This is on by default, and can be turned off by setting the security connector's `pushDownZoneFilter` configuration property to `false`.  Every element returned is still checked by the security connector, and an element in no zone is returned to every user.
 
-The search filter relies on the zones that the server records in each element's `Anchors` classification: the element's own zones, or its anchor's if it has none.  Values written before the server maintained them, or loaded from an open metadata archive, can be out of date, and an element with out-of-date zones is hidden from the searches of users who may read it - so after an upgrade, some users may see less metadata than before until these values are refreshed.  Run the `resynchronize-anchors-zones` request type of the *Egeria Governance Engine* with no action targets to refresh them, and again after loading an archive.  Corrections to reference copies are sent to the cohort member that owns them.  If any element can not be corrected, for example because that member is not connected, the run completes with `anchors-zones-resync-failed` and the server's audit log names each element.  Setting `pushDownZoneFilter` to `false` restores the earlier behaviour in the meantime, and is also a way to check whether a refresh is needed.
+The search filter relies on the zones that the server records in each element's `Anchors` classification: the element's own zones, or, if it has none, the zones that govern its anchor (see [Zones and anchored elements](#zones-and-anchored-elements)).  Values written before the server maintained them, or loaded from an open metadata archive, can be out of date, and an element with out-of-date zones is hidden from the searches of users who may read it - so after an upgrade, some users may see less metadata than before until these values are refreshed.  Run the `resynchronize-anchors-zones` request type of the *Egeria Governance Engine* with no action targets to refresh them, and again after loading an archive.  Corrections to reference copies are sent to the cohort member that owns them.  If any element can not be corrected, for example because that member is not connected, the run completes with `anchors-zones-resync-failed` and the server's audit log names each element.  Setting `pushDownZoneFilter` to `false` restores the earlier behaviour in the meantime, and is also a way to check whether a refresh is needed.
 
 The last rule means that zone security fails closed: a mistyped zone name, or a zone that was never added to the user directory, hides its elements rather than exposing them.  Every governance zone that is used in `zoneMembership` must therefore be defined in the user directory.
 
@@ -89,10 +103,10 @@ To help find zones that have been missed, the *OMAGServerPlatformCataloguer* int
 
 > Note:
 > 
->  * The `governanceZoneFilter` property is a list of zone names.  If multiple zones are specified, then only elements that are members of **all** of the specified zones will be returned. For example, to find all elements that are both in the `digital-products` zone and the `security` zone, you would set `governanceZoneFilter` to `["digital-products", "security"]`.  This can be useful for finding elements that are specific to a community nad in a specific state for example.
->  * An element that has no ZoneMembership classification is, by default, a member of all zones.  However, for this filter, such elements will not be returned.
->  * When a governance zone is applied to an anchor element, all elements anchored to it are in the same zone.  Therefore, governanceoneFilter can be used on all types of elements.
->  * The `governanceZoneFilter` property is ignored if the caller is not authorized to see the element.
+>  * The `governanceZoneFilter` property is a list of zone names.  If multiple zones are specified, then only elements that are members of **all** of the specified zones will be returned. For example, to find all elements that are both in the `digital-products` zone and the `security` zone, you would set `governanceZoneFilter` to `["digital-products", "security"]`.  This can be useful for finding elements that are specific to a community and in a specific state for example.
+>  * An element that has no zones is, by default, a member of all zones.  However, for this filter, such elements will not be returned.
+>  * An anchored element is filtered on the zones that govern it: its own zones if it has a ZoneMembership classification, otherwise the zones it takes from its anchor (see [Zones and anchored elements](#zones-and-anchored-elements)).  Therefore, `governanceZoneFilter` can be used on all types of elements.
+>  * The filter only narrows the results.  Elements that the caller is not authorized to see are never returned, whatever zones are requested.
 
 
 ## Standard Governance Zones for Egeria
@@ -110,6 +124,8 @@ There is also a feature called the **user's personal zone**.  This is  a governa
 A *User Account* in the secrets store can be configured with a list of zones that will be assigned to new elements created by this user.  This list is called the **defaultZones**.  
 
 If the default zones are not defined for this user then no zones are assigned to the element beyond any passed on the create request.
+
+The user's default zones are given to the anchors that the user creates.  An anchored element is governed by its anchor's zones, so it is only given the user's default zones if the create request sets zones for it explicitly - they are then added to the zones on the request.
 
 Typically, the default zones are only specified for automated users such as integration connectors and governance services. These types of components perform a specific function and it is likely that all elements they create can be assigned to the same zones.
 
@@ -137,11 +153,31 @@ The default zones from the connector's user account, described above, are still 
 
 ### Cascading a zone change
 
-Changing the zones of a container does not change the zones of its contents.  When they should move together - for example when a folder of results is published - use the *Zone Publisher* governance action service (request type `set-zone-membership` in the [core content pack](/content-packs/core-content-pack/overview)) with its `cascade` request parameter set to `true`.
+Changing the zones of an element is passed on automatically to the elements anchored to it (see [Zones and anchored elements](#zones-and-anchored-elements)).  Changing the zones of a container, however, does not change the zones of its contents, since they are separate anchors.  When they should move together - for example when a folder of results is published - use the *Zone Publisher* governance action service (request type `set-zone-membership` in the [core content pack](/content-packs/core-content-pack/overview)) with its `cascade` request parameter set to `true`.
 
 * The zones in `publishZones` are given to each action target and to the elements beneath it, following the *FolderHierarchy*, *NestedFile* and *CollectionMembership* relationships.
 * An element beneath an action target that is in one of the `protectedZones` (default `quarantine`) is not changed, and nor is anything beneath it.  This stops a cascade from quietly releasing something that was deliberately isolated.
 * The whole cascade is one engine action, with one completion message that counts the elements changed, unchanged and protected.
+
+## Default zones for connectors and governance services
+
+The *defaultZones* of a user account apply to everything that the user creates.  Often the right zones depend on the work being done rather than on who is doing it.  For example, a survey of a widely visible asset may produce findings that only the team that requested the survey should see, while a survey of the same asset for another team should be visible to that team instead.  For this, [integration connectors](/concepts/integration-connector) and [governance services](/concepts/governance-service) - including [survey action services](/concepts/survey-action-service) - can be given a list of zones for the elements that they create, called the **defaultZoneMembership**.  It is supplied with the work:
+
+* **When a governance service is started** - on the request to initiate an engine action, a governance action type or a governance action process (for example, through the [Automated Curation API](/services/omvs/automated-curation/overview)).  It is stored in the *defaultZoneMembership* property of the [EngineAction](/types/4/0463-Engine-Actions) and passed to the governance service.  Each step of a governance action process passes the zones on to the engine actions for the steps that follow it.
+* **When an integration connector works on a catalog target** - in the *defaultZoneMembership* property of the [CatalogTarget](/types/4/0464-Dynamic-Integration-Groups) relationship.  The zones apply to the elements that the connector creates while it is processing that catalog target.
+
+The zones are then passed on automatically.  A governance service or integration connector that starts another engine action passes its zones to it, and one that creates a new catalog target - for example, a governance action that catalogues a database server and makes it a catalog target of an integration connector - copies its zones into the new CatalogTarget relationship unless it sets them itself.  So the whole chain of work runs in the same zones.
+
+The connector's context adds the zones to the ZoneMembership classification of every element that the connector creates:
+
+* Zones that the connector sets on the request itself are kept, and the default zones are added to them.
+* An element created from a [template](/concepts/template) keeps the template's zones, and the default zones are added to them.
+* Anchored elements are given the zones too, as a ZoneMembership classification of their own.  It replaces the zones they would otherwise take from their anchor (see [Zones and anchored elements](#zones-and-anchored-elements)), so a survey report and its annotations, which are anchored to the surveyed asset, are visible only through the survey's zones even though the asset may be visible more widely.
+* The exception is an anchored element whose anchor is already governed by exactly the default zones - for example, the schemas, tables and columns that a cataloguer creates under a database that it has just catalogued in the same zones.  Giving it the same zones again would change nothing about who can see it, but would stop it following any later change to its anchor's zones.  So it is left to take them from its anchor.  This only applies when neither the connector nor the template supplies zones for the element.
+
+Any defaultZones from the user account of the connector or governance engine are added by the server as well.
+
+As with all zones, each zone named in the defaultZoneMembership must be [defined in the user directory](#defining-governance-zones), or nobody will be able to see the elements created in it.
 
 ## Publish zone settings
 

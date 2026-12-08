@@ -30,6 +30,7 @@ The *EngineAction* entity has the following attributes used to gather informatio
 * *processingEngineUserId* - User identity of the governance engine running in the engine host server that has claimed responsibility for executing this engine action.
 * *completionGuards* - List of guards returned by the governance service.
 * *completionMessage* - Message to provide additional information on the results of acting on the target by the actor or the reasons for any failures.
+* *defaultZoneMembership* - The list of [governance zones](/features/governance-zoning/overview#default-zones-for-connectors-and-governance-services) that the governance service places the elements that it creates in.  Anchored elements are placed in these zones too, so they can be hidden even when their anchor is visible.  The zones are passed on to the engine actions that follow this one in a governance action process.
  
 
 --8<-- "snippets/abbr.md"

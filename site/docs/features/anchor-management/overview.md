@@ -9,10 +9,10 @@
 !!! example "Example: personal messages and profiles"
     For example, if a personal message is attached to a [personal profile](/concepts/personal-profile) then that personal profile is its anchor.  If the personal profile is deleted then the personal message is deleted too.
 
-Anchored entities are also bound by the visibility and security restrictions of their anchor. 
+Anchored entities are also bound by the visibility and security restrictions of their anchor, unless they are given [governance zones](/features/governance-zoning/overview#zones-and-anchored-elements) of their own. 
 
 !!! example "Example: Assets"
-    For example, [Asset](/concepts/asset) visibility is controlled by [governance zones](/features/governance-zoning/overview). An Asset is only visible through a service if it is a member of that service's **supportedZones**.  Similarly, authorization to perform specific operations on an Asset is granted by the [Open Metadata Security Services](/features/metadata-security).  When a [SchemaType](/types/5/0501-Schema-Elements/#schematype) is attached to an Asset, it is anchored to that Asset. Subsequent requests to read or update the SchemaType will result in visibility and authorization checks for the requesting user being made with respect to its Asset anchor.
+    For example, [Asset](/concepts/asset) visibility is controlled by [governance zones](/features/governance-zoning/overview). A user can only see an Asset if one of its zones permits them to read it.  Similarly, authorization to perform specific operations on an Asset is granted by the [Open Metadata Security Services](/features/metadata-security/overview).  When a [SchemaType](/types/5/0501-Schema-Elements/#schematype) is attached to an Asset, it is anchored to that Asset. Subsequent requests to read or update the SchemaType will result in visibility and authorization checks for the requesting user being made with respect to its Asset anchor.  The server records the zones of the anchor in the SchemaType's *Anchors* classification, and keeps them up to date when the Asset's zones change.
     
 The anchor is also important in [templated cataloguing](/features/templated-cataloguing/overview) where an existing entity is used as a template to create another.  When the template entity is an anchor, it and all the other entities that are anchored to it are duplicated to create the new entry and relationships are created to all other entities that are linked to the template and its anchored entities.
 

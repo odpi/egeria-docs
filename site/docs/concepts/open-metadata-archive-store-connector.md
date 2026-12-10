@@ -19,7 +19,7 @@ The *open archive store connector* manages the storage of an [Open Metadata Arch
 Egeria provides two implementations of the open metadata archive store connector:
 
 * [File-based Open Metadata Archive Store Connector :material-github:](https://github.com/odpi/egeria/tree/main/open-metadata-implementation/adapters/open-connectors/repository-services-connectors/open-metadata-archive-connectors/open-metadata-archive-file-connector){ target=gh }
-  stores an open metadata archive as a plain text JSON file.
+  stores an open metadata archive as a single JSON file.  From release 6.4 the file is written gzip-compressed; archives stored as plain JSON can still be read.
 
 * [Directory-based Open Metadata Archive File Store Connector :material-github:](https://github.com/odpi/egeria/tree/main/open-metadata-implementation/adapters/open-connectors/repository-services-connectors/open-metadata-archive-connectors/open-metadata-archive-directory-connector){ target=gh }
   stores an open metadata archive in a directory structure where each type definition and metadata instance is stored in JSON format in its own file.

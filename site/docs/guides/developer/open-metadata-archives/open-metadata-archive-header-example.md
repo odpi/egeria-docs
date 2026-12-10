@@ -3,7 +3,7 @@
 
 
 ??? example "Example of the header from the [Core Content Pack :material-github:](https://github.com/odpi/egeria/tree/main/open-metadata-resources/open-metadata-archives/core-content-pack){ target=gh }"
-    This is the start of `content-packs/CoreContentPack.omarchive`.  The `dependsOnArchives` property lists the GUID of the open metadata types archive (`OpenMetadataTypesArchive`), whose types the content pack's instances use.  The content pack defines no new types, so it has no `archiveTypeStore`; its `archiveInstanceStore` holds lists of `entities`, `relationships` and `classifications` (shown empty here).
+    This is the start of `content-packs/CoreContentPack.omarchive`, decompressed with `gunzip -c`.  The `dependsOnArchives` property lists the GUID of the open metadata types archive (`OpenMetadataTypesArchive`), whose types the content pack's instances use.  The content pack defines no new types, so it has no `archiveTypeStore`; its `archiveInstanceStore` holds lists of `entities`, `relationships` and `classifications` (shown empty here).
 
     ```json
     {

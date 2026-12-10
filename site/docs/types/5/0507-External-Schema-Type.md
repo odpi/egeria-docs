@@ -18,6 +18,13 @@ The schema type that is linked to via the *LinkedExternalSchemaType* relationshi
 
 The *LinkedExternalSchemaType* is linked from a [*SchemaElement*](/types/5/0501-Schema-Elements) to enable it to be used either by a *SchemaType* or a *SchemaAttribute* that has its schema type defined in the [*TypeEmbeddedAttribute*](/types/5/0505-Schema-Attributes) classification.
 
+The *compositionRelationshipType* attribute describes how the schema element is composed with the linked schema type. Its valid values are:
+
+| Value | Meaning |
+|---|---|
+| `extends` | The schema element extends the external schema type, inheriting its attributes, such as a subclass and its superclass. |
+| `includes` | The schema element includes the external schema type, which describes its structure, such as an attribute whose type is a reusable structure. |
+
 ??? deprecated "Deprecated types"
     The following types are replaced by the attributes in [SchemaAttribute](/types/5/0505-Schema-Attributes).
     - *BoundedSchemaType*

@@ -31,7 +31,7 @@ An external survey engine, such as one written in Python that uses its own data 
 
     * Set `annotationType` and `annotationSubject` in the properties to identify the finding.  The `annotationSubject` says what was measured or the value being proposed, such as the name of the column or the classification proposed.  Use the same conventions as Egeria's own surveys (see [Reusing annotations](/concepts/survey-report/#reusing-annotations)) so that the two engines add to the same annotations.
 
-    Annotations created this way follow the same rules as those created by Egeria's own survey action services.  First, the annotations that already describe the element are checked for one of the same type with the same `annotationType` and `annotationSubject`.  If there is one, the supplied properties are merged into it, it is linked to the new report, and its unique identifier is returned.  It keeps its `qualifiedName`.  Duplicates are merged into the oldest match.  If there is no match, a new annotation is created and linked to the report and to the described element.  The `measurementTime` defaults to the time of the request and the `measurementState` to `measured`.  The rules are described in [Reusing annotations](/concepts/survey-report/#reusing-annotations).
+    Annotations created this way follow the same rules as those created by Egeria's own survey action services.  First, the annotations that already describe the element are checked for one of the same type with the same `annotationType` and `annotationSubject`.  If there is one, it is updated with the supplied properties, linked to the new report, and its unique identifier is returned.  By default, the supplied properties are merged into its existing properties, so a property that is not supplied keeps its value.  Set `mergeUpdate` to `false` in the request body to replace its properties with the supplied ones instead.  Either way, it keeps its `qualifiedName`.  Duplicates are merged into the oldest match.  If there is no match, a new annotation is created and linked to the report and to the described element.  The `measurementTime` defaults to the time of the request and the `measurementState` to `measured`.  The rules are described in [Reusing annotations](/concepts/survey-report/#reusing-annotations).
 
     The returned unique identifier may therefore belong to an annotation created by an earlier survey, or by a different survey engine.  Repeating a survey returns the same unique identifiers, and the annotations hold the latest results.
 
@@ -45,6 +45,7 @@ For example, this request adds a profile of a column to a survey report:
   "parentGUID" : "<survey report guid>",
   "parentRelationshipTypeName" : "ReportedAnnotation",
   "describedElementGUID" : "<column guid>",
+  "mergeUpdate" : true,
   "properties" : {
     "class" : "ResourceProfileAnnotationProperties",
     "qualifiedName" : "MyPythonSurvey::<run id>::profile::<column name>",

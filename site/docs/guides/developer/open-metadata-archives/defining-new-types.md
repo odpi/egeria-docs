@@ -60,7 +60,7 @@ The next example shows the code to build four new types:
 * *BiopsySupportingEvidence* - A RelationshipDef describing a type of relationship that links the biopsy report to a Referenceable element that describes the subject of the report.
 * *ReviewedByClinicalTrials* - A ClassificationDef that describes a new classification that indicates an element has been reviewed by the clinical trials team.  It captures details about the reviewer and their findings.
 
-There are three main components.  A builder (`OMRSArchiveBuilder`) that constructs the archive in memory; a helper (`OMRSArchiveHelper`) that constructs each element for the archive; and a writer (a subclass of `OMRSArchiveWriter`) that first calls the builder to extract the content and then writes it to a file in JSON.
+There are three main components.  A builder (`OMRSArchiveBuilder`) that constructs the archive in memory; a helper (`OMRSArchiveHelper`) that constructs each element for the archive; and a writer (a subclass of `OMRSArchiveWriter`) that first calls the builder to extract the content and then writes it to a file in JSON (gzip-compressed from release 6.4).
 
 The open metadata types archive is passed to the builder as a dependent archive.  This is what allows `archiveBuilder.getEntityDef("Document")` to find the supertype of the new `BiopsyReport` entity type, and the `Referenceable` and `Asset` types used by the new relationship and classification.
 

@@ -2,7 +2,7 @@
 <!-- Copyright Contributors to the Egeria project. -->
 
 
-The structure of an *open metadata archive writer* that builds an open metadata archive as a JSON file uses:
+The structure of an *open metadata archive writer* that builds an open metadata archive as a JSON file (gzip-compressed from release 6.4) uses:
 
 * One or more *archive helper* classes to construct the elements for the archive.
 * An *archive builder* class that holds the archive content in memory as it is assembled.

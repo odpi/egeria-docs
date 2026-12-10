@@ -21,7 +21,7 @@ Archives can also be loaded into a running server without a restart, in any of t
 
 [Loading open metadata archives](/guides/operations#operating-servers) in the Operations Guide compares these options.  Each REST call needs a bearer token from the platform's token service, passed in an `Authorization: Bearer {{token}}` header - see [REST APIs](/guides/operations#rest-apis).
 
-Typically, an open metadata archive is stored as JSON format in a file. To load such a file use the following command:
+Typically, an open metadata archive is stored as JSON format in a file, which may be gzip-compressed (the content packs supplied with Egeria are). To load such a file use the following command:
 
 !!! post "POST - load file"
     ```

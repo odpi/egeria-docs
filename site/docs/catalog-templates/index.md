@@ -107,7 +107,7 @@ The tables list every template that is attached to a technology type in the ship
     | File System | FileSystem | `FileSystem::File System::null::~{fileSystemName}~` |
     | UNIX File System | FileSystem | `FileSystem::UNIX File System::null::~{fileSystemName}~` |
 
-    The remaining 43 templates describe the datasets, files and jobs that appear in [OpenLineage](/features/lineage-management/overview) events.  Each creates a single element, with no connection, whose qualified name is `<technology type>::~{namespacePath}~::~{resourceName}~` - the OpenLineage namespace and name of the dataset.  The technology type's description gives the OpenLineage naming convention for the technology (for example, a Snowflake table's namespace is `snowflake://{organization name}-{account name}` and its name is `{database}.{schema}.{table}`).
+    The remaining 43 templates describe the datasets, files and jobs that appear in [OpenLineage](/features/lineage-management/overview) events.  Each creates a single element, with no connection, whose qualified name is `<technology type>::~{namespacePath}~::~{resourceName}~` - the OpenLineage namespace and name of the dataset.  The exceptions are the *Data File resource* and *Data Folder resource* templates for local files and folders, whose qualified names are `DataFile::~{fileSystemName}~:~{resourceName}~` and `DataFolder::~{fileSystemName}~:~{resourceName}~`, matching the Files Content Pack templates below.  The technology type's description gives the OpenLineage naming convention for the technology (for example, a Snowflake table's namespace is `snowflake://{organization name}-{account name}` and its name is `{database}.{schema}.{table}`).
 
     | Creates | Technology types |
     |---|---|

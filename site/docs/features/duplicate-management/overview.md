@@ -49,28 +49,30 @@ Duplicate management has four parts to it:
 Figure 5 shows the architecture of an Egeria duplicate management solution.
 
 ![Figure 5](deduplication-architecture.svg)
->**Figure 5:** Components in a deduplication solution include the cohort members that are supplying the duplicates and retrieving metadata along with the engine host that is running the governance engines detecting and managing duplicates in conjunction with the stewards
+>**Figure 5:** Components in Egeria's deduplication solution
 
 The numbers on the diagram refer to the following points:
 
 1. These are the tools that are potentially introducing duplicates into the cohort.  In this example they are connected through repository proxies and are not capable of storing reference copies of metadata.  This means the duplicates that they collectively introduce must be managed for the benefit of other consumers of the metadata.
 
-2. [Metadata Discovery](/features/metadata-discovery/overview) analyses the content of resources and so can be used to detect duplicate resources (as opposed to duplicate catalog entries for the same resource).  There are algorithms for producing a fingerprint (like a hash) that represents the content of each resource. These fingerprints can be [stored as annotations](/types/6/0620-Resource-Profiling) attached to the resource's asset via a [survey report](/concepts/survey-report).  These fingerprint annotations are metadata that can be automatically analysed during duplicate detection.
+2. [Open Survey services](/features/metadata-discovery/overview) analyse the content of resources and so can be used to detect duplicate resources (as opposed to duplicate catalog entries for the same resource).  There are algorithms for producing a fingerprint (like a hash) that represents the content of each resource. These fingerprints can be [stored as annotations](/types/6/0620-Resource-Profiling) attached to the resource's asset via a [survey report](/concepts/survey-report).  These fingerprint annotations are metadata that can be automatically analysed during duplicate detection.
 
-3. The examples in figures 1-4 show that the mechanisms to detect duplicates are varied and often require knowledge of the data management practices in the organization.  As such this function must be pluggable into Egeria's runtime. [Engine Actions](/concepts/engine-action) monitor for changes in metadata and search for duplicate instances.  They link detected duplicates together.
+3. Egeria's open metadata framework API monitors for unexpected duplicated in open metadata and links them together as suspect duplicates. 
 
-4. A governance action, possibly the same one that detected the duplicates, can validate and action the duplicates so that survivorship processing occurs when they are retrieved from the metadata repositories (see step 6).
+4. The Mendel nanny connector is processing suspect duplicates, either identified by OMF or through fingerprint matching.  Obvious duplicates are confirmed, the rest are left to the steward to determine and confirm.
 
 5. Alternatively, the duplicates can be validated and actioned by a steward.
 
-6. When a [service](/services/omvs) detects duplicates during a request to retrieve metadata from the repositories it automatically processes the duplicates so the caller is not aware that the duplicates exist.
+6. When a [service](/services/omvs) detects confirmed duplicates during a request to retrieve metadata from the repositories, it automatically combines the duplicates so the caller is not aware that the duplicates exist.
 
+## Adding additional duplicate detection
+Egeria's duplicate detection is designed to be extensible.
 Figure 6 shows an example of a [governance action process](/concepts/governance-action-process) that controls the governance actions and the use of the stewards for duplicate detection.
 
 ![Figure 6](deduplication-governance-action-process.svg)
 >**Figure 6:** The steps in an example governance action process 
 
-There is a watchdog governance action that is monitoring for new assets. It initiates a verification governance action to detect any duplicates for each new asset.  Each verification governance action produces a guard whose value depends on the confidence that it has in the accuracy of any detected duplicates:
+There is a watchdog action service that is monitoring for new assets. It initiates a verification governance action to detect any duplicates for each new asset.  Each verification governance action produces a guard whose value depends on the confidence that it has in the accuracy of any detected duplicates:
 
 * `no-duplicate` guard means it discovered no duplicates and so the process stops.
 * `link-duplicates` guard means it is very confident that it has detected a duplicate and so it can be actioned automatically by a remediation governance action before the process stops.
@@ -174,7 +176,9 @@ Each entity the walk reaches is checked before it is allowed to contribute to th
 
 When the cluster turns out to be more than one entity - that is, there was no approved consolidated entity and there are confirmed peers - the peers are combined into a new in-memory entity.  The entity that is built is a copy, so nothing held in the repositories or their caches is altered.
 
-**Properties and identity.**  Each peer in turn is compared with the result so far and the more recently updated of the two is kept.  Where an entity has never been updated its creation time is used instead.  If two entities are equally recent, the one with the higher GUID is kept, so the outcome does not depend on the order in which the repositories happened to return the peers.  The winner supplies the whole of the returned entity apart from its classifications - not just its properties, but its GUID, type, status and [provenance](/features/metadata-provenance/overview) as well.  A caller that retrieves a known duplicate by GUID may therefore be handed an entity whose GUID is that of one of its peers.
+**Identity.**  The combined entity keeps the header of the entity that was requested - its GUID, type, status, version and [provenance](/features/metadata-provenance/overview).  A caller that retrieves a known duplicate by GUID is handed an entity with that GUID, and any update it makes from what it has been shown is addressed to the entity it asked for.
+
+**Properties.**  Each peer in turn is compared with the result so far and the more recently updated of the two is kept.  Where an entity has never been updated its creation time is used instead.  If two entities are equally recent, the one with the higher GUID is kept, so the outcome does not depend on the order in which the repositories happened to return the peers.  The winner supplies the properties of the returned entity.  Since the header still belongs to the requested entity, the version and update time that the caller sees are those of the requested entity, even when the property values came from one of its peers.
 
 **Classifications.**  These are treated separately, because a classification that only one member of the cluster carries is still information about the concept that the cluster describes.  They are gathered by name: the classifications of the entity that was originally retrieved go in first, and then those of each peer are merged in.  The returned entity therefore carries one instance of every classification name found anywhere in the cluster.
 
@@ -256,6 +260,58 @@ flowchart TD
 
 Whenever the filtering changes the number of relationships being returned, the repository handler writes message `OMAG-REPOSITORY-HANDLER-0014` to the [audit log](/concepts/audit-log).  It lists the GUID, creator and type of each relationship that was retrieved from the repositories, along with the GUIDs of the relationships that were returned to the caller.  It is logged at `INFO` severity because deduplication is normal behaviour; the reason for capturing it is so that the duplicates that are being suppressed can be checked and confirmed as genuine.
 
+## Maintaining classifications on duplicates
+
+The combined view of a known duplicate shows the classifications of every member of its cluster, so a caller can be shown a classification that is not stored on the entity it asked for.  Suppose entity A has no `DataScope` classification of its own, and its peer B does.  A retrieval of A returns A with B's `DataScope`.  A caller that now updates that `DataScope` - or removes it, or adds one because it believes it is absent - is acting on what it was shown, not on what is stored on A.  Sending the request to A as it stands fails, because the repository finds no `DataScope` on A to update (`OMRS-REPOSITORY-400-048`).
+
+The repository handler therefore applies the classify, reclassify and declassify requests for a known duplicate to the entities that store the classification.  All of the generic handlers' classification requests pass through it, whichever service they come from.
+
+### Finding where the classification is stored
+
+The extra work is only done when it might be needed.  If the entity that was retrieved for the request has the GUID that the caller supplied and does not carry the `KnownDuplicate` classification, the request goes ahead on that entity as it always has, at no extra cost.
+
+Otherwise the entity is read again, this time as it is stored, without its peers' classifications.  If it is a known duplicate, the members of its cluster are found with the same processing that [resolves the duplicate cluster](#resolving-the-duplicate-cluster) for a retrieval, and those members that store the classification are noted.  Using the same processing means the request reaches exactly the entities whose classifications the caller was shown: only `VALIDATED` peer links are followed, and an approved consolidated entity takes the place of the peers.
+
+### What each request does
+
+```mermaid
+flowchart TD
+    A["`Classify, reclassify
+    or declassify entity A`"] --> B{"`Is A a
+    **KnownDuplicate**, and is this
+    not duplicate processing?`"}
+    B -->|no| Z(["Apply the
+    request to A"])
+    B -->|yes| C{"Does A store the
+    classification itself?"}
+    C -->|"yes - classify
+    or reclassify"| Z
+    C -->|"no"| D{"Does a peer, or the
+    consolidated entity,
+    store it?"}
+    D -->|no| Z
+    D -->|"yes - classify
+    or reclassify"| E["Update the most
+    recently updated copy"]
+    C -->|"yes - declassify"| F["Remove A's copy and
+    every peer's copy"]
+    D -->|"yes - declassify"| F
+```
+> **Figure 12:** Where the classification requests for a known duplicate are applied
+
+| Request | Applied to |
+|---|---|
+| **Classify** | If A stores the classification, or no member of the cluster does, A is classified as before.  If only other members store it, the most recently updated copy is updated with the new properties instead.  Classifying A as well would create a second copy that immediately disagrees with the first, which the combined view would then report as a [conflict](#combining-the-peer-entities). |
+| **Reclassify** | If A stores the classification, A's copy is updated: it becomes the most recently updated copy, so it is the one the combined view shows from then on.  Otherwise the most recently updated copy among the other members is updated - the copy that the combined view was showing, and so the one the caller has seen. |
+| **Declassify** | Every copy is removed - A's own and those of the other members - because the combined view would go on showing the classification for as long as any member of the cluster stores it. |
+
+Each request that is applied to another member of the cluster is recorded on the [audit log](/concepts/audit-log) as `OMAG-REPOSITORY-HANDLER-0016`, which names the classification, the entity that was requested, the entities that were changed and the request.  It is logged at `INFO` severity because it is the expected behaviour for a known duplicate.  It is there so that a steward investigating a change to an entity can see that it was made through one of its duplicates.
+
+Security checks are unchanged.  They are made by the generic handlers against the entity the caller named, before the request reaches the repository handler.
+
+!!! note "Duplicate processing works on each entity as it is stored"
+    A request made with `forDuplicateProcessing` set to `true` is applied to the entity it names, exactly as it would be for an entity that is not a duplicate.  This is how a duplicate manager, or a steward, gives a member of a cluster a classification of its own when per-member copies are what is wanted.
+
 ## Requests that do not deduplicate
 
 Deduplication has to be suppressed for the processes that manage the duplicates, otherwise they would be unable to see the instances they are working on:
@@ -305,7 +361,7 @@ flowchart TD
     pairs that are already linked`"]
     F --> E
 ```
-> **Figure 12:** What happens when a lookup by a unique name finds more than one entity
+> **Figure 13:** What happens when a lookup by a unique name finds more than one entity
 
 The links that are created record what was detected and nothing more:
 
@@ -383,7 +439,7 @@ flowchart TD
     entity and link it to
     each member"]
 ```
-> **Figure 13:** The four passes that the Mendel Automated Duplicate Manager makes over the duplicate links
+> **Figure 14:** The four passes that the Mendel Automated Duplicate Manager makes over the duplicate links
 
 Validated links are looked at twice - once by the pass that asks whether the decision still holds, and once by the pass that builds clusters out of the ones that do.  Because all four passes work from the same snapshot, the links that a refresh validates are consolidated by the *next* refresh rather than the one that validated them.  A link that a refresh withdraws is the exception: the new status is written back onto the snapshot as well as into the repository, so the two passes that follow see the decision that has just been made rather than the state the link was retrieved in.  A duplicate link that can not be processed is logged and skipped, so one problem link does not stop the rest of the pass.
 
@@ -458,7 +514,7 @@ The consolidated entity is built from the cluster's members ordered latest first
 * **Relationships.**  The members' relationships are copied onto the consolidated entity, again latest member first.  The `PeerDuplicateLink` and `ConsolidatedDuplicateLink` relationships are not copied, and neither are the relationships between members of the same cluster - they describe the members' relationship to each other, not to the world.  The same relationship is never created twice between the same two entities, and where the type only permits one relationship at the consolidated entity's end - an [end cardinality](/concepts/uni-multi-link) of `AT_MOST_ONE` on the opposite end - the first one to be offered wins, which is the latest member's.
 
 !!! note "Consolidation is not quite the same as peer combination"
-    The two agree on classifications, and on taking the newest value where the members disagree.  They differ on the properties that only an older member holds: the retrieval-time [peer combination](#combining-the-peer-entities) returns the whole of the winning peer, so those properties do not appear in the result, whereas the consolidated entity fills the gaps in from the earlier members.  A consolidated entity can therefore carry properties that the peer combination would not have returned for the same cluster.
+    The two agree on classifications, and on taking the newest value where the members disagree.  They differ on the properties that only an older member holds: the retrieval-time [peer combination](#combining-the-peer-entities) returns the whole set of properties of the winning peer, so those properties do not appear in the result, whereas the consolidated entity fills the gaps in from the earlier members.  A consolidated entity can therefore carry properties that the peer combination would not have returned for the same cluster.
 
 The result is recorded as `MENDEL-DUPLICATE-MANAGER-0007`.  From this point the retrieval processing returns the consolidated entity in place of any of its members, and the combining work is no longer done on each request.
 

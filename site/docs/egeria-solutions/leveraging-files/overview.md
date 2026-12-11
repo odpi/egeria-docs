@@ -107,7 +107,7 @@ The file survey connectors contain the implementation of four [survey action ser
     * `TOP_LEVEL_AND_FILES` produces statistics for the top-level directory and classifies all the files found directly within it.
     * `ALL_FOLDERS_AND_FILES` produces statistics for all directories and classifies all files, at every level.
 
-    It also checks the folder against its layout standard, if it has one.  See [Keeping directories to a standard layout](#keeping-directories-to-a-standard-layout).
+    It also checks the folder against each of its layout standards, and each catalogued folder nested beneath it against that folder's own layout standards.  See [Keeping directories to a standard layout](#keeping-directories-to-a-standard-layout).
 
     It reports a set of files that form a single data set as one compound asset, and it does not profile again a directory that has not changed since an earlier survey.  See [Treating many files as one data set](#treating-many-files-as-one-data-set) and [Surveying only what has changed](#surveying-only-what-has-changed).
 
@@ -305,13 +305,36 @@ There are two ways to give a folder a layout standard:
 * Link the *DirectorySchemaType* to the folder with the *Schema* relationship.  The layout applies to that folder only.
 * Create a [*LayoutStandardRule*](/types/4/0438-Naming-Standards/#layoutstandardrule-entity), link it to the *DirectorySchemaType* with *ImplementedBy*, and link each folder to the rule with *GovernedBy*.  The layout is shared by all of those folders.  The rule's *enforcementMode* is `enforced` (the default) or `advisory`.
 
-The **Folder Survey Service** uses the layout standard each time it surveys the folder.  Its `layoutAnalysis` request parameter controls what it does:
+The **Folder Survey Service** uses the layout standards each time it surveys the folder.  Its `layoutAnalysis` request parameter controls what it does:
 
-* `VALIDATE` (the default) checks the directory if it has a layout standard, and does nothing if it has none.
-* `VALIDATE_OR_PROPOSE` also proposes a layout for a directory that has none.
+* `VALIDATE` (the default) checks the directory against each of its layout standards, and does nothing if it has none.
+* `VALIDATE_OR_PROPOSE` also proposes a layout for the surveyed directory if it has none.
 * `NONE` turns layout analysis off.
 
-When it checks a directory, the survey creates a [*DirectoryStructureAnnotation*](/types/6/0615-Schema-Extraction/#directorystructureannotation-entity) with the *conformanceScore*: the percentage of the files and directories checked that conform.  The violations are listed in its *jsonProperties*.  There are four types:
+### Several layout standards for one folder
+
+As with any [governance definition](/types/4/0401-Governance-Definitions/#governedby-relationship), a folder can be governed by more than one *LayoutStandardRule*, and every one of them applies.  The survey checks the folder against each rule in turn and reports the results of each separately.  For example, a campaign folder might follow a shared campaign layout and also a records-management rule that asks for a `README.md` at the top of every project folder.
+
+* The layout for a rule is the *DirectorySchemaType* the rule is *ImplementedBy*.  A rule with no layout of its own uses the layout that is attached to the folder with *Schema*.  A rule with neither is ignored.
+* A layout attached to the folder with *Schema* that none of the rules uses is checked as well, as an advisory layout standard of its own.
+* Each rule keeps its own *enforcementMode*.  An enforced rule and an advisory rule can share one layout: the enforced rule raises requests for action, and the advisory rule only reports a score.
+* A rule linked to the folder more than once is checked once.  Governance definitions of other types linked with *GovernedBy*, such as a *NamingStandardRule*, are not layout standards and are ignored by the layout analysis.
+
+### Layout standards on nested folders
+
+A folder nested inside the surveyed folder can have layout standards of its own - a shared *design point* layout for each `dp=...` directory in a campaign, say.  If the nested folder is catalogued as a [*FileFolder*](/types/2/0220-Files-and-Folders) and linked to its parent's *FileFolder* with the *FolderHierarchy* relationship, as the folder cataloguers do, the survey finds it and checks it against each of its own layout standards, in the same way as the surveyed folder.
+
+* The survey follows *FolderHierarchy* down from the surveyed folder through every level.  A nested *FileFolder* is matched to its directory on disk by the last segment of its *pathName* (or its *resourceName* if it has no *pathName*).  A catalogued folder that is no longer on disk is skipped.
+* Folders with no layout standard of their own are passed through, so layout standards further down the tree are still found.
+* A directory that is not catalogued cannot have layout standards of its own.  It is still covered by the layout standards of the folders above it.
+* The nested folder is checked against its own directory tree.  The offending paths in its violations are inside it.
+* The annotations for a nested folder are associated with its *FileFolder* (through *AssociatedAnnotation*) and reported in the survey report of the surveyed folder.  The requests for action it raises target the nested folder, with the action target name `nestedDirectory`.  For the surveyed folder the action target name is `surveyedDirectory`.
+* A layout is only ever proposed for the surveyed folder, not for the folders nested in it.
+* A problem reading the layout standards of one folder is logged and that folder is skipped; the other folders are still checked.
+
+### What the survey reports
+
+For each layout standard it checks, the survey creates a [*DirectoryStructureAnnotation*](/types/6/0615-Schema-Extraction/#directorystructureannotation-entity) with the *conformanceScore*: the percentage of the files and directories checked that conform.  Its *annotationSubject* is the qualified name of the *LayoutStandardRule*, or of the *DirectorySchemaType* for a layout with no rule, and its *jsonProperties* name the layout, the rule and the enforcement mode.  The violations are listed in its *jsonProperties*.  There are four types:
 
 | Violation | Meaning | annotationType of its PathViolationAnnotation |
 |---|---|---|
@@ -322,7 +345,7 @@ When it checks a directory, the survey creates a [*DirectoryStructureAnnotation*
 
 Files whose names start with a dot are ignored.  The contents of a directory are checked only if the layout describes them.
 
-If the layout is enforced - it is linked through a rule whose *enforcementMode* is not `advisory` - the survey also creates a [*PathViolationAnnotation*](/types/6/0690-Request-For-Action/#pathviolationannotation-entity) for each violation.  This is a request for action that names the rule, the offending path and the expected pattern.  Its *annotationType* is the kind of violation, shown in the table above, and its *annotationSubject* is the canonical path name of the offending file or directory.  For a missing file or directory, which has no path of its own, the subject is the path of the directory it is missing from followed by the expected pattern.  So a violation that is found again by a later survey updates the same annotation.  The `maxPathViolations` request parameter (default 100) limits how many are created; every violation still counts in the score.  A layout that is attached directly to the folder with no rule, or with an advisory rule, produces the score and the list of violations only.
+If the layout is enforced - it is linked through a rule whose *enforcementMode* is not `advisory` - the survey also creates a [*PathViolationAnnotation*](/types/6/0690-Request-For-Action/#pathviolationannotation-entity) for each violation.  This is a request for action that names the rule, the offending path and the expected pattern.  Its *annotationType* is the kind of violation, shown in the table above, and its *annotationSubject* is the qualified name of the rule followed by the canonical path name of the offending file or directory.  For a missing file or directory, which has no path of its own, the path is that of the directory it is missing from, followed by the expected pattern.  The rule is part of the subject because the same path can break more than one rule.  So a violation that is found again by a later survey updates the same annotation, and the annotations of different rules, and of different folders, are kept apart.  The `maxPathViolations` request parameter (default 100) limits how many are created; every violation still counts in the score.  A layout that is attached directly to the folder with no rule, or with an advisory rule, produces the score and the list of violations only.
 
 ### Proposing a layout
 

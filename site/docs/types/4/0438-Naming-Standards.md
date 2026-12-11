@@ -46,6 +46,8 @@ The *LayoutStandardRule* entity is a [GovernanceRule](/types/4/0450-Governance-R
 
 * *enforcementMode* - How violations of the layout are handled.  With `enforced` (the default) each violation is reported as a [*PathViolationAnnotation*](/types/6/0690-Request-For-Action).  With `advisory` the violations are only summarized in the [*DirectoryStructureAnnotation*](/types/6/0615-Schema-Extraction).
 
+A folder may be governed by more than one *LayoutStandardRule*.  Every one of them applies: the folder is checked against the layout of each rule, and each rule's results are reported separately.  The rules of the folders nested inside a surveyed folder are applied to those nested folders.  See [Keeping directories to a standard layout](/egeria-solutions/leveraging-files/overview/#keeping-directories-to-a-standard-layout).
+
 ## NamingStandardRuleSet entity
 
 The *NamingStandardRuleSet* entity is a [Collection](/types/0/0021-Collections) of naming standard rules.

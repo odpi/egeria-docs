@@ -58,6 +58,8 @@ The *GovernedBy* relationship links the governance definitions to the elements t
 * *label* - the role of the governance definition with respect to the element it is governing.
 * *description* - the description of how the governance is defined.
 
+An element may be linked to many governance definitions through *GovernedBy*, and all of them apply.  None replaces or overrides another: each is a separate obligation on the element, and a service that enforces them - a survey that checks a folder's [layout standards](/types/4/0438-Naming-Standards/#layoutstandardrule-entity), for example - evaluates every one and reports on each.  Where two definitions conflict, the conflict is for the governance team to resolve, typically by changing or retiring one of the definitions.
+
 !!! info "Related types"
     * The role of leader of a governance domain is represented as a [*GovernanceRole*](/types/4/0445-Governance-Roles) entity with the *actorRoleType* of *GovernanceOfficer*.
     * The scope of a governance definition is represented through the [ScopedBy](/types/1/0120-Assignment-Scopes).

@@ -16,7 +16,7 @@ A *DirectorySchemaType* is attached in one of two ways:
 * To the [*FileFolder*](/types/2/0220-Files-and-Folders) that it describes, with the [*Schema*](/types/5/0503-Asset-Schema) relationship.  The layout belongs to that folder.
 * To a [*LayoutStandardRule*](/types/4/0438-Naming-Standards) with the [*ImplementedBy*](/types/7/0737-Solution-Implementation) relationship.  The layout is then shared by every folder that is linked to the rule with [*GovernedBy*](/types/4/0401-Governance-Definitions).
 
-A layout attached directly to a folder takes precedence over a layout that is shared through a rule.
+A folder may be governed by several *LayoutStandardRules*, and each applies with its own layout.  A rule with no *ImplementedBy* layout uses the layout attached to the folder with *Schema*.  A layout attached to the folder that no rule uses is checked as an advisory layout of its own.  See [Keeping directories to a standard layout](/egeria-solutions/leveraging-files/overview/#several-layout-standards-for-one-folder).
 
 ## PathSegmentAttribute entity
 

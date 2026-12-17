@@ -36,6 +36,7 @@ For example, this relationship would be use to say that "Cat" ISA "Animal".
 
 Link between glossary terms that have the opposite meaning.
 
+* *label* - label for the relationship - used in diagrams and summaries.
 * *description* - Description of the element or associated resource in free-text.
 * *expression* - Expression used to create the annotation.
 * *confidence* - Level of confidence in the correctness of the element. 0=unknown; 1=low confidence; 100=total confidence.
@@ -47,6 +48,7 @@ Link between glossary terms that have the opposite meaning.
 
 Link between a more general glossary term and a more specific definition.
 
+* *label* - label for the relationship - used in diagrams and summaries.
 * *description* - Description of the element or associated resource in free-text.
 * *expression* - Expression used to create the annotation.
 * *confidence* - Level of confidence in the correctness of the element. 0=unknown; 1=low confidence; 100=total confidence.
@@ -58,6 +60,7 @@ Link between a more general glossary term and a more specific definition.
 
 Link to an alternative term that the organization prefers to use.
 
+* *label* - label for the relationship - used in diagrams and summaries.
 * *description* - Description of the element or associated resource in free-text.
 * *expression* - Expression used to create the annotation.
 * *confidence* - Level of confidence in the correctness of the element. 0=unknown; 1=low confidence; 100=total confidence.
@@ -69,6 +72,7 @@ Link to an alternative term that the organization prefers to use.
 
 Link between similar glossary terms.
 
+* *label* - label for the relationship - used in diagrams and summaries.
 * *description* - Description of the element or associated resource in free-text.
 * *expression* - Expression used to create the annotation.
 * *confidence* - Level of confidence in the correctness of the element. 0=unknown; 1=low confidence; 100=total confidence.
@@ -80,6 +84,7 @@ Link between similar glossary terms.
 
 Link to a glossary term that is replacing an obsolete glossary term.
 
+* *label* - label for the relationship - used in diagrams and summaries.
 * *description* - Description of the element or associated resource in free-text.
 * *expression* - Expression used to create the annotation.
 * *confidence* - Level of confidence in the correctness of the element. 0=unknown; 1=low confidence; 100=total confidence.
@@ -91,6 +96,32 @@ Link to a glossary term that is replacing an obsolete glossary term.
 
 Link between glossary terms that have the same meaning.
 
+* *label* - label for the relationship - used in diagrams and summaries.
+* *description* - Description of the element or associated resource in free-text.
+* *expression* - Expression used to create the annotation.
+* *confidence* - Level of confidence in the correctness of the element. 0=unknown; 1=low confidence; 100=total confidence.
+* *steward* - Unique identifier for the steward performing the action.
+* *source* - Details of the organization, person or process that created the element, or provided the information used to create the element.
+* *termRelationshipStatus* - Defines the confidence in the assigned relationship.
+
+### MoreDetail relationship
+
+A link to a glossary term that describes a more detailed concept than the parent term.
+
+* *label* - label for the relationship - used in diagrams and summaries.
+* *description* - Description of the element or associated resource in free-text.
+* *expression* - Expression used to create the annotation.
+* *confidence* - Level of confidence in the correctness of the element. 0=unknown; 1=low confidence; 100=total confidence.
+* *steward* - Unique identifier for the steward performing the action.
+* *source* - Details of the organization, person or process that created the element, or provided the information used to create the element.
+* *termRelationshipStatus* - Defines the confidence in the assigned relationship.
+
+
+### FollowOn relationship
+
+A link to a glossary term that describes a related topic that may be of interest if the parent term is interesting.
+
+* *label* - label for the relationship - used in diagrams and summaries.
 * *description* - Description of the element or associated resource in free-text.
 * *expression* - Expression used to create the annotation.
 * *confidence* - Level of confidence in the correctness of the element. 0=unknown; 1=low confidence; 100=total confidence.

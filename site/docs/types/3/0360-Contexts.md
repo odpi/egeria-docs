@@ -22,6 +22,7 @@ Glossary Terms that are relevant in that context are linked to the context defin
 
 Link between glossary terms where on describes the context where the other one is valid to use.
 
+* *label* - label for the relationship - used in diagrams and summaries.
 * *description* - Description of the element or associated resource in free-text.
 * *expression* - Expression used to create the annotation.
 * *confidence* - Level of confidence in the correctness of the element. 0=unknown; 1=low confidence; 100=total confidence.

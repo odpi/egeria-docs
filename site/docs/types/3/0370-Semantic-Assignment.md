@@ -25,6 +25,7 @@ The setting up of the *SemanticAssignment* relationship needs to be controlled w
 * The *steward* is the person responsible for assessing the relationship and deciding if it should be approved or not.
 
 * *termAssignmentStatus* - Defines the provenance and confidence of a term assignment.
+* *label* - label for the relationship - used in diagrams and summaries.
 * *description* - Description of the element or associated resource in free-text.
 * *expression* - Expression used to create the annotation.
 * *confidence* - Level of confidence in the correctness of the element. 0=unknown; 1=low confidence; 100=total confidence.

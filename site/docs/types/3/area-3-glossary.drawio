@@ -1,4 +1,4 @@
-<mxfile host="Electron" agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.5.2 Chrome/142.0.7444.265 Electron/39.6.1 Safari/537.36" version="29.5.2" pages="11">
+<mxfile host="Electron" agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.5.2 Chrome/142.0.7444.265 Electron/39.6.1 Safari/537.36" pages="11">
   <diagram id="-Ej96Nh0ZEP9uloQp987" name="overview">
     <mxGraphModel dx="1234" dy="825" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
@@ -199,12 +199,12 @@
     </mxGraphModel>
   </diagram>
   <diagram id="9yY8wVPPPJh38VkH0JxX" name="0350-Related-Terms">
-    <mxGraphModel dx="1130" dy="817" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="MWJdQyRvGwUgby_lFWz4-0" />
         <mxCell id="MWJdQyRvGwUgby_lFWz4-1" parent="MWJdQyRvGwUgby_lFWz4-0" />
         <mxCell id="EyKPX7uuFUe4jfUY861q-0" parent="MWJdQyRvGwUgby_lFWz4-1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fillColor=#f5f5f5;fontColor=#333333;strokeColor=#666666;" value="0350 - Related Terms" vertex="1">
-          <mxGeometry height="1840" width="1060" x="20" y="40" as="geometry" />
+          <mxGeometry height="2500" width="1060" x="20" y="40" as="geometry" />
         </mxCell>
         <mxCell id="EyKPX7uuFUe4jfUY861q-4" parent="MWJdQyRvGwUgby_lFWz4-1" style="rounded=0;whiteSpace=wrap;html=1;align=left;fillColor=#b0e3e6;strokeColor=#0e8088;gradientColor=#00CCCC;" value="" vertex="1">
           <mxGeometry height="20" width="60" x="20" y="20" as="geometry" />
@@ -212,7 +212,7 @@
         <mxCell id="EyKPX7uuFUe4jfUY861q-5" parent="MWJdQyRvGwUgby_lFWz4-1" style="html=1;strokeColor=#0e8088;align=center;fillColor=#b0e3e6;gradientColor=#00CCCC;" value="«entity»&lt;br&gt;&lt;b&gt;GlossaryTerm&lt;/b&gt;" vertex="1">
           <mxGeometry height="50" width="237" x="759.75" y="110" as="geometry" />
         </mxCell>
-        <mxCell id="EyKPX7uuFUe4jfUY861q-6" parent="MWJdQyRvGwUgby_lFWz4-1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#666666;align=left;fillColor=#f5f5f5;fontColor=#333333;" value="description : string&lt;br&gt;expression : string&lt;div&gt;confidence : int&lt;br&gt;termRelationshipStatus&amp;nbsp;: TermRelationshipStatus&lt;br&gt;steward : string&lt;br&gt;source : string&lt;/div&gt;" vertex="1">
+        <mxCell id="EyKPX7uuFUe4jfUY861q-6" parent="MWJdQyRvGwUgby_lFWz4-1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#666666;align=left;fillColor=#f5f5f5;fontColor=#333333;" value="label : string&lt;div&gt;description : string&lt;br&gt;expression : string&lt;div&gt;confidence : int&lt;br&gt;termRelationshipStatus : TermRelationshipStatus&lt;br&gt;steward : string&lt;br&gt;source : string&lt;/div&gt;&lt;/div&gt;" vertex="1">
           <mxGeometry height="120" width="276.75" x="413.25" y="240" as="geometry" />
         </mxCell>
         <mxCell id="EyKPX7uuFUe4jfUY861q-7" edge="1" parent="MWJdQyRvGwUgby_lFWz4-1" source="EyKPX7uuFUe4jfUY861q-8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;endFill=0;dashed=1;">
@@ -375,13 +375,13 @@
           <mxGeometry height="50" width="237" x="103.25" y="1590" as="geometry" />
         </mxCell>
         <mxCell id="EyKPX7uuFUe4jfUY861q-71" parent="MWJdQyRvGwUgby_lFWz4-1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;" value="classifies" vertex="1">
-          <mxGeometry height="20" width="60" x="363.25" y="1620" as="geometry" />
+          <mxGeometry height="20" width="60" x="348.25" y="1620" as="geometry" />
         </mxCell>
         <mxCell id="EyKPX7uuFUe4jfUY861q-72" parent="MWJdQyRvGwUgby_lFWz4-1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;" value="isA" vertex="1">
-          <mxGeometry height="20" width="30" x="699.75" y="1590" as="geometry" />
+          <mxGeometry height="20" width="30" x="720.75" y="1590" as="geometry" />
         </mxCell>
         <mxCell id="EyKPX7uuFUe4jfUY861q-73" parent="MWJdQyRvGwUgby_lFWz4-1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;" value="*" vertex="1">
-          <mxGeometry height="20" width="20" x="353.25" y="1590" as="geometry" />
+          <mxGeometry height="20" width="20" x="350.25" y="1590" as="geometry" />
         </mxCell>
         <mxCell id="EyKPX7uuFUe4jfUY861q-74" parent="MWJdQyRvGwUgby_lFWz4-1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;" value="*" vertex="1">
           <mxGeometry height="20" width="20" x="724.75" y="1620" as="geometry" />
@@ -392,26 +392,90 @@
         <mxCell id="M5liUmPLa4OcyFTsM-zP-1" parent="MWJdQyRvGwUgby_lFWz4-1" style="html=1;strokeColor=#0e8088;align=center;fillColor=#b0e3e6;gradientColor=#00CCCC;" value="«enumeration»&lt;br&gt;&lt;b&gt;TermRelationshipStatus&lt;/b&gt;" vertex="1">
           <mxGeometry height="50" width="208.5" x="117.5" y="197.75" as="geometry" />
         </mxCell>
-        <mxCell id="EJkbYxWVAfxKWndU13Ui-0" parent="MWJdQyRvGwUgby_lFWz4-1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#666666;align=left;fillColor=#f5f5f5;fontColor=#333333;" value="description : string&lt;br&gt;expression : string&lt;div&gt;confidence : int&lt;br&gt;termRelationshipStatus&amp;nbsp;: TermRelationshipStatus&lt;br&gt;steward : string&lt;br&gt;source : string&lt;/div&gt;" vertex="1">
+        <mxCell id="EJkbYxWVAfxKWndU13Ui-0" parent="MWJdQyRvGwUgby_lFWz4-1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#666666;align=left;fillColor=#f5f5f5;fontColor=#333333;" value="label : string&lt;div&gt;description : string&lt;br&gt;expression : string&lt;div&gt;confidence : int&lt;br&gt;termRelationshipStatus : TermRelationshipStatus&lt;br&gt;steward : string&lt;br&gt;source : string&lt;/div&gt;&lt;/div&gt;" vertex="1">
           <mxGeometry height="120" width="276.75" x="414" y="528" as="geometry" />
         </mxCell>
-        <mxCell id="EJkbYxWVAfxKWndU13Ui-1" parent="MWJdQyRvGwUgby_lFWz4-1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#666666;align=left;fillColor=#f5f5f5;fontColor=#333333;" value="description : string&lt;br&gt;expression : string&lt;div&gt;confidence : int&lt;br&gt;termRelationshipStatus&amp;nbsp;: TermRelationshipStatus&lt;br&gt;steward : string&lt;br&gt;source : string&lt;/div&gt;" vertex="1">
+        <mxCell id="EJkbYxWVAfxKWndU13Ui-1" parent="MWJdQyRvGwUgby_lFWz4-1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#666666;align=left;fillColor=#f5f5f5;fontColor=#333333;" value="label : string&lt;div&gt;description : string&lt;br&gt;expression : string&lt;div&gt;confidence : int&lt;br&gt;termRelationshipStatus : TermRelationshipStatus&lt;br&gt;steward : string&lt;br&gt;source : string&lt;/div&gt;&lt;/div&gt;" vertex="1">
           <mxGeometry height="120" width="276.75" x="413.25" y="832" as="geometry" />
         </mxCell>
-        <mxCell id="EJkbYxWVAfxKWndU13Ui-2" parent="MWJdQyRvGwUgby_lFWz4-1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#666666;align=left;fillColor=#f5f5f5;fontColor=#333333;" value="description : string&lt;br&gt;expression : string&lt;div&gt;confidence : int&lt;br&gt;termRelationshipStatus&amp;nbsp;: TermRelationshipStatus&lt;br&gt;steward : string&lt;br&gt;source : string&lt;/div&gt;" vertex="1">
+        <mxCell id="EJkbYxWVAfxKWndU13Ui-2" parent="MWJdQyRvGwUgby_lFWz4-1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#666666;align=left;fillColor=#f5f5f5;fontColor=#333333;" value="label : string&lt;div&gt;description : string&lt;br&gt;expression : string&lt;div&gt;confidence : int&lt;br&gt;termRelationshipStatus : TermRelationshipStatus&lt;br&gt;steward : string&lt;br&gt;source : string&lt;/div&gt;&lt;/div&gt;" vertex="1">
           <mxGeometry height="120" width="276.75" x="413.25" y="1122" as="geometry" />
         </mxCell>
-        <mxCell id="EJkbYxWVAfxKWndU13Ui-3" parent="MWJdQyRvGwUgby_lFWz4-1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#666666;align=left;fillColor=#f5f5f5;fontColor=#333333;" value="description : string&lt;br&gt;expression : string&lt;div&gt;confidence : int&lt;br&gt;termRelationshipStatus&amp;nbsp;: TermRelationshipStatus&lt;br&gt;steward : string&lt;br&gt;source : string&lt;/div&gt;" vertex="1">
+        <mxCell id="EJkbYxWVAfxKWndU13Ui-3" parent="MWJdQyRvGwUgby_lFWz4-1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#666666;align=left;fillColor=#f5f5f5;fontColor=#333333;" value="label : string&lt;div&gt;description : string&lt;br&gt;expression : string&lt;div&gt;confidence : int&lt;br&gt;termRelationshipStatus : TermRelationshipStatus&lt;br&gt;steward : string&lt;br&gt;source : string&lt;/div&gt;&lt;/div&gt;" vertex="1">
           <mxGeometry height="120" width="276.75" x="414" y="1440" as="geometry" />
         </mxCell>
-        <mxCell id="EJkbYxWVAfxKWndU13Ui-4" parent="MWJdQyRvGwUgby_lFWz4-1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#666666;align=left;fillColor=#f5f5f5;fontColor=#333333;" value="description : string&lt;br&gt;expression : string&lt;div&gt;confidence : int&lt;br&gt;termRelationshipStatus&amp;nbsp;: TermRelationshipStatus&lt;br&gt;steward : string&lt;br&gt;source : string&lt;/div&gt;" vertex="1">
+        <mxCell id="EJkbYxWVAfxKWndU13Ui-4" parent="MWJdQyRvGwUgby_lFWz4-1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#666666;align=left;fillColor=#f5f5f5;fontColor=#333333;" value="label : string&lt;div&gt;description : string&lt;br&gt;expression : string&lt;div&gt;confidence : int&lt;br&gt;termRelationshipStatus : TermRelationshipStatus&lt;br&gt;steward : string&lt;br&gt;source : string&lt;/div&gt;&lt;/div&gt;" vertex="1">
           <mxGeometry height="120" width="276.75" x="414" y="1721" as="geometry" />
+        </mxCell>
+        <mxCell id="VtfHtqGJjBMRCtkvBoDr-0" parent="MWJdQyRvGwUgby_lFWz4-1" style="html=1;strokeColor=#0e8088;align=center;fillColor=#b0e3e6;gradientColor=#00CCCC;" value="«entity»&lt;br&gt;&lt;b&gt;GlossaryTerm&lt;/b&gt;" vertex="1">
+          <mxGeometry height="50" width="237" x="759.75" y="1900" as="geometry" />
+        </mxCell>
+        <mxCell id="VtfHtqGJjBMRCtkvBoDr-1" edge="1" parent="MWJdQyRvGwUgby_lFWz4-1" source="VtfHtqGJjBMRCtkvBoDr-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;endFill=0;dashed=1;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="531.75" y="1925" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="VtfHtqGJjBMRCtkvBoDr-2" parent="MWJdQyRvGwUgby_lFWz4-1" style="html=1;strokeColor=#0e8088;align=center;fillColor=#b0e3e6;gradientColor=#00CCCC;" value="«relationship»&lt;br&gt;&lt;b&gt;MoreDetail&lt;/b&gt;" vertex="1">
+          <mxGeometry height="50" width="276.75" x="413.25" y="1981" as="geometry" />
+        </mxCell>
+        <mxCell id="VtfHtqGJjBMRCtkvBoDr-3" edge="1" parent="MWJdQyRvGwUgby_lFWz4-1" source="VtfHtqGJjBMRCtkvBoDr-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=oval;endFill=1;" target="VtfHtqGJjBMRCtkvBoDr-0">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VtfHtqGJjBMRCtkvBoDr-4" parent="MWJdQyRvGwUgby_lFWz4-1" style="html=1;strokeColor=#0e8088;align=center;fillColor=#b0e3e6;gradientColor=#00CCCC;" value="«entity»&lt;br&gt;&lt;b&gt;GlossaryTerm&lt;/b&gt;" vertex="1">
+          <mxGeometry height="50" width="237" x="103.25" y="1900" as="geometry" />
+        </mxCell>
+        <mxCell id="VtfHtqGJjBMRCtkvBoDr-5" parent="MWJdQyRvGwUgby_lFWz4-1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;" value="summarizes" vertex="1">
+          <mxGeometry height="30" width="90" x="333.25" y="1925" as="geometry" />
+        </mxCell>
+        <mxCell id="VtfHtqGJjBMRCtkvBoDr-6" parent="MWJdQyRvGwUgby_lFWz4-1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;" value="digsDeeper" vertex="1">
+          <mxGeometry height="30" width="80" x="681.75" y="1895" as="geometry" />
+        </mxCell>
+        <mxCell id="VtfHtqGJjBMRCtkvBoDr-7" parent="MWJdQyRvGwUgby_lFWz4-1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;" value="*" vertex="1">
+          <mxGeometry height="20" width="20" x="350.25" y="1900" as="geometry" />
+        </mxCell>
+        <mxCell id="VtfHtqGJjBMRCtkvBoDr-8" parent="MWJdQyRvGwUgby_lFWz4-1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;" value="*" vertex="1">
+          <mxGeometry height="20" width="20" x="724.75" y="1930" as="geometry" />
+        </mxCell>
+        <mxCell id="VtfHtqGJjBMRCtkvBoDr-9" parent="MWJdQyRvGwUgby_lFWz4-1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#666666;align=left;fillColor=#f5f5f5;fontColor=#333333;" value="label : string&lt;div&gt;description : string&lt;br&gt;expression : string&lt;div&gt;confidence : int&lt;br&gt;termRelationshipStatus : TermRelationshipStatus&lt;br&gt;steward : string&lt;br&gt;source : string&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="276.75" x="414" y="2031" as="geometry" />
+        </mxCell>
+        <mxCell id="FATG5kAzpdfuf4so49Y_-10" parent="MWJdQyRvGwUgby_lFWz4-1" style="html=1;strokeColor=#0e8088;align=center;fillColor=#b0e3e6;gradientColor=#00CCCC;" value="«entity»&lt;br&gt;&lt;b&gt;GlossaryTerm&lt;/b&gt;" vertex="1">
+          <mxGeometry height="50" width="237" x="759.75" y="2213" as="geometry" />
+        </mxCell>
+        <mxCell id="FATG5kAzpdfuf4so49Y_-11" edge="1" parent="MWJdQyRvGwUgby_lFWz4-1" source="FATG5kAzpdfuf4so49Y_-12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;endFill=0;dashed=1;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="531.75" y="2238" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="FATG5kAzpdfuf4so49Y_-12" parent="MWJdQyRvGwUgby_lFWz4-1" style="html=1;strokeColor=#0e8088;align=center;fillColor=#b0e3e6;gradientColor=#00CCCC;" value="«relationship»&lt;br&gt;&lt;b&gt;FollowOn&lt;/b&gt;" vertex="1">
+          <mxGeometry height="50" width="276.75" x="413.25" y="2294" as="geometry" />
+        </mxCell>
+        <mxCell id="FATG5kAzpdfuf4so49Y_-13" edge="1" parent="MWJdQyRvGwUgby_lFWz4-1" source="FATG5kAzpdfuf4so49Y_-14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=oval;endFill=1;" target="FATG5kAzpdfuf4so49Y_-10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="FATG5kAzpdfuf4so49Y_-14" parent="MWJdQyRvGwUgby_lFWz4-1" style="html=1;strokeColor=#0e8088;align=center;fillColor=#b0e3e6;gradientColor=#00CCCC;" value="«entity»&lt;br&gt;&lt;b&gt;GlossaryTerm&lt;/b&gt;" vertex="1">
+          <mxGeometry height="50" width="237" x="103.25" y="2213" as="geometry" />
+        </mxCell>
+        <mxCell id="FATG5kAzpdfuf4so49Y_-15" parent="MWJdQyRvGwUgby_lFWz4-1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;" value="introduces" vertex="1">
+          <mxGeometry height="30" width="80" x="338.25" y="2238" as="geometry" />
+        </mxCell>
+        <mxCell id="FATG5kAzpdfuf4so49Y_-16" parent="MWJdQyRvGwUgby_lFWz4-1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;" value="learnMore" vertex="1">
+          <mxGeometry height="30" width="80" x="680.75" y="2208" as="geometry" />
+        </mxCell>
+        <mxCell id="FATG5kAzpdfuf4so49Y_-17" parent="MWJdQyRvGwUgby_lFWz4-1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;" value="*" vertex="1">
+          <mxGeometry height="20" width="20" x="350.25" y="2213" as="geometry" />
+        </mxCell>
+        <mxCell id="FATG5kAzpdfuf4so49Y_-18" parent="MWJdQyRvGwUgby_lFWz4-1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;" value="*" vertex="1">
+          <mxGeometry height="20" width="20" x="724.75" y="2243" as="geometry" />
+        </mxCell>
+        <mxCell id="FATG5kAzpdfuf4so49Y_-19" parent="MWJdQyRvGwUgby_lFWz4-1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#666666;align=left;fillColor=#f5f5f5;fontColor=#333333;" value="label : string&lt;div&gt;description : string&lt;br&gt;expression : string&lt;div&gt;confidence : int&lt;br&gt;termRelationshipStatus&amp;nbsp;: TermRelationshipStatus&lt;br&gt;steward : string&lt;br&gt;source : string&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="276.75" x="414" y="2344" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
   <diagram id="VI-YYA_tzlXh7WSBQRU8" name="0360-Contexts">
-    <mxGraphModel dx="1234" dy="817" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="1236" dy="833" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="ADZ8ResVPx0Z0-ETJGjf-0" />
         <mxCell id="ADZ8ResVPx0Z0-ETJGjf-1" parent="ADZ8ResVPx0Z0-ETJGjf-0" />
@@ -421,8 +485,8 @@
         <mxCell id="Viy2ucV7QyWEZtpTz2dx-8" parent="ADZ8ResVPx0Z0-ETJGjf-1" style="rounded=0;whiteSpace=wrap;html=1;align=left;fillColor=#b0e3e6;strokeColor=#0e8088;gradientColor=#00CCCC;" value="" vertex="1">
           <mxGeometry height="20" width="60" x="20" y="20" as="geometry" />
         </mxCell>
-        <mxCell id="Viy2ucV7QyWEZtpTz2dx-13" parent="ADZ8ResVPx0Z0-ETJGjf-1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#666666;align=left;fillColor=#f5f5f5;fontColor=#333333;" value="description : string&lt;br&gt;expression : string&lt;div&gt;confidence : int&lt;br&gt;termRelationshipStatus : TermRelationshipStatus&lt;br&gt;steward : string&lt;br&gt;source : string&lt;/div&gt;" vertex="1">
-          <mxGeometry height="110" width="270" x="400" y="420" as="geometry" />
+        <mxCell id="Viy2ucV7QyWEZtpTz2dx-13" parent="ADZ8ResVPx0Z0-ETJGjf-1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#666666;align=left;fillColor=#f5f5f5;fontColor=#333333;" value="label : string&lt;div&gt;description : string&lt;br&gt;expression : string&lt;div&gt;confidence : int&lt;br&gt;termRelationshipStatus : TermRelationshipStatus&lt;br&gt;steward : string&lt;br&gt;source : string&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="130" width="270" x="400" y="420" as="geometry" />
         </mxCell>
         <mxCell id="Viy2ucV7QyWEZtpTz2dx-17" edge="1" parent="ADZ8ResVPx0Z0-ETJGjf-1" source="Viy2ucV7QyWEZtpTz2dx-14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;endFill=0;dashed=1;">
           <mxGeometry relative="1" as="geometry">
@@ -470,7 +534,7 @@
     </mxGraphModel>
   </diagram>
   <diagram id="yInHGglP4RTGSI3Nh2fx" name="0370-Semantic-Assignment">
-    <mxGraphModel dx="1234" dy="835" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="1236" dy="833" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="OY5b2BNZxvHagwp_wYpQ-0" />
         <mxCell id="OY5b2BNZxvHagwp_wYpQ-1" parent="OY5b2BNZxvHagwp_wYpQ-0" />
@@ -499,10 +563,10 @@
           <mxGeometry height="20" width="20" x="634" y="421.63" as="geometry" />
         </mxCell>
         <mxCell id="jEPJYVNcT9WBlMf8TqUy-11" parent="OY5b2BNZxvHagwp_wYpQ-1" style="html=1;strokeColor=#0e8088;align=center;fillColor=#b0e3e6;gradientColor=#00CCCC;" value="«relationship»&lt;br&gt;&lt;b&gt;SemanticAssignment&lt;/b&gt;" vertex="1">
-          <mxGeometry height="50" width="267" x="368" y="150" as="geometry" />
+          <mxGeometry height="50" width="267" x="368" y="127" as="geometry" />
         </mxCell>
-        <mxCell id="jEPJYVNcT9WBlMf8TqUy-12" parent="OY5b2BNZxvHagwp_wYpQ-1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#666666;align=left;fillColor=#f5f5f5;fontColor=#333333;" value="description : string&lt;br&gt;expression : string&lt;br&gt;termAssignmentStatus: TermAssignmentStatus&lt;br&gt;confidence : int&lt;br&gt;steward : string&lt;div&gt;stewardTypeName : string&lt;/div&gt;&lt;div&gt;stewardPropertyName : string&lt;br&gt;source : string&lt;/div&gt;&lt;div&gt;notes : string&lt;/div&gt;" vertex="1">
-          <mxGeometry height="150" width="267" x="368" y="200" as="geometry" />
+        <mxCell id="jEPJYVNcT9WBlMf8TqUy-12" parent="OY5b2BNZxvHagwp_wYpQ-1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#666666;align=left;fillColor=#f5f5f5;fontColor=#333333;" value="label : string&lt;div&gt;description : string&lt;br&gt;expression : string&lt;br&gt;termAssignmentStatus: TermAssignmentStatus&lt;br&gt;confidence : int&lt;br&gt;steward : string&lt;div&gt;stewardTypeName : string&lt;/div&gt;&lt;div&gt;stewardPropertyName : string&lt;br&gt;source : string&lt;/div&gt;&lt;div&gt;notes : string&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="173" width="267" x="368" y="177" as="geometry" />
         </mxCell>
         <mxCell id="jEPJYVNcT9WBlMf8TqUy-13" edge="1" parent="OY5b2BNZxvHagwp_wYpQ-1" style="endArrow=none;dashed=1;html=1;strokeWidth=1;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="jEPJYVNcT9WBlMf8TqUy-12" value="">
           <mxGeometry height="50" relative="1" width="50" as="geometry">

@@ -109,12 +109,13 @@ The *AuthoredReferenceable* is an element that has optional lifecycle states def
 
 An [Asset](/concepts/asset) is a metadata entity that describes a [resource](/concepts/resource) (either physical or digital) that is of value and so needs to be managed and governed.  *Infrastructure*, *Process*, [*DataStore*](/types/2/0210-Data-Stores), [*DataFeed*](/types/2/0223-Events-and-Logs), [*DeployedAPI*](/types/2/0212-Deployed-APIs), *DataSet* and [*RunnableSoftwareComponent*](/types/2/0282-Released-Software-Components) are subtypes of *Assets*.
 
-*Asset* is a subtype of *Referenceable*. It adds five attributes to the *Referenceable* type:
+*Asset* is a subtype of *Referenceable*. It adds the following attributes to the *Referenceable* type:
 
 * *resourceName* is the name of the [resource](/concepts/resource).
 * *namespacePath* provides a qualifying name that defines how the digital resources of a particular type are organized.  Often, concatenating the namespace with the resource name creates the unique name of the resource for a particular context.
 * *deployedImplementationType* attribute describes the class of technology that the asset belongs to.  Values for this attribute can be managed for consistency in a [*deployed implementation type*](/concepts/deployed-implementation-type) valid value set.
 * *source* attribute identifies the organization that supplies the technology.  For example, if the asset described a DB2 database, then the source would be IBM.
+* *artifactRole* attribute describes the role that the asset plays in the work that it is part of, for example `input deck`, `solver log` or `results summary`.  It can be set explicitly.  It is also set by the *Data Files Monitor Integration Connector* (see [recording the path names that were found](/egeria-solutions/leveraging-files/overview/#recording-the-path-names-that-were-found)) when a file matches a [path segment specification](/types/5/0583-Folder-Layout-Semantics) that has an artifact role.
 
 The values set in an *Asset* entity tend to be focused around the implementation of the resource.  The [*SupplementaryProperties*](/types/3/0395-Supplementary-Properties) relationship allows a more business-oriented description to be attached.
 
@@ -210,7 +211,7 @@ The relationship types that inherit from *StampedRelationship* are:
 * *hash* - A long value that represents the content that this relationship represents.
 * *hashAlgorithm* - The algorithm used to generate the hash (when present).
 
-It adds two attributes of its own:
+It adds three attributes of its own:
 
 * *iscQualifiedName* - unique name of the [information supply chain](/concepts/information-supply-chain) that this relationship belongs to.  For example, `InformationSupplyChain:Monthly Reporting`.
 * *derivation* - the rule or process that derived this relationship - for example, from other lineage, or by matching names and endpoints.  It is set by the tool that derived the relationship and is how that tool recognizes the relationships it maintains.  For example, `derived from data mappings`.

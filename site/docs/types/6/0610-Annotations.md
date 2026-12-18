@@ -66,6 +66,14 @@ The *DataFieldAnnotation* type is used as a marker to indicate that the annotati
 
 The *ReportedAnnotation* relationship links an annotation to the [*SurveyReport*](/types/6/0603-Survey-Reports) entities.  It is used with [survey action services](/concepts/survey-action-service).  The annotation is created by the first survey that makes the finding it records.  When a later survey makes the same finding, the annotation is updated with the new results and a new *ReportedAnnotation* relationship links it to the later survey report.  The survey reports linked to an annotation therefore show every survey that made the finding.
 
+The *label* of the relationship records what that survey found:
+
+* `new` - the survey made a finding that had not been made before, so it created the annotation.
+* `changed` - the finding had been made before, and this survey found something different.
+* `unchanged` - the finding had been made before, and this survey found the same thing.
+
+The label is set when the annotation is added to the survey report, and replaces any label supplied by the caller.  The annotation's *measurementTime*, names, description and effective dates are not part of what was found, so a difference in these alone is `unchanged`.  A relationship created before release 6.4 has no label.
+
 ## AssociatedAnnotation relationship
 
 The *AssociatedAnnotation* relationship links an annotation to an element that it describes.

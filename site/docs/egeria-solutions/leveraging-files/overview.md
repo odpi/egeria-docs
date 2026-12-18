@@ -225,7 +225,7 @@ A survey of a large directory tree takes time, and most of the tree is usually t
 * The change fingerprint of a directory is a hash of the names, sizes and last modified times of its files, and the names and fingerprints of its directories.  It is the same in two surveys only if nothing beneath the directory has been added, removed, renamed, resized or rewritten.
 * Each fingerprint is recorded in a [*FingerprintAnnotation*](/types/6/0620-Resource-Profiling) with the annotation type *Change Fingerprint*.  The fingerprint is in `changeFingerprint` and the way it was calculated is in `changeFingerprintAlgorithm`.  The profile of the directory is kept with it.
 * When a later survey finds a directory with the same change fingerprint, it takes the directory's profile from the earlier survey.  It does not classify or measure the files again.
-* Two surveys of an unchanged folder report the same annotations.  The second survey reuses each annotation from the first, and only its *measurementTime* changes.  The [Liskov Data Sharing Hub Manager](/patterns/harvest-and-publish/overview/#the-liskov-data-sharing-hub-manager) relies on this to survey a folder less often while it is not changing.
+* Two surveys of an unchanged folder report the same annotations.  The second survey reuses each annotation from the first, only its *measurementTime* changes, and its link to the second survey report is labelled `unchanged`.  The [Liskov Data Sharing Hub Manager](/patterns/harvest-and-publish/overview/#the-liskov-data-sharing-hub-manager) relies on this to survey a folder less often while it is not changing.
 * The audit log message `SURVEY-ACTION-SERVICE-0019` gives, for each survey, the number of directories that were checked, the number that were unchanged and the number of files in them.
 
 The files are not opened, so the fingerprint is quick to calculate.  It is a change detector and nothing more.  It is not a hash of the content of the files, and it is not evidence that a file has not been altered: a file that is rewritten with content of the same length, and has its last modified time put back, has the same change fingerprint.  A hash of the content of a file or data value belongs in its `fingerprint` property.
@@ -283,7 +283,7 @@ The Folder Survey Service reads the files again on each survey, including a surv
 
 Many directory trees are meant to follow a pattern.  For example, a simulation campaign has a directory for each design point, and each of those holds an input deck, a solver log and a results file.  Egeria can record that pattern as a *layout standard*, check a directory against it, and report what is missing, misplaced or badly named.
 
-A layout is a [*DirectorySchemaType*](/types/5/0538-Directory-Schemas/#directoryschematype-entity) with a [*PathSegmentAttribute*](/types/5/0538-Directory-Schemas/#pathsegmentattribute-entity) for each expected file or directory.  It is easiest to read as a template, with one path per line:
+A layout is a [*DataFolderLayoutSpecification*](/types/5/0583-Folder-Layout-Semantics/#datafolderlayoutspecification-entity) with a [*PathSegmentSpecification*](/types/5/0583-Folder-Layout-Semantics/#pathsegmentspecification-entity) for each kind of file or directory, and relationships that say which are allowed, required or left unchecked in each directory.  It is typically kept in a data dictionary.  A simple layout is easiest to read as a template, with one path per line:
 
 ```
 # Simulation campaign
@@ -300,10 +300,20 @@ campaign={id}/dp={n}_pressure={p}/restart_{step:\d+}.bin [optional] [multiple]
 * A file or directory is required, and may occur once, unless it is flagged `[optional]` or `[multiple]`.
 * `[role=...]` records what the file or directory is for.
 
-There are two ways to give a folder a layout standard:
+A specification can say more than a template can.  See [0583 Folder Layout Semantics](/types/5/0583-Folder-Layout-Semantics) for the full model.
 
-* Link the *DirectorySchemaType* to the folder with the *Schema* relationship.  The layout applies to that folder only.
-* Create a [*LayoutStandardRule*](/types/4/0438-Naming-Standards/#layoutstandardrule-entity), link it to the *DirectorySchemaType* with *ImplementedBy*, and link each folder to the rule with *GovernedBy*.  The layout is shared by all of those folders.  The rule's *enforcementMode* is `enforced` (the default) or `advisory`.
+* A directory with at least one *AllowedPathSegment* is *closed*: a file or directory that matches none of its segments is a violation.  A directory with none is *open*, and only its *RequiredPathSegment* rules are checked.
+* A *RequiredPathSegment* can be conditional (*whenPresent*, *whenAbsent*), or ask for one match for each combination of token values found elsewhere in the directory (*forEachTokens*).
+* An *UncheckedPathSegment* names files and directories in a closed directory that are counted but not checked.
+* A token such as `{p}` can be described by a [*DataField*](/types/5/0580-Data-Dictionaries), linked to the segment with *PathSegmentToken*.  The data field's [*DataClass*](/types/5/0540-Data-Value-Specifications) supplies the patterns and values that the token may take, and the same data field used on two segments says that their values are the same data.
+* A file name that is an ordered list of labelled values, such as `sub-01_ses-02_task-rest_bold.nii.gz`, is described by a segment with a *tokenSeparator*.  Each of its *PathSegmentToken* relationships gives the key of a token, whether it is optional, and when it applies.  See [Names made up of a list of tokens](/types/5/0583-Folder-Layout-Semantics/#names-made-up-of-a-list-of-tokens).
+* A file segment can be linked to a [*DataStructure*](/types/5/0580-Data-Dictionaries) with *PathSegmentContent* to say which fields the content of the file must have.  See [Checking what is inside a file](#checking-what-is-inside-a-file).
+* A specification can extend another with *DataFolderLayoutExtension*.
+
+To give a folder a layout standard, create a [*LayoutStandardRule*](/types/4/0438-Naming-Standards/#layoutstandardrule-entity), link it to the specification with *DataFolderLayoutDefinition*, and link each folder to the rule with *GovernedBy*.  The layout is shared by all of those folders.  The rule's *enforcementMode* is `enforced` (the default) or `advisory`.
+
+!!! info "The directory schema records what was found"
+    The [*DirectorySchemaType*](/types/5/0538-Directory-Schemas/#directoryschematype-entity) attached to a folder is not a layout standard.  It records the path names that were found beneath the folder - see [Recording the path names that were found](#recording-the-path-names-that-were-found).
 
 The **Folder Survey Service** uses the layout standards each time it surveys the folder.  Its `layoutAnalysis` request parameter controls what it does:
 
@@ -315,10 +325,9 @@ The **Folder Survey Service** uses the layout standards each time it surveys the
 
 As with any [governance definition](/types/4/0401-Governance-Definitions/#governedby-relationship), a folder can be governed by more than one *LayoutStandardRule*, and every one of them applies.  The survey checks the folder against each rule in turn and reports the results of each separately.  For example, a campaign folder might follow a shared campaign layout and also a records-management rule that asks for a `README.md` at the top of every project folder.
 
-* The layout for a rule is the *DirectorySchemaType* the rule is *ImplementedBy*.  A rule with no layout of its own uses the layout that is attached to the folder with *Schema*.  A rule with neither is ignored.
-* A layout attached to the folder with *Schema* that none of the rules uses is checked as well, as an advisory layout standard of its own.
-* Each rule keeps its own *enforcementMode*.  An enforced rule and an advisory rule can share one layout: the enforced rule raises requests for action, and the advisory rule only reports a score.
-* A rule linked to the folder more than once is checked once.  Governance definitions of other types linked with *GovernedBy*, such as a *NamingStandardRule*, are not layout standards and are ignored by the layout analysis.
+* The layouts for a rule are the *DataFolderLayoutSpecifications* that it is linked to with *DataFolderLayoutDefinition*.  A rule with more than one is checked against each, and reported separately.  A rule with none is ignored.
+* Each rule keeps its own *enforcementMode*.  An enforced rule and an advisory rule can share one specification: the enforced rule raises requests for action, and the advisory rule only reports a score.
+* A rule linked to the folder more than once is checked once.  Any type of governance definition that is linked to a specification is a layout standard; one that is not, such as a *NamingStandardRule*, is ignored by the layout analysis.
 
 ### Layout standards on nested folders
 
@@ -334,18 +343,36 @@ A folder nested inside the surveyed folder can have layout standards of its own 
 
 ### What the survey reports
 
-For each layout standard it checks, the survey creates a [*DirectoryStructureAnnotation*](/types/6/0615-Schema-Extraction/#directorystructureannotation-entity) with the *conformanceScore*: the percentage of the files and directories checked that conform.  Its *annotationSubject* is the qualified name of the *LayoutStandardRule*, or of the *DirectorySchemaType* for a layout with no rule, and its *jsonProperties* name the layout, the rule and the enforcement mode.  The violations are listed in its *jsonProperties*.  There are four types:
+For each layout standard it checks, the survey creates a [*DirectoryStructureAnnotation*](/types/6/0615-Schema-Extraction/#directorystructureannotation-entity) with the *conformanceScore*: the percentage of the files and directories checked that conform.  Its *annotationSubject* is the qualified name of the *LayoutStandardRule* (followed by the qualified name of the specification, if the rule has more than one), and its *jsonProperties* name the specification, the rule and the enforcement mode.  The violations are listed in its *jsonProperties*, each with the identifier of the rule that it breaks: the *label* of the *AllowedPathSegment* or *RequiredPathSegment* relationship.  There are five types:
 
 | Violation | Meaning | annotationType of its PathViolationAnnotation |
 |---|---|---|
 | `MISSING_REQUIRED` | A required file or directory is not there. | `Missing Required Path` |
-| `UNEXPECTED_FILE` | A file does not match any pattern for its directory. | `Unexpected File` |
-| `UNEXPECTED_DIRECTORY` | A directory does not match any pattern.  It is reported once and its contents are not checked. | `Unexpected Directory` |
+| `UNEXPECTED_FILE` | A file in a closed directory does not match any pattern for it. | `Unexpected File` |
+| `UNEXPECTED_DIRECTORY` | A directory in a closed directory does not match any pattern for it.  It is reported once and its contents are not checked. | `Unexpected Directory` |
+| `MISNAMED` | A file or directory has the fixed text of a pattern, but a token value that is not valid - `dp=abc_pressure=150` where the design point must be a number, for example. | `Misnamed Path` |
 | `TOO_MANY` | More than one file or directory matches a pattern that is not flagged `[multiple]`. | `Too Many Path Matches` |
+| `MISSING_CONTENT_FIELD` | A file does not have a field that its content must have. | `Missing File Field` |
+| `INVALID_CONTENT_VALUE` | A field in a file is empty, too short, or has a value that its data class does not allow. | `Invalid File Field` |
+| `UNREADABLE_CONTENT` | A file whose content is described is too big to read, cannot be parsed, or is not a JSON object. | `Unreadable File Content` |
 
-Files whose names start with a dot are ignored.  The contents of a directory are checked only if the layout describes them.
+A file whose name is made up of a list of tokens is `MISNAMED` when it uses one of the keys of the segment, or ends with one of its suffixes, but does not follow the rules for the tokens: a token is out of order, a required token is missing, or a value is not allowed where the file is.
 
-If the layout is enforced - it is linked through a rule whose *enforcementMode* is not `advisory` - the survey also creates a [*PathViolationAnnotation*](/types/6/0690-Request-For-Action/#pathviolationannotation-entity) for each violation.  This is a request for action that names the rule, the offending path and the expected pattern.  Its *annotationType* is the kind of violation, shown in the table above, and its *annotationSubject* is the qualified name of the rule followed by the canonical path name of the offending file or directory.  For a missing file or directory, which has no path of its own, the path is that of the directory it is missing from, followed by the expected pattern.  The rule is part of the subject because the same path can break more than one rule.  So a violation that is found again by a later survey updates the same annotation, and the annotations of different rules, and of different folders, are kept apart.  The `maxPathViolations` request parameter (default 100) limits how many are created; every violation still counts in the score.  A layout that is attached directly to the folder with no rule, or with an advisory rule, produces the score and the list of violations only.
+### Checking what is inside a file
+
+A layout can say which fields a file must have, as well as where the file must be.  Link the file's *PathSegmentSpecification* to a [*DataStructure*](/types/5/0580-Data-Dictionaries) with *PathSegmentContent*, and add a *DataField* to the data structure for each field:
+
+* The *displayName* of the data field is the name of the field in the file.
+* Set *isNullable* to false, or *minimumLength* to more than zero, if the field must be present with a value.
+* Link the data field to a *DataClass* with *dataPatterns* or a *valueList* to say what its value must look like.
+
+The survey opens each file that matches the segment and looks for the fields.  It reads the top-level fields of JSON files (files whose names end in `.json`) of up to 1 MB.  A file in another format is not opened, so a data structure can be linked to a segment as documentation without causing violations.  The content of a field that is a list or an object is not checked, other than that it is not empty when the field is required.
+
+The **Data Files Monitor** does not open files, so it does not check their content.
+
+Files whose names start with a dot are ignored, unless the layout has a pattern for the directory that starts with a dot.  The contents of a directory are checked only if the layout describes them.
+
+If the layout is enforced - the *enforcementMode* of its rule is not `advisory` - the survey also creates a [*PathViolationAnnotation*](/types/6/0690-Request-For-Action/#pathviolationannotation-entity) for each violation.  This is a request for action that names the rule, the offending path and the expected pattern.  Its *annotationType* is the kind of violation, shown in the table above, and its *annotationSubject* is the qualified name of the rule followed by the canonical path name of the offending file or directory.  For a missing file or directory, which has no path of its own, the path is that of the directory it is missing from, followed by the expected pattern.  The rule is part of the subject because the same path can break more than one rule.  So a violation that is found again by a later survey updates the same annotation, and the annotations of different rules, and of different folders, are kept apart.  The `maxPathViolations` request parameter (default 100) limits how many are created; every violation still counts in the score.  A layout with an advisory rule produces the score and the list of violations only.
 
 ### Proposing a layout
 
@@ -355,11 +382,12 @@ A proposal is for a steward to review.  Nothing is checked against it until it i
 
 ### Adopting a proposed layout
 
-The **Adopt Directory Layout** governance action service turns a proposal into the folder's layout standard.  It is run with the `adopt-directory-layout` request type of the *FileGovernance* engine in the [Files content pack](/content-packs/files-content-pack/overview).  The action target is the folder, in which case its most recent proposal is used, or the *DirectoryStructureAnnotation* that holds the proposal.
+The **Adopt Directory Layout** governance action service turns a proposal into the folder's layout standard.  It creates a *DataFolderLayoutSpecification* for the layout and a *LayoutStandardRule* that is linked to it, and links the folder to the rule with *GovernedBy*.  Other folders can then be linked to the same rule.  It is run with the `adopt-directory-layout` request type of the *FileGovernance* engine in the [Files content pack](/content-packs/files-content-pack/overview).  The action target is the folder, in which case its most recent proposal is used, or the *DirectoryStructureAnnotation* that holds the proposal.
 
 | Request parameter | Effect |
 |---|---|
-| `enforcementMode` | If set (`enforced` or `advisory`), a *LayoutStandardRule* with this mode is created for the layout and the folder is linked to it with *GovernedBy*.  Other folders can then be linked to the same rule.  If not set, the layout is attached to the folder alone and is advisory. |
+| `enforcementMode` | The enforcement mode (`enforced` or `advisory`) of the *LayoutStandardRule* that is created for the layout.  The default is `advisory`. |
+| `versionIdentifier` | The version identifier of the *DataFolderLayoutSpecification* that is created.  It is part of the qualified name of the specification and of its path segments, so that more than one version of a layout can be in use at one time.  The default is `1.0`. |
 | `minimumHomogeneity` | The lowest homogeneity (0-100) that a proposal must have to be adopted.  The default is 0. |
 | `layoutTemplate` | A layout template to adopt in place of the proposal.  Use it when the steward has corrected the proposal. |
 
@@ -367,13 +395,27 @@ The service produces one of these guards:
 
 | Guard | Meaning |
 |---|---|
-| `layout-adopted` | The layout is now the folder's layout standard.  In a governance action process, the new *DirectorySchemaType* is passed to the next step as the `directoryLayout` action target, and any new rule as `layoutStandardRule`. |
+| `layout-adopted` | The layout is now the folder's layout standard.  In a governance action process, the new *DataFolderLayoutSpecification* is passed to the next step as the `directoryLayout` action target, and the new rule as `layoutStandardRule`. |
 | `no-proposed-layout` | No layout has been proposed for the folder and none was supplied. |
 | `homogeneity-too-low` | The proposal's homogeneity is lower than `minimumHomogeneity`. |
 | `layout-already-defined` | The folder already has a layout standard.  It is not changed. |
 | `invalid-request-parameter` | A request parameter could not be used.  Nothing is changed. |
 | `invalid-action-target-type` | The action target is not a folder or a proposed layout. |
 | `no-targets-detected` | No action target was supplied. |
+
+### Recording the path names that were found
+
+The **Data Files Monitor Integration Connector** uses the same layout specifications as it catalogues the files in a directory.  At each refresh it reads the specifications of the governance definitions that govern the directory's *FileFolder* and matches each file and directory that it finds against them.  It does not report violations: that is the job of the survey.
+
+* The path names that were found are recorded in a [*DirectorySchemaType*](/types/5/0538-Directory-Schemas/#directoryschematype-entity) attached to the *FileFolder* with the *Schema* relationship, and linked to each specification with *DirectorySchemaTypeDefinition*.  The connector creates it if the folder has no schema.
+* There is one [*PathSegmentAttribute*](/types/5/0538-Directory-Schemas/#pathsegmentattribute-entity) for each path segment specification that was matched in a directory, however many files or directories matched it.  It is linked to the specification with *PathSegmentDefinition*, and its *multiple* attribute says whether more than one match was found.
+* A file or directory that the specification does not allow has a *PathSegmentAttribute* of its own, named after it, with no *PathSegmentDefinition*.  So the path names that do not follow the layout can be seen in the schema.  Up to 25 are recorded for each directory.
+* A token whose *PathSegmentToken* relationship has *recordValue* set to true has its value recorded as a [*LiteralDataValue*](/types/2/0208-Data-Values).  There is one for each value of each data field.  It is linked to the data field with *DataFieldValue*, to the data field's data class with *DataValueAssignment*, and to each catalogued file (or compound asset) whose path includes the value with *ProcessingVariable*, labelled with the token's name.  The files of every design point that ran with `pressure=150` are then linked to the same data value.
+* The *artifactRole* of the matching path segment specification is recorded in the *artifactRole* attribute of the catalogued file.  This is the case whether or not the file is catalogued from a template.  A file that is already catalogued is updated if the layout gives it a different role; a role that is already set is left alone when the layout does not supply one.  A *FileFolder* that is catalogued for a directory, and a directory that is catalogued as a single data set, take the role of the directory's segment.  A group of files that is catalogued as a single data set takes a role only when every file in the group has the same one.
+* Each catalogued file, and each *FileFolder* catalogued for a directory, is linked to the *PathSegmentAttribute* for its path with a [*LineageMapping*](/types/7/0770-Lineage-Mapping) relationship labelled `path segment`.  The file is the source element and the *PathSegmentAttribute* is the target element.  So the files that match a pattern can be retrieved from the path segment, and the pattern (and through *PathSegmentDefinition*, the specification) can be retrieved from a file.  A directory that is catalogued as a single data set is linked to the path segment of the directory, and a group of files that is catalogued as a single data set is linked to the path segment of each of its files.  The link is removed when the file's catalog entry, or the path segment, is deleted.
+* A *PathSegmentAttribute* is deleted, along with those nested in it, when none of the files or directories that matched it are found any more.  Nothing is deleted when the connector finds nothing that the layout describes, since that is what a directory that is temporarily unavailable looks like.
+
+Set the connector's `folderLayoutMatching` configuration property to `NONE` to turn this off.
 
 The next survey of the folder checks it against the adopted layout.
 

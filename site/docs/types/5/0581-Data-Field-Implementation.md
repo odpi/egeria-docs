@@ -41,9 +41,22 @@ This is a statement of the specification, made before any implementing schema ex
 
 Link between a data field and the identified schema attributes that it describes.
 
+* *label* - label for the relationship - used in diagrams and summaries.
+* *description* - Description of the relationship in free-text.
+
 ## SchemaTypeDefinition relationship
 
 Link between a data structure and equivalent schema types.
+
+* *label* - label for the relationship - used in diagrams and summaries.
+* *description* - Description of the relationship in free-text.
+
+## DataFieldValue relationship
+
+The *DataFieldValue* relationship links a [*DataField*](/types/5/0580-Data-Dictionaries) to a [*DataValue*](/types/2/0208-Data-Values) that is a value of the data field.  It is used to show which token a data value extracted from a path name belongs to.  The catalogued file or directory is linked to the data value with the [*ProcessingVariable*](/types/2/0208-Data-Values) relationship.
+
+* *label* - label for the relationship - used in diagrams and summaries.
+* *description* - Description of the relationship in free-text.
 
 
 --8<-- "snippets/abbr.md"

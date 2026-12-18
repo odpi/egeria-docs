@@ -42,7 +42,7 @@ The *NamingStandardRule* entity is a [GovernanceControl](/types/4/0420-Governanc
 
 ## LayoutStandardRule entity
 
-The *LayoutStandardRule* entity is a [GovernanceRule](/types/4/0450-Governance-Rollout) that says the files and directories beneath a directory must follow a standard layout.  The layout is described by a [*DirectorySchemaType*](/types/5/0538-Directory-Schemas) that is linked to the rule with the [*ImplementedBy*](/types/7/0737-Solution-Implementation) relationship.  Each [*FileFolder*](/types/2/0220-Files-and-Folders) that must follow the rule is linked to it with the [*GovernedBy*](/types/4/0401-Governance-Definitions) relationship.
+The *LayoutStandardRule* entity is a [GovernanceRule](/types/4/0450-Governance-Rollout) that says the files and directories beneath a directory must follow a standard layout.  The layout is described by a [*DataFolderLayoutSpecification*](/types/5/0583-Folder-Layout-Semantics) that is linked to the rule with the [*DataFolderLayoutDefinition*](/types/5/0583-Folder-Layout-Semantics) relationship.  Each [*FileFolder*](/types/2/0220-Files-and-Folders) that must follow the rule is linked to it with the [*GovernedBy*](/types/4/0401-Governance-Definitions) relationship.
 
 * *enforcementMode* - How violations of the layout are handled.  With `enforced` (the default) each violation is reported as a [*PathViolationAnnotation*](/types/6/0690-Request-For-Action).  With `advisory` the violations are only summarized in the [*DirectoryStructureAnnotation*](/types/6/0615-Schema-Extraction).
 

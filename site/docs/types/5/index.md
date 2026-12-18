@@ -68,13 +68,14 @@ The next set of models describe the content of different types of data models
 * **[0570 Metamodels](0570-Metamodels.md)**
 * **[0571 Concept Models](0571-Concept-Models.md)**
 
-The next set of modes are for the specification of data structures.
+These models cover the specification of data structures. They are organized in a [data dictionary](/concepts/data-dictionary). 
 
 * **[0580 Data Dictionaries](0580-Data-Dictionaries.md)**
 * **[0581 Data Field Implementation](0581-Data-Field-Implementation.md)**
 * **[0582 Report Specifications](0582-Report-Specifications.md)**
+* **[0583 Folder Layout Semantics](0583-Folder-Layout-Semantics.md)**
 
-The final set of models capture architectures and patterns.
+The final set captures architecture and design patterns.
 
 * **[0595 Design Patterns](0595-Design-Patterns.md)**
 

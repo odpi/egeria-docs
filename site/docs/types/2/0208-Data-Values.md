@@ -35,7 +35,7 @@ The *DataValueSource* relationship links a *DataValue* entity to an [Asset](/typ
 
 ## ProcessingVariable relationship
 
-The *ProcessingVariable* relationship links a [Referenceable](/types/0/0010-Base-Model) to a *DataValue* that describes values used to configure its processing.
+The *ProcessingVariable* relationship links a [Referenceable](/types/0/0010-Base-Model) to a *DataValue* that describes values used to configure its processing, or values that identify or partition the element, such as the parameter values or partition key values in the name of a data folder.
 
 * *label* - the display name for the relationship.
 * *description* - additional description of the relationship.

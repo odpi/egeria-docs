@@ -27,7 +27,7 @@ The *PersonRole* entity is linked to a *Person* entity with the *PersonRoleAppoi
 
 ## TeamRole entity
 
-The *EacmRole* entity describes an actor role that is intended to be performed by a [team](/types/1/0115-Teams).
+The *TeamRole* entity describes an actor role that is intended to be performed by a [team](/types/1/0115-Teams).
 It is extended by the ['GovernanceRole'](/types/4/0445-Governance-Roles/#governancerole) type.
 
 * *headCount* - Number of people that can be appointed to the role.

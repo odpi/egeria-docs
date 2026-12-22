@@ -74,7 +74,7 @@ Defaults that apply to every request from a client can be set once - `setForLine
 
 ## Working with the third party technology
 
-`getConnectedAssetContext().getConnectorForAsset(assetGUID, auditLog)` creates a [digital resource connector](/concepts/digital-resource-connector) from the connection attached to an asset in open metadata.  This is how a connector calls the technology it is cataloguing without having to know its credentials - they are held in the asset's connection, often through an embedded secrets store connector.
+`getConnectedAssetContext().getConnectorForAsset(assetGUID, auditLog)` creates a [digital resource connector](/concepts/digital-resource-connector) from the connection attached to an asset in open metadata.  This is how a connector calls the technology it is cataloguing without having to know its credentials - they are held in the asset's connection, often through an embedded secrets store connector.  Use `getConnectorForAsset(assetGUID, connectionName, auditLog)` to [request a connection by name](/guides/developer/using-connectors/#connecting-to-assets-with-different-levels-of-security) when the asset has more than one.
 
 For a connector that supports [catalog targets](/guides/developer/integration-connectors/catalog-targets), the framework has already done this: the resource connector for the target asset is available from `getConnectorToTarget()` on the catalog target processor.
 

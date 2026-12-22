@@ -19,6 +19,14 @@ It is possible that an asset can have multiple connections, each with different 
 
 ![Multiple connections for an asset](multiple-asset-connections.svg)
 
+The caller can ask for a particular connection by supplying a connection name with the request.  For example, an asset may have one connection called `reader` and another called `editor`.
+
+* The name of each connection is set in the *connectionName* attribute of the [*ResourceConnection*](/types/2/0205-Connection-Linkage) relationship that links it to the asset.
+* A connector or Java application passes the name to `getConnectorForAsset()`.  A caller of the REST API adds the `connectionName` query parameter to the request for the asset's connection, or to a [view service](/services/omvs) request that opens the asset itself, such as the Data Engineer's tabular data set report.  An integration connector uses the *connectionName* in the [*CatalogTarget*](/types/4/0464-Dynamic-Integration-Groups) relationship for the connector to its catalog target.
+* A caller that requests a [governance action](/concepts/governance-action) or a survey sets *connectionName* in the action target, which becomes an attribute of the [*ActionTarget*](/types/0/0013-Actions) relationship.  The `connectionName` request parameter overrides it.  The request parameter applies to every asset that the governance service opens, so use the action targets if each one needs a different connection.
+* The name is only used if the asset has more than one connection that is visible to the user.  It does not give the user access to a connection that they are not permitted to use.
+* If the name does not match, the request does not fail.  One of the permitted connections is selected at random, as it is when no name is supplied.  A caller that depends on a particular connection should check the connection in the connector that is returned.
+
 ### Other links to the connection
 
 Open metadata is a connected network (graph) of information. The connector type and endpoint that a connection object links to are typically shared with many connections. This creates some interesting insight.

@@ -296,7 +296,7 @@ The survey report itself is created for you when the service starts; the annotat
 The survey asset store gives access to the asset being surveyed and to the digital resource behind it:
 
 * `getAssetGUID()`, `getAssetProperties()`, `getQualifiedName()` - the open metadata describing the resource.
-* `getConnectorToAsset()` - create a [digital resource connector](/concepts/digital-resource-connector) from the asset's connection.  In most services this is reached indirectly through `performCheckAssetAnalysisStep()`.
+* `getConnectorToAsset()` - create a [digital resource connector](/concepts/digital-resource-connector) from the asset's connection.  In most services this is reached indirectly through `performCheckAssetAnalysisStep()`.  If the asset has more than one connection, both methods ask for the one named in the `connectionName` request parameter or, if that is not set, in the asset's action target.  The OSF adds this request parameter to the specification of every survey action service, so your service does not need to do anything to support it.  Use `getConnectorToAsset(connectionName)` if your service needs to [request a connection by name](/guides/developer/using-connectors/#connecting-to-assets-with-different-levels-of-security) itself.
 * `getConnectorByConnection(connection)` - create a connector from a connection the survey has located itself.
 * `addCSVFileToCatalog(...)` - catalog a CSV file that the survey has produced, such as an inventory log.
 

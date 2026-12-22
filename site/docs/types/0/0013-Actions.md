@@ -32,21 +32,16 @@ The *Actions* relationship links the *Action* entity to the reason or cause of t
 
 ## ActionTarget relationship
 
-The *ActionTarget* relationship associates a *ToDo* entity with one or more elements to work on. The attributes are:
+The *ActionTarget* relationship associates an *Action* entity with one or more elements to work on. The attributes are:
 
-* actionTargetName - The name to identify the action target to the actor that processes it.
-* status - The status of the work on this element
-* startTime - Date/time that work started on this element.
-* completionDate - Date/time that work stopped on this element.
-* completionMessage - Message to provide additional information on the results of acting on the target by the actor or the reasons for any failures.
+* *actionTargetName* - The name to identify the action target to the actor that processes it.
+* *connectionName* - Optional name of the connection to use if the action target is an asset with more than one connection.  It is matched to the *connectionName* in the asset's [*ResourceConnection*](/types/2/0205-Connection-Linkage) relationships.  A governance service can be asked to use a different connection with the `connectionName` [request parameter](/guides/developer/using-connectors/#connecting-to-assets-with-different-levels-of-security).
+* *activityStatus* - The status of the work on this element.
+* *startTime* - Date/time that work started on this element.
+* *completionTime* - Date/time that work stopped on this element.
+* *completionMessage* - Message to provide additional information on the results of acting on the target by the actor or the reasons for any failures.
 
 ???+ info "Further information"
     Actions are managed using the [Asset Maker API](../../services/omvs/asset-maker/overview.md).
-
-* *actionTargetName* - The name to identify the action target to the actor that processes it.
-* *activityStatus* - Defines the current execution status of a process.
-* *startTime* - Time that a transient process started.
-* *completionTime* - When the requested activity was completed.
-* *completionMessage* - Message to provide additional information on the results of acting on the target by the actor or the reasons for any failures.
 
 --8<-- "snippets/abbr.md"

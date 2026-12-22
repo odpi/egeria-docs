@@ -18,6 +18,10 @@ In addition, some connectors are virtual connectors - by that we mean they imple
 
 The *ResourceConnection* relationship links a [Referenceable](/types/0/0010-Base-Model) to a [Connection](/types/2/0201-Connectors-and-Connections) that describes how to connect to the associated digital resource.
 
+* *label* - Label for the relationship, used when it is displayed.
+* *description* - Description of the digital resource that is reached through the connection.
+* *connectionName* - Optional name used to choose this connection when the element has more than one.  See [connecting to assets with different levels of security](/guides/developer/using-connectors/#connecting-to-assets-with-different-levels-of-security).
+
 ???+ deprecated "Deprecated types"
     The *AssetConnection* relationship is deprecated in favour of the *ResourceConnection* relationship.
 

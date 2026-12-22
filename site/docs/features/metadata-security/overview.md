@@ -148,7 +148,7 @@ The second group covers elements that are [anchored](/features/anchor-management
 
 The third is a single method that makes a choice rather than a yes/no decision:
 
-* **selectConnection** - Chooses which [connection](/concepts/connection) should be supplied to the requesting user from those available.  A connection may carry credentials that grant far more access to the resource than the requesting user is approved for, which is why the choice is made by the security connector rather than by the service returning it.
+* **selectConnection** - Chooses which [connection](/concepts/connection) should be supplied to the requesting user from those available.  A connection may carry credentials that grant far more access to the resource than the requesting user is approved for, which is why the choice is made by the security connector rather than by the service returning it.  If the caller asked for a connection by name, the name is passed to this method, along with the *ResourceConnection* relationships that link the asset to its connections.  The Open Metadata Access Security Connector first removes the connections that the user is not permitted to read.  It then returns the connection whose *ResourceConnection* relationship has a matching *connectionName*.  If there is no match, or no name was supplied, it picks one of the permitted connections at random.
 
 #### OpenMetadataRepositorySecurity
 

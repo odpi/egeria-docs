@@ -10,7 +10,7 @@ hide:
 
 An *action target* is a metadata element that is to be processed by an [action](/concepts/action).  
 
-A list of action targets is linked to the action using the [ActionTarget](/types/0/0013-Actions) relationship.  This relationship characterises the way the target should be used (*actionTargetName*), and the processing status (*activityStatus*).
+A list of action targets is linked to the action using the [ActionTarget](/types/0/0013-Actions) relationship.  This relationship characterises the way the target should be used (*actionTargetName*), and the processing status (*activityStatus*).  If the action target is an asset with more than one connection, the relationship can also name the connection to use (*connectionName*).
 
 !!! example "Example"
     For example, consider an [engine action](/concepts/engine-action) responsible for verifying that all columns in a database asset are linked to a glossary term with a [semantic assignment](/types/3/0370-Semantic-Assignment) relationship.  The database asset to validate is linked to the engine action as an action target.  

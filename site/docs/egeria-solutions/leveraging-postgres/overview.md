@@ -65,7 +65,7 @@ The survey builds up its picture one level at a time - database, then schema, th
 
 | Annotation Type                          | Attached to                | What it captures                                                                                                                   |
 |--------------------------------------------|-----------------------------|----------------------------------------------------------------------------------------------------------------------------------------|
-| **Capture Database Measurements**        | The database (or server)   | Overall size, and counts of schemas/tables/views/columns; rows fetched, inserted, updated and deleted; session and active time; when statistics were last reset. |
+| **Capture Database Measurements**        | The database (or server)   | Whether the survey could [look inside the database](#databases-that-cannot-be-surveyed); overall size, and counts of schemas/tables/views/columns; rows fetched, inserted, updated and deleted; session and active time; when statistics were last reset. |
 | **Capture Database Schema Measurements** | Each schema in the database| Total size of the tables in the schema; counts of tables, views, materialized views and columns.                                       |
 | **Capture Database Table Measurements**  | Each table/view             | Size in bytes; owner; whether it is a table, view or materialized view; whether it has indexes, rules, triggers or row security; row insert/update/delete counts; the query definition (for views). |
 | **Capture Database Column Measurements** | Each column                 | Data type, average width, size, whether nulls are allowed, the number of distinct values, and the most common values with their frequencies. |
@@ -80,6 +80,7 @@ The survey builds up its picture one level at a time - database, then schema, th
       "analysisStep": "Profiling Associated Resources",
       "resourceProperties": {
         "Database Name": "EMPLOYEE",
+        "Access Status": "Surveyed",
         "Data size": "9871360",
         "Number of schemas": "1",
         "Number of tables": "2",
@@ -142,6 +143,17 @@ The survey builds up its picture one level at a time - database, then schema, th
 *(Screenshot to follow: the survey report and its annotations, as displayed against the surveyed asset in the Egeria UI.)*
 
 
+### Databases that cannot be surveyed
+
+A server typically hosts some databases that the survey cannot look inside.  The survey carries on with the others, and the survey report still has a *Capture Database Measurements* annotation for every database that the include/exclude lists select.  Its *Access Status* shows how far the survey got:
+
+--8<-- "snippets/connectors/database-access-status.md"
+
+For a database with a status of *No Access*, the server still supplies its activity statistics (such as the rows fetched and inserted).  Its size is only included if the userId is a member of the `pg_read_all_stats` role.
+
+The survey still finishes with a completion status of `SURVEY_COMPLETED`.  If any of the databases could not be surveyed, the completion message says how many, and why.  Lack of access is logged as an information message, since it is often deliberate.  To survey the database, grant the userId the `CONNECT` privilege on it.  Otherwise, add the database to `excludeDatabaseList` to stop the message.
+
+
 ### How the survey avoids touching your business data
 
 The survey connectors only ever query PostgreSQL's own system catalog - the `pg_catalog` schema and its views (`pg_database`, `pg_stat_database`, `pg_tables`, `pg_stats`, `pg_views`, `pg_matviews`, and the `pg_table_size()`/`pg_column_size()` functions).  They never run a `SELECT` against your business tables.  This means:
@@ -189,6 +201,15 @@ Because cataloguing a server automatically configures the JDBC Database Catalogu
 
 <!-- SCREENSHOT PLACEHOLDER: postgres-catalogued-assets.png - the resulting RelationalDatabase / DeployedDatabaseSchema / RelationalTable assets shown in the Egeria UI. -->
 *(Screenshot to follow: the catalogued database, schema, table and column assets shown in the Egeria UI.)*
+
+
+### Databases that cannot be catalogued
+
+Before it catalogues a database, the **PostgreSQL Server Cataloguer** asks the server whether its userId has the `CONNECT` privilege on it.  If the userId does not have access, nothing is created for the database, an information message is logged and the cataloguer continues with the others.  The database is checked again on each refresh, so it is catalogued on the next refresh after access is granted.  To catalogue it, grant the userId the `CONNECT` privilege on the database.  Otherwise, add the database to `excludeDatabaseList` to stop the message.
+
+Template databases, and databases that do not accept connections, are skipped without a message.
+
+A database that is already catalogued is not changed if access to it is later removed.
 
 
 ## Running this through the Automated Curation API

@@ -1,115 +1,136 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
-<!-- Copyright Contributors to the ODPi Egeria project. -->
+<!-- Copyright Contributors to the Egeria project. -->
 
-# Calling Open Metadata and Governance Services
+### Calling Open Metadata and Governance Services
 
-Now that the metadata server is started, it is possible to query the metadata.  
+Now that both servers are running, it is possible to query the metadata.
 
-Egeria offers a choice REST APIs to retrieve and maintain metadata.  In this exercise it is not possible to try them all out.  The aim is to show an example of how metadata is retrieved.  The command below finds [assets](/concepts/asset).  Assets represent resources such as data sets and servers used by the organization.
+Egeria offers a choice of REST APIs to retrieve and maintain metadata, and it is not possible to try them all in this exercise.  This example uses the [Asset Catalog API](/services/omvs/asset-catalog/overview) to search for [assets](/concepts/asset).  Assets represent resources, such as data sets, APIs and servers, that are used by the organization.
 
-```text
-POST https://localhost:7443/servers/myMetadataServer/open-metadata/access-services/asset-owner/users/peterprofile/assets/by-search-string?startFrom=0&pageSize=10
+The search is made by Peter Profile, so start by logging on as `peterprofile`.
+
+```bash
+PETER_TOKEN=$(curl --insecure -s -X POST https://localhost:7443/api/token \
+  -H "Content-Type: application/json" \
+  -d '{ "userId": "peterprofile", "password": "secret" }')
 ```
-The request body contains the search parameters.
+
+The request is sent to the view server.  The request body contains the search parameters.
+
+```bash
+curl --insecure -X POST https://localhost:7443/servers/myViewServer/api/open-metadata/asset-catalog/assets/in-domain/by-search-string \
+  -H "Authorization: Bearer $PETER_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "class": "SearchStringRequestBody",
+    "searchString": "Customer",
+    "startFrom": 0,
+    "pageSize": 10
+  }'
+```
+
+The response is long, because it includes details of each asset and of the elements that matched the search.
+
+There are 4 assets in the results: an API, a database schema, a computer and a topic.  This extract shows their main properties:
+
 ```json
 {
-    "class" : "SearchStringRequestBody",
-    "searchString" : ".*."
-}
-```
-The results show there are two assets in the metadata repository - a database and a database schema.
-```json
-{
-  "class": "AssetElementsResponse",
+  "class": "OpenMetadataRootElementsResponse",
   "relatedHTTPCode": 200,
-  "startingFromElement": 0,
-  "assets": [
+  "elements": [
     {
+      "class": "AssetSearchMatches",
       "elementHeader": {
-        "class": "ElementHeader",
-        "headerVersion": 0,
-        "status": "ACTIVE",
         "type": {
-          "typeId": "eab811ec-556a-45f1-9091-bc7ac8face0f",
-          "typeName": "DeployedDatabaseSchema",
-          "superTypeNames": [
-            "DataSet",
-            "Asset",
-            "Referenceable",
-            "OpenMetadataRoot"
-          ],
-          "typeVersion": 1,
-          "typeDescription": "A collection of database tables and views running in a database server."
+          "typeName": "DeployedAPI"
         },
-        "origin": {
-          "sourceServer": "myMetadataServer",
-          "originCategory": "DEREGISTERED_REPOSITORY",
-          "homeMetadataCollectionId": "2216ab62-176a-46c0-b889-9aa081754b54",
-          "homeMetadataCollectionName": "SimpleDataCatalog"
-        },
-        "versions": {
-          "createdBy": "Egeria",
-          "createTime": "2021-09-19T10:10:51.579+00:00",
-          "version": 1
-        },
-        "guid": "4782e08b-043c-4017-9b2f-d63163f67fd8"
+        "guid": "5d6ec7aa-9b13-4286-ad00-af82709a259b"
       },
-      "assetProperties": {
-        "class": "AssetProperties",
-        "qualifiedName": "V37B8752.FH567.sys/BRANCH.RETAILSCHEMA",
-        "typeName": "DeployedDatabaseSchema",
-        "displayName": "RETAILSCHEMA",
-        "name": "RETAILSCHEMA",
-        "description": "Retail banking schema.",
-        "ownerType": "OTHER"
+      "properties": {
+        "class": "DeployedAPIProperties",
+        "typeName": "DeployedAPI",
+        "qualifiedName": "DeployedAPI::global-api-gateway/CustomerDomain/APIs/Customer",
+        "displayName": "Customer API",
+        "description": "API for interacting with customer master.",
+        "versionIdentifier": "1.0",
+        "category": "Customer Domain",
+        "resourceName": "global-api-gateway/CustomerDomain/APIs/Customer",
+        "namespacePath": "global-api-gateway/CustomerDomain/APIs",
+        "deployedImplementationType": "REST API",
+        "activityStatus": "APPROVED"
       }
     },
     {
+      "class": "AssetSearchMatches",
       "elementHeader": {
-        "class": "ElementHeader",
-        "headerVersion": 0,
-        "status": "ACTIVE",
         "type": {
-          "typeId": "0921c83f-b2db-4086-a52c-0d10e52ca078",
-          "typeName": "Database",
-          "superTypeNames": [
-            "DataStore",
-            "Asset",
-            "Referenceable",
-            "OpenMetadataRoot"
-          ],
-          "typeVersion": 2,
-          "typeDescription": "A data store containing relational data."
+          "typeName": "DeployedDatabaseSchema"
         },
-        "origin": {
-          "sourceServer": "myMetadataServer",
-          "originCategory": "DEREGISTERED_REPOSITORY",
-          "homeMetadataCollectionId": "2216ab62-176a-46c0-b889-9aa081754b54",
-          "homeMetadataCollectionName": "SimpleDataCatalog"
-        },
-        "versions": {
-          "createdBy": "Egeria",
-          "createTime": "2021-09-19T10:10:51.579+00:00",
-          "version": 1
-        },
-        "guid": "076b4498-a099-4c6b-9243-73e816b28504"
+        "guid": "5335eeac-54b3-4d53-a38c-bd354b33766e"
       },
-      "assetProperties": {
-        "class": "AssetProperties",
-        "qualifiedName": "V37B8752.FH567.sys/BRANCH",
-        "typeName": "Database",
-        "displayName": "BRANCH Database",
-        "name": "BRANCH Database",
-        "description": "Main branch system database.",
-        "ownerType": "OTHER"
+      "properties": {
+        "class": "DeployedDatabaseSchemaProperties",
+        "typeName": "DeployedDatabaseSchema",
+        "qualifiedName": "DeployedDatabaseSchema::V37B8752.FH567.sys/BRANCH.RETAILSCHEMA",
+        "displayName": "RETAILSCHEMA",
+        "description": "Retail banking schema.",
+        "versionIdentifier": "1.0",
+        "category": "Customer Domain",
+        "resourceName": "V37B8752.FH567.sys/BRANCH.RETAILSCHEMA",
+        "namespacePath": "V37B8752.FH567.sys/BRANCH",
+        "deployedImplementationType": "JDBC Relational Database Schema",
+        "contentStatus": "ACTIVE"
+      }
+    },
+    {
+      "class": "AssetSearchMatches",
+      "elementHeader": {
+        "type": {
+          "typeName": "BareMetalComputer"
+        },
+        "guid": "c96334c1-64b2-4d0a-ab35-0ce9988e38bc"
+      },
+      "properties": {
+        "class": "BareMetalComputerProperties",
+        "typeName": "BareMetalComputer",
+        "qualifiedName": "BareMetalComputer::V37B8752.FH567.sys",
+        "displayName": "V37B8752.FH567.sys",
+        "versionIdentifier": "1.0",
+        "category": "Customer Domain",
+        "resourceName": "V37B8752.FH567.sys",
+        "deployedImplementationType": "Bare Metal Computer",
+        "deploymentStatus": "ACTIVE"
+      }
+    },
+    {
+      "class": "AssetSearchMatches",
+      "elementHeader": {
+        "type": {
+          "typeName": "Topic"
+        },
+        "guid": "5f3ebd79-9827-43e2-995c-2fcc6579d98c"
+      },
+      "properties": {
+        "class": "TopicProperties",
+        "typeName": "Topic",
+        "qualifiedName": "Topic::global-event-bus/CustomerDomain/Topics/CustomerChange",
+        "displayName": "CustomerChangeTopic",
+        "description": "Topic for distributing updates when a customer status changes.",
+        "versionIdentifier": "1.0",
+        "category": "Customer Domain",
+        "resourceName": "global-event-bus/CustomerDomain/Topics/CustomerChange",
+        "namespacePath": "global-event-bus/CustomerDomain/Topics",
+        "deployedImplementationType": "Apache Kafka Topic",
+        "contentStatus": "ACTIVE"
       }
     }
   ]
 }
 ```
 
+The search looks at the elements that are [anchored](/features/anchor-management/overview) to each asset, as well as at the asset itself.  The `matchingElements` property of each asset lists the elements that matched.  For example, the `CUSTCARD` column is one of the matching elements for the `RETAILSCHEMA` database schema.
+
 !!! tip "Further APIs"
-    * The [Open Metadata Access Services (OMASs)](/services/omas) show the range of APIs offered by Egeria.
+    * The [Open Metadata View Services (OMVSs)](/services/omvs) show the range of APIs offered by Egeria.
     * [Finding Metadata](/guides/developer/finding-metadata/overview) explains how metadata retrieval requests work.
-
-
+    * Enter **https://localhost:7443/swagger-ui/index.html** into your browser to explore the APIs supported by your platform.

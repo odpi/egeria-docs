@@ -14,6 +14,8 @@ The services operating the platform (primarily the [Administration Services](/se
 
 OMAG Servers are started on the OMAG Server Platform through the Platform Services using a [configuration document](/concepts/configuration-document).  This configuration document is configured in the OMAG Server Platform using the Administration Services.
 
+Most requests need a bearer token that identifies the caller.  The next task shows how to get one.
+
 Understanding how to create a configuration document using the administration services is the next task in this tutorial.
 
 

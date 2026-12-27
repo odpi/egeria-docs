@@ -68,15 +68,16 @@ The survey builds up its picture one level at a time - database, then schema, th
 
 | Annotation Type                          | Attached to                | What it captures                                                                                                                   |
 |--------------------------------------------|-----------------------------|----------------------------------------------------------------------------------------------------------------------------------------|
-| **Capture Database Measurements**        | The database (or server)   | Overall size (from `cdb_data_files`), and counts of schemas/tables/views/columns.  Rows fetched and updated are always reported as zero at this level - see below. |
+| **Capture Database Measurements**        | The database (or server)   | Whether the survey could [look inside the database](#databases-that-cannot-be-surveyed); overall size (from `cdb_data_files`), and counts of schemas/tables/views/columns.  Row activity is not reported at this level - see below. |
 | **Capture Database Schema Measurements** | Each schema (Oracle user) in the database | Total size of the tables in the schema; counts of tables, views, materialized views and columns.                          |
 | **Capture Database Table Measurements**  | Each table/view             | Size in bytes; owner; whether it is a table, view or materialized view; whether it has indexes, triggers or row-level security (Oracle's Virtual Private Database policies); row insert/update/delete counts; the query definition (for views). |
 | **Capture Database Column Measurements** | Each column                 | Data type, average width, whether nulls are allowed, an estimate of the number of distinct values, and a single most-common value with its estimated frequency. |
 
 A few things work slightly differently from PostgreSQL and Microsoft SQL Server, reflecting Oracle's own architecture:
 
-* Cataloguing and surveying only ever consider pluggable databases that are currently open in `READ WRITE` mode - a PDB that is mounted but not open, read-only, or the internal `PDB$SEED` template PDB used to create new PDBs, is always skipped, in the same way that PostgreSQL skips its `postgres` maintenance database and Microsoft SQL Server skips its four fixed system databases.
-* Oracle has no cross-PDB equivalent of PostgreSQL's `pg_stat_database` or Microsoft SQL Server's `sys.dm_db_index_usage_stats` that can be queried from the CDB root without the separately-licensed Diagnostics Pack (AWR) - so at the *database* level, rows fetched and rows updated are always reported as zero; only the table-level counts, taken from `all_tab_modifications`, are complete.
+* Cataloguing and surveying only read metadata, so they can process any pluggable database that is open, whether its mode is `READ WRITE`, `READ ONLY` or `READ ONLY WITH APPLY` (used by standby databases).  A PDB that is not open, such as one that is only mounted, is not catalogued, and is listed in the survey report as *Not Open*.
+* The internal `PDB$SEED` template PDB, used to create new PDBs, is always skipped, in the same way that PostgreSQL skips its `postgres` maintenance database and Microsoft SQL Server skips its four fixed system databases.
+* Oracle has no cross-PDB equivalent of PostgreSQL's `pg_stat_database` or Microsoft SQL Server's `sys.dm_db_index_usage_stats` that can be queried from the CDB root without the separately-licensed Diagnostics Pack (AWR) - so at the *database* level, row activity is not reported; only the table-level counts, taken from `all_tab_modifications`, are complete.
 * Oracle has no `CREATE RULE`-style feature, so *Has Rules* is always reported as `false` for every table, just as with Microsoft SQL Server.
 * Where PostgreSQL's `pg_stats` gives an array of several *most common values*, Oracle's column statistics (`all_tab_col_statistics`/`all_tab_histograms`) are used to report a single most-common value and its estimated frequency, in the same way as Microsoft SQL Server's histogram DMV.
 * An Oracle *schema* is an Oracle *user* - the survey excludes Oracle-maintained system users (`SYS`, `SYSTEM` and the rest) via `all_users.oracle_maintained = 'N'`, so only application schemas are profiled.
@@ -91,14 +92,11 @@ A few things work slightly differently from PostgreSQL and Microsoft SQL Server,
       "analysisStep": "Profiling Associated Resources",
       "resourceProperties": {
         "Database Name": "EMPLOYEE",
+        "Access Status": "Surveyed",
         "Data size": "10485760",
         "Number of schemas": "1",
         "Number of tables": "2",
-        "Number of columns": "10",
-        "Rows Fetched": "0",
-        "Rows Inserted": "0",
-        "Rows Updated": "0",
-        "Rows Deleted": "0"
+        "Number of columns": "10"
       }
     }
     ```
@@ -150,11 +148,25 @@ A few things work slightly differently from PostgreSQL and Microsoft SQL Server,
 *(Screenshot to follow: the survey report and its annotations, as displayed against the surveyed asset in the Egeria UI.)*
 
 
+### Databases that cannot be surveyed
+
+A server typically hosts some pluggable databases that the survey cannot look inside.  The survey carries on with the others, and the survey report still has a *Capture Database Measurements* annotation for every pluggable database that the include/exclude lists select.  Its *Access Status* shows how far the survey got:
+
+--8<-- "snippets/connectors/database-access-status.md"
+
+For a pluggable database with a status of *No Access* or *Not Open*, the annotation includes its size if the CDB root can supply it.
+
+The survey still finishes with a completion status of `SURVEY_COMPLETED`.  If any of the pluggable databases could not be surveyed, the completion message says how many, and why.  Lack of access is logged as an information message, since it is often deliberate.  To survey the pluggable database, grant the userId `CREATE SESSION` in it.  Otherwise, add the pluggable database to `excludeDatabaseList` to stop the message.
+
+
 ### How the survey avoids touching your business data
 
 Just as with PostgreSQL and Microsoft SQL Server, the survey connectors only ever query Oracle's own data dictionary views - `v$pdbs`, `cdb_data_files`, `all_tables`, `all_tab_columns`, `all_tab_col_statistics`, `all_tab_histograms`, `all_tab_modifications`, `all_indexes`, `all_triggers`, `all_policies`, `all_views`, `all_mviews` and `all_users`.  It never runs a `SELECT` against your business tables.  This means:
 
-* The database account configured for the survey only needs `CONNECT` privilege plus `SELECT_CATALOG_ROLE` (or equivalent grants on the individual `ALL_*`/`V$` views) - it does not need `SELECT` grants on any business table.
+* The database account configured for the survey does not need `SELECT` grants on any business table.  For a server survey, or for the cataloguer, it is a common user (such as `C##SURVEYOR`) with:
+    * `CREATE SESSION` and `SELECT_CATALOG_ROLE` in the CDB root and in each pluggable database.
+    * `CONTAINER_DATA` set to `ALL` in the CDB root (`ALTER USER c##surveyor SET CONTAINER_DATA=ALL CONTAINER=CURRENT`).  Without this, Oracle does not show the pluggable databases to the account, so the survey completes but its report is empty, and nothing is catalogued.  The completion message of the survey, and the audit log, have message `ORACLE-CONNECTOR-0015` when this happens.
+    * An object privilege on each table that is to be included, since Oracle only lists the tables that the account has a privilege on.  `REFERENCES` is sufficient, and does not allow the data to be read.  Tables without one are missing from the survey report and the catalog.
 * Row counts, sizes and activity levels come from Oracle's own statistics and data dictionary, not from scanning the tables themselves.
 
 The same nuance that applies to PostgreSQL and Microsoft SQL Server applies here too: the *Most Common Value* and *Most Common Values Frequency* measurements on a column do contain one real, representative data value.  This comes from `all_tab_histograms`, which reflects statistics that Oracle itself already collected (typically via automatic optimizer statistics gathering) - not from a live read performed by the Egeria connector.  If you need to exclude that level of detail for particularly sensitive columns, use the include/exclude controls described next.
@@ -162,7 +174,7 @@ The same nuance that applies to PostgreSQL and Microsoft SQL Server applies here
 
 ## Controlling what is surveyed or catalogued
 
-By default, surveying or cataloguing an Oracle Database Server processes every pluggable database it hosts that is open in `READ WRITE` mode (the internal `PDB$SEED` template is always skipped, regardless of this setting).  You can narrow - or widen - this using configuration properties on the connector, in exactly the same way as PostgreSQL and Microsoft SQL Server:
+By default, surveying or cataloguing an Oracle Database Server processes every pluggable database it hosts that is open, including those that are open `READ ONLY` (the internal `PDB$SEED` template is always skipped, regardless of this setting).  You can narrow - or widen - this using configuration properties on the connector, in exactly the same way as PostgreSQL and Microsoft SQL Server:
 
 At the **server** level (both the Oracle Database Server Survey and the Oracle Database Server Cataloguer integration connector honour these):
 
@@ -199,6 +211,20 @@ Because cataloguing a server automatically configures the JDBC Database Catalogu
 
 <!-- SCREENSHOT PLACEHOLDER: oracle-catalogued-assets.png - the resulting RelationalDatabase / DeployedDatabaseSchema / RelationalTable assets shown in the Egeria UI. -->
 *(Screenshot to follow: the catalogued database, schema, table and column assets shown in the Egeria UI.)*
+
+
+### Databases that cannot be catalogued
+
+`v$pdbs` does not show which pluggable databases a userId has access to, so the **Oracle Database Server Cataloguer** makes a brief test connection to each pluggable database that is not yet catalogued.  If the connection fails, nothing is created for the pluggable database and the cataloguer continues with the others:
+
+* If the userId does not have access, an information message is logged.  To catalogue it, grant the userId `CREATE SESSION` in the pluggable database.  Otherwise, add the pluggable database to `excludeDatabaseList` to stop the message.
+* If the connection fails for any other reason, an error message is logged with the cause.
+
+The pluggable database is tested again on each refresh, so it is catalogued on the next refresh after the problem is resolved.  If a pluggable database has a local user with the same name but a different password, these repeated attempts could lock its account; add the pluggable database to `excludeDatabaseList` to avoid this.
+
+Pluggable databases that are not open are skipped without a message.
+
+A pluggable database that is already catalogued is not tested, and is not changed if access to it is later removed.
 
 
 ## Running this through the Automated Curation API

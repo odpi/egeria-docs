@@ -4,11 +4,11 @@
 
 ### Configure integration groups
 
-An [integration group](/concepts/integration-group) identifies a list of [integration connectors](/concepts/integration-connector) that an integration daemon should run.  These integration connectors are defined and maintained as open metadata elements stored in the open metadata repositories.  Changes can be made to these integration connectors at any time using the [Governance Server OMAS](/services/omas/governance-server/overview).  The integration daemon is monitoring for changes and updates the integration connectors it is running in line with the changes it discovers.  This approach allows changes to be made to the integration daemon's configuration without needing access to the administration commands, nor a restart of the integration daemon. 
+An [integration group](/concepts/integration-group) identifies a list of [integration connectors](/concepts/integration-connector) that an integration daemon should run.  These integration connectors are defined and maintained as open metadata elements stored in the open metadata repositories.  Changes can be made to these integration connectors at any time using the [Asset Maker API](/services/omvs/asset-maker/overview).  The integration daemon is monitoring for changes and updates the integration connectors it is running in line with the changes it discovers.  This approach allows changes to be made to the integration daemon's configuration without needing access to the administration commands, nor a restart of the integration daemon. 
 
 #### Configure an integration group
 
-Each integration group is configured with the network location of a [metadata access server](/concepts/metadata-access-server) running the appropriate [Open Metadata Access Services (OMASs)](/services/omas) along with the qualified name of the [IntegrationGroup](/types/4/0464-Dynamic-Integration-Groups) open metadata entity that represents the integration group. 
+Each integration group is configured with the network location of a [metadata access server](/concepts/metadata-access-server) running the [GAF Metadata Management](/services/gaf-metadata-management) services, along with the qualified name of the [IntegrationGroup](/types/4/0464-Dynamic-Integration-Groups) open metadata entity that represents the integration group. 
 
 !!! post "POST - configure an integration group"
     ```

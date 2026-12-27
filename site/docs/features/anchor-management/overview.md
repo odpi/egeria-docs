@@ -35,6 +35,8 @@ Each result describes an anchor and lists the elements anchored to it that match
 
 The [Anchors](/types/0/0010-Base-Model/#anchors-classification) classification contains the unique identifier (GUID) of an anchor entity.  A GUID is attached to an anchored entity which makes it easier to navigate from an anchored entity to other entities anchored to it.
 
+It also records the [governance zones](/features/governance-zoning/overview#zones-and-anchored-elements) that govern the entity, and the [ownership](/types/4/0445-Governance-Roles/#ownership-classification) of its anchor.  The server keeps these values up to date.
+
 
 !!! example "Example: SchemaElements and Comments"
     Figure 1 is an illustration of this example, with the addition of an Asset. The entities that have the *Anchors* classification are those that are anchored to the Asset.  This includes entities such as Ratings, Likes and Annotations (from the [Open Survey Framework (OSF)](/frameworks/osf/overview).
@@ -49,7 +51,7 @@ If a [GlossaryTerm](/practices/common-data-definitions/anatomy-of-a-glossary), o
 !!! example "Example: NoteLog and Referenceables"
     For example, these are cases where the NoteLog is anchored to another Referenceable
 
-    - NoteLogs are used to support the personal blog linked off of the Personal Profile in [Feedback Manager API](/services/omve/feedback-manager/overview).
+    - NoteLogs are used to support the personal blog linked off of the Personal Profile in [Feedback Manager API](/services/omvs/feedback-manager/overview).
     - Assets may have a NoteLog to record "news" for consumers such as planned maintenance and unexpected situations.
 
     Egeria uses the Anchors classification on a NoteLog to indicate that the NoteLog is tied to the Referenceable it is attached to. 

@@ -374,7 +374,7 @@ The links that are created record what was detected and nothing more:
 Linking the duplicates is a best-effort operation: the caller's request is already failing, and that failure must not be replaced by a different one from the attempt to record it.  A successful detection is recorded on the [audit log](/concepts/audit-log) as `OMAG-GENERIC-HANDLERS-0029`, which lists the entities that were linked; a failure to link them is recorded as `OMAG-GENERIC-HANDLERS-0030`, which lists the same entities so that they can be linked by hand.
 
 !!! note "Detection happens in the server"
-    `getMetadataElementByUniqueName()` on the [Open Metadata Store](/services/open-metadata-store) client puts the question to the server - `POST {serverPlatformURLRoot}/servers/{serverName}/open-metadata/access-services/open-metadata-store/users/{userId}/metadata-elements/by-unique-name` - rather than issuing a search and choosing an answer itself.  The server owns what an ambiguous unique name means, and answering the question on the client side would produce the same failure while losing the record of it.
+    `getMetadataElementByUniqueName()` on the [Open Metadata Store](/services/omf-metadata-management) client puts the question to the server - `POST {serverPlatformURLRoot}/servers/{serverName}/open-metadata/access-services/open-metadata-store/users/{userId}/metadata-elements/by-unique-name` - rather than issuing a search and choosing an answer itself.  The server owns what an ambiguous unique name means, and answering the question on the client side would produce the same failure while losing the record of it.
 
 ### The Mendel Automated Duplicate Manager
 

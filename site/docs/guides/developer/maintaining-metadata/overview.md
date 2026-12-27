@@ -311,7 +311,14 @@ Some elements also have important dependents that are not anchored to them - the
 * `false` (default) - the delete fails if any such dependents exist.
 * `true` - the dependents are deleted too.
 
-For a purge, `cascadedDelete` controls the anchored elements instead.  With `cascadedDelete=true`, everything anchored to the element is purged with it, deepest first.  With the default of `false`, only the element itself is purged, and anything anchored to it is left behind.  Those orphaned elements can no longer be found through their anchor, so set `cascadedDelete=true` when purging an element that is an anchor.
+Some of the anchored elements and dependents may be [archived](/concepts/memento) (*Memento* classification) or [not delivered yet](/concepts/promise) (*Promise* classification).  Whether a soft delete takes them too depends on `forLineage`:
+
+* `false` (default) - they are kept.  Their relationships to the deleted elements are removed.  They can still be retrieved by requests that set `forLineage` to `true`, and are still controlled by the governance zones of their anchor.
+* `true` - they are deleted.
+
+A *Memento* or *Promise* element that is only linked to the deleted element, and is neither anchored to it nor one of its dependents, is always kept.
+
+For a purge, `cascadedDelete` controls the anchored elements instead.  With `cascadedDelete=true`, everything anchored to the element is purged with it, deepest first.  With the default of `false`, only the element itself is purged, and anything anchored to it is left behind.  Those orphaned elements can no longer be found through their anchor, so set `cascadedDelete=true` when purging an element that is an anchor.  Set `forLineage=true` as well to purge the anchored elements that have the *Memento* or *Promise* classification.  Otherwise they are kept, and can still be retrieved by lineage requests.  Access to them is controlled by the governance zones and the ownership of the anchor that are recorded in their [*Anchors*](/types/0/0010-Base-Model/#anchors-classification) classification.
 
 --8<-- "snippets/features/delete/cascaded-delete-intro.md"
 

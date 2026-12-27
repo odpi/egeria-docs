@@ -90,8 +90,7 @@ Its use is described in the [developer's guide](/guides/developer).
 - The [Framework Services](/services/framework-services) provide Egeria clients to support metadata retrieval for connectors defined by the [frameworks](/frameworks).
 
     - [Connected Asset](/services/ocf-metadata-management) supports the creation of connectors and the retrieval of metadata about the attached asset.
-    - [Open Metadata Store](/services/gaf-metadata-management) supports the retrieval and maintenance of any type of open metadata.
-    - [Open Integration Service](/services/oif-metadata-management) provides the runtime services for integration connectors.
+    - [Open Metadata Store](/services/omf-metadata-management) supports the retrieval and maintenance of any type of open metadata.
     - [Open Governance Service](/services/gaf-metadata-management) supports the execution of [engine actions](/concepts/engine-action) and [governance action processes](/concepts/governance-action-process).
   
 - The [OMAG Server Platform](/concepts/omag-server-platform) provides a multi-tenant runtime platform for [OMAG Servers](/concepts/omag-server). Each OMAG Server hosts the connectors along with the Egeria services to integrate third party technology.

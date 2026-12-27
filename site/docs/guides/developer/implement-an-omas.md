@@ -18,7 +18,7 @@ The access services are listed in the `AccessServiceDescription` enum in the `ad
 | GAF Metadata Management | `GAF_METADATA_MANAGEMENT` | `access-services/gaf-metadata-management` | `open-governance-service`, `governance-configuration-service`, `governance-context-service` |
 | OMF Metadata Management | `OMF_METADATA_MANAGEMENT` | `access-services/omf-metadata-management` | `open-metadata-store`                                                            |
 
-- OCF Metadata Management provides the [Connected Asset Services](/services/connected-asset-services) used to create [connectors](/concepts/connector) from the [connections](/concepts/connection) stored in open metadata.
+- OCF Metadata Management provides the [Connected Asset Services](/services/ocf-metadata-management) used to create [connectors](/concepts/connector) from the [connections](/concepts/connection) stored in open metadata.
 - GAF Metadata Management supports the governance engines and integration connectors hosted in the [engine host](/concepts/engine-host) and [integration daemon](/concepts/integration-daemon): their configuration, the engine actions they run and the governance action processes that link engine actions together.
 - OMF Metadata Management provides the generic retrieval and maintenance of open metadata elements, relationships and classifications that is used through the `OpenMetadataClient` interface of the [Open Metadata Framework (OMF)](/frameworks/omf/overview).  The view services, for example, call it through the `EgeriaOpenMetadataStoreClient`.
 

@@ -42,7 +42,7 @@ Once the registration information is exchanged and stored in each member's cohor
 > **Figure 3:** Once the registration is complete the cohort members can issue federated queries.
 
 !!! tip "Primary mechanism for accessing metadata"
-    This peer-to-peer operation and federated queries are the primary mechanism for accessing metadata, because the [open metadata store services](/services/oms-metadata-management) use federated queries for every request they make for metadata.
+    This peer-to-peer operation and federated queries are the primary mechanism for accessing metadata, because the [open metadata store services](/services/omf-metadata-management) use federated queries for every request they make for metadata.
 
 ### Metadata exchange
 

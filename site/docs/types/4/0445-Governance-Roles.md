@@ -25,4 +25,6 @@ Ownership is assigned to an element by adding the *Ownership* classification to 
 * *userIds* - A list of user identifies (userIds).
 * *additionalProperties* - Details of the owner as known to the source of the ownership, recorded whether or not the owner has been resolved to an element in open metadata.  For example, the [OpenLineage cataloguer](/egeria-solutions/leveraging-open-lineage/overview) records the owner name and type from an OpenLineage ownership facet here, so that the original identity is preserved even when it is matched to an *ActorProfile*.
 
+The server copies the *owner*, *ownerTypeName*, *ownerPropertyName* and *userIds* properties to the [*Anchors*](/types/0/0010-Base-Model/#anchors-classification) classification of every element that is [anchored](/concepts/anchor) to the owned element, and updates them when the *Ownership* classification is added, changed or removed.  The *additionalProperties* are not copied.  See [Zones and anchored elements](/features/governance-zoning/overview#zones-and-anchored-elements).
+
 --8<-- "snippets/abbr.md"

@@ -77,7 +77,7 @@ The survey builds up its picture one level at a time - database, then schema, th
 
 | Annotation Type                          | Attached to                | What it captures                                                                                                                   |
 |--------------------------------------------|-----------------------------|----------------------------------------------------------------------------------------------------------------------------------------|
-| **Capture Database Measurements**        | The database (or server)   | Overall size (the sum of `SYSIBMADM.ADMINTABINFO`'s per-table sizes), and counts of schemas/tables/views/columns.  Rows fetched and updated are always reported as zero at this level - see below. |
+| **Capture Database Measurements**        | The database (or server)   | Whether the survey could [look inside the database](#databases-that-cannot-be-surveyed); overall size (the sum of `SYSIBMADM.ADMINTABINFO`'s per-table sizes), and counts of schemas/tables/views/columns.  Row activity is not reported at this level - see below. |
 | **Capture Database Schema Measurements** | Each schema in the database| Total size of the tables in the schema; counts of tables, views, Materialized Query Tables and columns.                                |
 | **Capture Database Table Measurements**  | Each table/view             | Size in bytes; owner; whether it is a table, view or Materialized Query Table; whether it has indexes, triggers or row-level security; row insert/update/delete counts; the query definition (for views). |
 | **Capture Database Column Measurements** | Each column                 | Data type, declared width, whether nulls are allowed, an estimate of the number of distinct values, and a single most-common value with its frequency. |
@@ -85,7 +85,7 @@ The survey builds up its picture one level at a time - database, then schema, th
 A few things work slightly differently from PostgreSQL, Microsoft SQL Server and Oracle, reflecting Db2's own architecture:
 
 * There is no direct catalog view giving total database size without calling the `SYSPROC.GET_DBSIZE_INFO` stored procedure (which needs a `CALL` statement with `OUT` parameters rather than a plain query) - so, like table size, database size is a metadata-only approximation: the sum of `SYSIBMADM.ADMINTABINFO`'s per-table sizes, reported in bytes after converting from the kilobytes `ADMINTABINFO` uses natively.
-* Db2 LUW has no cross-database equivalent of PostgreSQL's `pg_stat_database` or Microsoft SQL Server's `sys.dm_db_index_usage_stats` - so at the *database* level, rows fetched and rows updated are always reported as zero; only the table-level counts, taken from `SYSIBMADM.MON_TAB_STATS`, are complete.
+* Db2 LUW has no cross-database equivalent of PostgreSQL's `pg_stat_database` or Microsoft SQL Server's `sys.dm_db_index_usage_stats` - so at the *database* level, row activity is not reported; only the table-level counts, taken from `SYSIBMADM.MON_TAB_STATS`, are complete.
 * Db2 LUW has no `CREATE RULE`-style feature, so *Has Rules* is always reported as `false` for every table, just as with Microsoft SQL Server and Oracle.
 * *Has Row Security* is read directly from `SYSCAT.TABLES.ROWSECURITY`, which reflects whether Db2's Row and Column Access Control (RCAC) is enabled on the table.
 * A Materialized Query Table (MQT - Db2's equivalent of a PostgreSQL materialized view) is reported as a `MaterializedView` table type, identified by `SYSCAT.TABLES.TYPE = 'S'`.
@@ -102,14 +102,11 @@ A few things work slightly differently from PostgreSQL, Microsoft SQL Server and
       "analysisStep": "Profiling Associated Resources",
       "resourceProperties": {
         "Database Name": "EMPLOYEE",
+        "Access Status": "Surveyed",
         "Data size": "10485760",
         "Number of schemas": "1",
         "Number of tables": "2",
-        "Number of columns": "10",
-        "Rows Fetched": "0",
-        "Rows Inserted": "0",
-        "Rows Updated": "0",
-        "Rows Deleted": "0"
+        "Number of columns": "10"
       }
     }
     ```
@@ -161,6 +158,17 @@ A few things work slightly differently from PostgreSQL, Microsoft SQL Server and
 *(Screenshot to follow: the survey report and its annotations, as displayed against the surveyed asset in the Egeria UI.)*
 
 
+### Databases that cannot be surveyed
+
+A server typically hosts some databases that the survey cannot look inside.  The survey carries on with the others, and the survey report still has a *Capture Database Measurements* annotation for every database that the include/exclude lists select.  Its *Access Status* shows how far the survey got:
+
+--8<-- "snippets/connectors/database-access-status.md"
+
+Db2 LUW has no server-wide statistics, so the annotation for a database with a status of *No Access* only has its name and its status.  A name in `includeDatabaseList` that the server does not recognize has a status of *Failed*.
+
+The survey still finishes with a completion status of `SURVEY_COMPLETED`.  If any of the databases could not be surveyed, the completion message says how many, and why.  Lack of access is logged as an information message, since it is often deliberate.  To survey the database, grant the userId `CONNECT` on it.  Otherwise, add the database to `excludeDatabaseList` to stop the message.
+
+
 ### How the survey avoids touching your business data
 
 Just as with PostgreSQL, Microsoft SQL Server and Oracle, the survey connectors only ever query Db2's own system catalog and monitoring views - `SYSCAT.SCHEMATA`, `SYSCAT.TABLES`, `SYSCAT.VIEWS`, `SYSCAT.COLUMNS`, `SYSSTAT.COLUMNS`, `SYSCAT.COLDIST`, `SYSCAT.INDEXES`, `SYSCAT.TRIGGERS`, `SYSIBMADM.ADMINTABINFO` and `SYSIBMADM.MON_TAB_STATS`.  It never runs a `SELECT` against your business tables.  This means:
@@ -210,6 +218,18 @@ Because cataloguing a server automatically configures the JDBC Database Catalogu
 
 <!-- SCREENSHOT PLACEHOLDER: db2luw-catalogued-assets.png - the resulting RelationalDatabase / DeployedDatabaseSchema / RelationalTable assets shown in the Egeria UI. -->
 *(Screenshot to follow: the catalogued database, schema, table and column assets shown in the Egeria UI.)*
+
+
+### Databases that cannot be catalogued
+
+Each Db2 database holds its own record of the userIds that have access to it, so the **Db2 LUW Server Cataloguer** makes a brief test connection to each database that is not yet catalogued.  If the connection fails, nothing is created for the database and the cataloguer continues with the others:
+
+* If the userId does not have access, an information message is logged.  To catalogue it, grant the userId `CONNECT` on the database.  Otherwise, add the database to `excludeDatabaseList` to stop the message.
+* If the connection fails for any other reason, such as a name in `includeDatabaseList` that the server does not recognize, an error message is logged with the cause.
+
+The database is tested again on each refresh, so it is catalogued on the next refresh after the problem is resolved.
+
+A database that is already catalogued is not tested, and is not changed if access to it is later removed.
 
 
 ## Running this through the Automated Curation API

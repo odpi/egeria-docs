@@ -25,7 +25,7 @@ Fixed services that are always present in the platform:
 
 - [Repository Handler](/services/repository-handler) manages calls to the open metadata repositories through the `OMRSRepositoryConnector` interface.  It manages error handling, provenance of metadata, deduplication and effectivity dating
 
-- [Metadata Security Services](/services/metadata-security services) supports calls to the security connectors at appropriate points in the call path for REST APIs and event handling.
+- [Metadata Security Services](/features/metadata-security/overview) supports calls to the security connectors at appropriate points in the call path for REST APIs and event handling.
 
 - [Generic Handlers](/services/generic-handlers) manage the conversion between OMAS specific beans and OMRS beans as well as templating, management of anchors and calls to the metadata security services for assets and connections.  It uses the repository handler to access stored metadata.
 
@@ -36,7 +36,7 @@ Fixed services that are always present in the platform:
 
 - [Connected Asset Services](/services/ocf-metadata-management) for supporting the server-side REST API behind the `ConnectedAssetProperties` interface of an [Open Connector Framework (OCF)](/frameworks/ocf/overview) connector.
 
-- [Open Metadata Store Services](/services/gaf-metadata-management) for supporting the server-side REST API behind the `OpenMetadataStore` interface of the [Open Metadata Framework (OMF)](/frameworks/omf/overview).
+- [Open Metadata Store Services](/services/omf-metadata-management) for supporting the server-side REST API behind the `OpenMetadataStore` interface of the [Open Metadata Framework (OMF)](/frameworks/omf/overview).
 
 
 ## Registered services

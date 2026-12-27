@@ -2,7 +2,7 @@
 <!-- Copyright Contributors to the ODPi Egeria project. -->
 
 
-A *governance action process* is a predefined sequence of [engine actions](/concepts/engine-action) that are coordinated by the [Governance Server OMAS](/services/omas/governance-server/overview).
+A *governance action process* is a predefined sequence of [engine actions](/concepts/engine-action) that are coordinated by the *Open Governance* service in [GAF Metadata Management](/services/gaf-metadata-management), which runs in the [metadata access server](/concepts/metadata-access-server).
 
 The steps in a governance action process are defined by linked [governance action process steps](/concepts/governance-action-process-step) stored in the open metadata ecosystem.  Each governance action process step provides the specification of the governance action to run.  The links between them show which [guards](/concepts/guard) cause the next step to be chosen and hence, the governance action to run.
 
@@ -35,9 +35,9 @@ The [engine actions](/concepts/engine-action) generated when a governance action
 
 ## Governance Action Process Lifecycle
 
-The diagram below shows a governance action process assembly tool taking in information from a [governance engine pack](/concepts/governance-engine-pack) to build a governance action process flow.  This is shared with the open metadata ecosystem either through direct called to the [Governance Server OMAS](/services/omas/governance-server/overview) or via a [open metadata archive](/concepts/open-metadata-archive) (possibly the archive that holds the governance engine definition.
+The diagram below shows a governance action process assembly tool taking in information from a [governance engine pack](/concepts/governance-engine-pack) to build a governance action process flow.  This is shared with the open metadata ecosystem either through direct calls to the [Governance Officer](/services/omvs/governance-officer/overview) and [Action Author](/services/omvs/action-author/overview) APIs or via an [open metadata archive](/concepts/open-metadata-archive) (possibly the archive that holds the governance engine definition).
 
-Once the definition of the governance action process is available, an instance of the process can be started, either by a [watchdog action service](/concepts/watchdog-action-service) or through a direct call to the Governance Server OMAS.  Whichever mechanism is used, it results in the Governance Server OMAS using the definition to choreograph the creation of [engine action](/concepts/engine-action) entities that drive the execution of the governance services in the [Engine Host](/concepts/engine-host).
+Once the definition of the governance action process is available, an instance of the process can be started, either by a [watchdog action service](/concepts/watchdog-action-service) or through a direct call to the [Automated Curation API](/services/omvs/automated-curation/overview).  Whichever mechanism is used, it results in the *Open Governance* service using the definition to choreograph the creation of [engine action](/concepts/engine-action) entities that drive the execution of the governance services in the [Engine Host](/concepts/engine-host).
 
 ![Lifecycle](/concepts/governance-action-process-lifecycle.svg)
 
@@ -55,7 +55,7 @@ A single engine action can be cancelled with `cancelEngineAction`.  It too leave
 !!! education "Further information"
     - The [Automated Curation API](/services/omvs/automated-curation/overview) initiates, monitors and cancels governance action processes.  Governance engines that run outside of Egeria use the [Governance Engine API](/services/omvs/governance-engine/overview) to claim and complete the engine actions for their steps.
     - The [0462 Governance Action Processes](/types/4/0462-Governance-Action-Processes) model shows how the governance action process flow is built out of [governance action process steps](/concepts/governance-action-process-step).
-    - Governance action processes may be created using the [Governance Server OMAS](/services/omas/governance-server/overview) API.
+    - Governance action processes and their steps are created using the [Governance Officer API](/services/omvs/governance-officer/overview), and linked together using the [Action Author API](/services/omvs/action-author/overview).
     - The [Open Metadata Engine Services (OMES)](/services/omes) provide the mechanisms that support the different types of [governance engines](/concepts/governance-engine). These engines run the [governance services](/concepts/governance-service) that execute the [engine actions](/concepts/engine-action) defined by the governance action process.
 
 

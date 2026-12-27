@@ -1,14 +1,15 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
-<!-- Copyright Contributors to the ODPi Egeria project. -->
+<!-- Copyright Contributors to the Egeria project. -->
 
 ### Stopping the OMAG Server Platform
 
-Once you have [Stopped your OMAG server](/education/tutorials/omag-server-tutorial/task-stopping-omag-server) you can stop the [OMAG Server Platform](/concepts/omag-server-platform) using the following command (this is request **10.** in Postman).
+Once you have stopped your OMAG servers, you can stop the [OMAG Server Platform](/concepts/omag-server-platform) using the following command.
 
+```bash
+curl --insecure -X DELETE https://localhost:7443/open-metadata/platform-services/server-platform/instance \
+  -H "Authorization: Bearer $TOKEN"
 ```
-POST https://localhost:7443/open-metadata/admin-services/users/garygeeke/server-platform/instance
-```
 
-There is no response from the request because the platform exits before it sends the response.
+There is no response to this request, because the platform exits before it sends one.  `curl` reports an *empty reply from server*.  The platform can take up to 30 seconds to finish shutting down.
 
-
+Alternatively, press `Ctrl-C` in the window where the platform is running.

@@ -26,7 +26,7 @@ Then the governance service completes, it outputs:
 
 ## Handoff between governance services
 
-This next picture shows two governance services that are steps in a [governance action process flow](governance-action-process.md).  The governance services do not call one another directly.  They operate in isolation just with the request type, request parameters and action targets they are passed.  When a governance service complete, it supplies one or more guards and optionally, some additional request parameters.  Egeria's [open governance services](/services/open-governance-services) reads the governance action process flow to determine the governance service to call next.  This next governance service is passed the request type defined in the governance action process flow and the accumulated request parameters and action targets from earlier steps. 
+This next picture shows two governance services that are steps in a [governance action process flow](governance-action-process.md).  The governance services do not call one another directly.  They operate in isolation just with the request type, request parameters and action targets they are passed.  When a governance service complete, it supplies one or more guards and optionally, some additional request parameters.  Egeria's [open governance services](/services/gaf-metadata-management) reads the governance action process flow to determine the governance service to call next.  This next governance service is passed the request type defined in the governance action process flow and the accumulated request parameters and action targets from earlier steps. 
 
 ![Handoff between steps in a governance action process](governance-service-handoff.svg)
 
@@ -53,7 +53,7 @@ The specification is typically implemented in the governance service's [connecto
 
 ## Mapping and filtering
 
-It is possible that the names used in the implementations of the governance services that are to be linked together in a governance action process flow are inconsistent.  Therefore the governance action process flow may include maps and filters to allow the [open governance services](/services/open-governance-services) to map the names from one governance service to appropriate names for the next governance services.  These maps and filters are specified in the [GovernanceActionExecutor](/types/4/0462-Governance-Action-Processes) relationship.
+It is possible that the names used in the implementations of the governance services that are to be linked together in a governance action process flow are inconsistent.  Therefore the governance action process flow may include maps and filters to allow the [open governance services](/services/gaf-metadata-management) to map the names from one governance service to appropriate names for the next governance services.  These maps and filters are specified in the [GovernanceActionExecutor](/types/4/0462-Governance-Action-Processes) relationship.
 
 ![Mapping names between governance services](governance-service-filter-and-map-properties-and-targets.svg)
 

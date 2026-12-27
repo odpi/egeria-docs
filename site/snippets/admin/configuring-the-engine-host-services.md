@@ -9,7 +9,7 @@ There are two parts to configuring the engine host services:
 
 ### Specify location of governance engine definitions
 
-The location of the [metadata access server](/concepts/metadata-access-server) running the [Governance Server OMAS](/services/omas/governance-server/overview) that will supply the definitions of the governance engines, is configured using two properties:
+The location of the [metadata access server](/concepts/metadata-access-server) running the [GAF Metadata Management](/services/gaf-metadata-management) services that will supply the definitions of the governance engines, is configured using two properties:
 
 - the [server url root](/concepts/platform-url-root) of the metadata access server's OMAG Server Platform, and
 - the [name of the metadata access server](/concepts/server-name).
@@ -76,7 +76,7 @@ Each engine service is configured with the network location of the [Metadata Acc
     Where:
 
     - `engineQualifiedName` - set up the qualified name of the GovernanceEngine entity stored in the metadata servers.
-    - `engineUserId` - set up the user id for the engine: if this is null, the engine host's userId is used on requests to the Open Metadata Access Service (OMAS).
+    - `engineUserId` - set up the user id for the engine: if this is null, the engine host's userId is used on requests to the metadata access server.
 
 ### Remove engine host services
 

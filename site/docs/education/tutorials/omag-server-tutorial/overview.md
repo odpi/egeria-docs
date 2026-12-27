@@ -10,16 +10,19 @@ The [Open Metadata and Governance (OMAG) Server Platform](/concepts/omag-server-
 At the end of this tutorial you will be able to perform the following tasks.
 
 * Starting the OMAG Server Platform
-* Configure open metadata and governance services in an *OMAG Server*.
-* Start up the configured server.
+* Log on to the platform.
+* Configure open metadata and governance services in two *OMAG Servers*: a [metadata access store](/concepts/metadata-access-store) and a [view server](/concepts/view-server).
+* Start up the configured servers.
 * Make calls to the running services.
-* Shutdown the server.
-* Remove the configuration for the OMAG server.
+* Shutdown the servers.
+* Remove the configuration for the OMAG servers.
 * Shutdown the platform.
   
 ## Prerequisite Tasks
 
 * [Download and build Egeria](/education/tutorials/building-egeria-tutorial/overview)
+
+The commands in this tutorial use `curl` and were tested with release 6.4.  Follow the tasks in order, using the same command window for all of the `curl` commands so that your logon is remembered.
 
 ## Tutorial Tasks
 
@@ -30,16 +33,16 @@ At the end of this tutorial you will be able to perform the following tasks.
 ??? education "Creating Configuration Documents"
     --8<-- "snippets/tasks/task-creating-configuration-documents.md"
 
-??? education "Activating an OMAG Server in the OMAG Server Platform"
+??? education "Activating the OMAG Servers in the OMAG Server Platform"
     --8<-- "snippets/tasks/task-starting-omag-server.md"
 
 ??? education "Calling the Open Metadata and Governance APIs"
     --8<-- "snippets/tasks/task-calling-omag-apis.md"
  
-??? education "Shutting down a server"
+??? education "Shutting down the servers"
     --8<-- "snippets/tasks/task-stopping-omag-server.md"
     
-??? education "Deleting a server's configuration"
+??? education "Deleting the servers' configuration"
     --8<-- "snippets/tasks/task-deleting-omag-server.md"
 
 ??? education "Shutting down the platform"

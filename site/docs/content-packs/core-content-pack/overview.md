@@ -129,7 +129,7 @@ The pack defines four governance engines.  The technology content packs add thei
     |---|---|---|
     | `build-member-popularity-profile` | Lovelace Popularity Profiler Governance Action Service | Totals the usage activity of the members of each collection.  Run by the Babbage Analytical Engine. |
     | `provision-tabular-data-set` | Tabular Data Provisioning Pipeline Governance Action Service | Copies data from one tabular data set to another. |
-    | `resynchronize-anchors-zones` | Anchors Zone Resynchronizer Governance Action Service | Corrects the governance zones held in *Anchors* classifications. |
+    | `resynchronize-anchors-zones` | Anchors Zone Resynchronizer Governance Action Service | Corrects the governance zones and ownership held in *Anchors* classifications. |
 
 ???+ info "EgeriaWatchdog - Egeria Watchdog Engine"
     Provides standard watchdog services to Egeria's OMAG Server Platform and Servers.

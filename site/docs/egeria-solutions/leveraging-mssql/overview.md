@@ -63,14 +63,14 @@ The survey builds up its picture one level at a time - database, then schema, th
 
 | Annotation Type                          | Attached to                | What it captures                                                                                                                   |
 |--------------------------------------------|-----------------------------|----------------------------------------------------------------------------------------------------------------------------------------|
-| **Capture Database Measurements**        | The database (or server)   | Overall size, and counts of schemas/tables/views/columns; rows fetched and updated; session/active time and reset date if available. |
+| **Capture Database Measurements**        | The database (or server)   | Whether the survey could [look inside the database](#databases-that-cannot-be-surveyed); overall size, and counts of schemas/tables/views/columns; rows fetched and updated; session/active time and reset date if available. |
 | **Capture Database Schema Measurements** | Each schema in the database| Total size of the tables in the schema; counts of tables, views, indexed views and columns.                                            |
 | **Capture Database Table Measurements**  | Each table/view             | Size in bytes; owner; whether it is a table, view or indexed view; whether it has indexes, triggers or row-level security; row insert/update/delete counts; the query definition (for views). |
 | **Capture Database Column Measurements** | Each column                 | Data type, declared width, whether nulls are allowed, an estimate of the number of distinct values, and the single most common value with its estimated frequency. |
 
 A few things work slightly differently from PostgreSQL, reflecting what Microsoft SQL Server actually exposes:
 
-* Microsoft SQL Server has no database-wide split of inserted/updated/deleted row counts (PostgreSQL's `pg_stat_database` provides this, Microsoft SQL Server doesn't) - so at the *database* level, rows inserted and rows deleted are always reported as zero; only the table-level counts, taken from `sys.dm_db_index_operational_stats`, are complete.
+* Microsoft SQL Server has no database-wide split of inserted/updated/deleted row counts (PostgreSQL's `pg_stat_database` provides this, Microsoft SQL Server doesn't) - so at the *database* level, rows inserted and rows deleted are not reported; only the table-level counts, taken from `sys.dm_db_index_operational_stats`, are complete.
 * Microsoft SQL Server has no `CREATE RULE`-style feature, so *Has Rules* is always reported as `false` for every table.
 * A column's *Column Size* is its declared width (`max_length` from `sys.columns`), not an estimate of actual stored bytes - Microsoft SQL Server has no metadata-only equivalent of PostgreSQL's `pg_column_size()`.
 * Where PostgreSQL's `pg_stats` gives an array of several *most common values*, Microsoft SQL Server's column statistics histogram (`sys.dm_db_stats_histogram`) is used to report a single most-common value and its estimated frequency.
@@ -86,14 +86,13 @@ A few things work slightly differently from PostgreSQL, reflecting what Microsof
       "analysisStep": "Profiling Associated Resources",
       "resourceProperties": {
         "Database Name": "EMPLOYEE",
+        "Access Status": "Surveyed",
         "Data size": "10485760",
         "Number of schemas": "1",
         "Number of tables": "2",
         "Number of columns": "10",
         "Rows Fetched": "22140",
-        "Rows Inserted": "0",
-        "Rows Updated": "58",
-        "Rows Deleted": "0"
+        "Rows Updated": "58"
       }
     }
     ```
@@ -145,11 +144,25 @@ A few things work slightly differently from PostgreSQL, reflecting what Microsof
 *(Screenshot to follow: the survey report and its annotations, as displayed against the surveyed asset in the Egeria UI.)*
 
 
+### Databases that cannot be surveyed
+
+A server typically hosts some databases that the survey cannot look inside.  The survey carries on with the others, and the survey report still has a *Capture Database Measurements* annotation for every database that the include/exclude lists select.  Its *Access Status* shows how far the survey got:
+
+--8<-- "snippets/connectors/database-access-status.md"
+
+For a database with a status of *No Access* or *Not Open*, the annotation includes any statistics that the server supplies without connecting to the database, such as its size (which needs the `VIEW ANY DEFINITION` permission).
+
+The survey still finishes with a completion status of `SURVEY_COMPLETED`.  If any of the databases could not be surveyed, the completion message says how many, and why.  Lack of access is logged as an information message, since it is often deliberate.  To survey the database, give the login access to it.  Otherwise, add the database to `excludeDatabaseList` to stop the message.
+
+
 ### How the survey avoids touching your business data
 
 Just as with PostgreSQL, the survey connectors only ever query Microsoft SQL Server's own system catalog views and dynamic management views - `sys.databases`, `sys.master_files`, `sys.tables`, `sys.views`, `sys.columns`, `sys.schemas`, `sys.indexes`, `sys.triggers`, `sys.security_predicates`, and the DMVs `sys.dm_db_index_usage_stats`, `sys.dm_db_index_operational_stats`, `sys.dm_db_partition_stats` and `sys.dm_db_stats_histogram`.  It never runs a `SELECT` against your business tables.  This means:
 
-* The database login configured for the survey only needs `CONNECT` privilege (plus `VIEW SERVER STATE`/`VIEW DATABASE STATE` for the DMVs) - it does not need `SELECT` grants on any business table.
+* The database login configured for the survey does not need `SELECT` grants on any business table.  It needs:
+    * Access to each database - that is, a user for the login in the database.
+    * `VIEW SERVER STATE`, for the DMVs.
+    * `VIEW ANY DEFINITION`, since Microsoft SQL Server only lists the objects that the login has a permission on.  Without this, the size of each database is missing, and a database is reported as *Surveyed* but with no schemas or tables.  `VIEW DEFINITION` on an individual database shows its schemas and tables, but not its size.
 * Row counts, sizes and activity levels come from SQL Server's own statistics and usage counters, not from scanning the tables themselves.
 
 The same nuance that applies to PostgreSQL applies here too: the *Most Common Value* and *Most Common Values Frequency* measurements on a column do contain one real, representative data value.  This comes from `sys.dm_db_stats_histogram`, which reflects statistics that Microsoft SQL Server itself already collected (typically via auto-update statistics) - not from a live read performed by the Egeria connector.  If you need to exclude that level of detail for particularly sensitive columns, use the include/exclude controls described next.
@@ -177,6 +190,15 @@ Once inside a specific database, the **JDBC Database Cataloguer** integration co
 
 An `include...` list always wins over the corresponding `exclude...` list - use it when you only want a handful of named schemas/tables/columns out of a much larger database, and the `exclude...` lists when you want everything *except* a short list of items you know you don't want.
 
+Microsoft SQL Server creates a number of schemas of its own in every database.  Unless `includeSchemaNames` is set, the JDBC Database Cataloguer skips them:
+
+* `sys` and `INFORMATION_SCHEMA`, which between them hold hundreds of views that describe the server rather than your data.
+* `guest`, and the schemas for the fixed database roles, such as `db_owner` and `db_datareader`, if they are empty.  If someone has created a table or view in one of these schemas, it is catalogued.
+
+To catalogue these schemas as well, set `includeSchemaNames` to `*`.  This can add thousands of elements to the catalog for each database.  A schema can also be named in `includeSchemaNames`, but then only the schemas in the list are catalogued.
+
+A system schema that is already in the catalog is left as it is, and is no longer refreshed.  To remove it from the catalog, along with its tables, views and columns, add it to `excludeSchemaNames`.
+
 These properties are set as `configurationProperties` on the integration connector, or passed as `requestParameters` when the governance action process configures the connector for you (see below).
 
 
@@ -194,6 +216,15 @@ Because cataloguing a server automatically configures the JDBC Database Catalogu
 
 <!-- SCREENSHOT PLACEHOLDER: mssql-catalogued-assets.png - the resulting RelationalDatabase / DeployedDatabaseSchema / RelationalTable assets shown in the Egeria UI. -->
 *(Screenshot to follow: the catalogued database, schema, table and column assets shown in the Egeria UI.)*
+
+
+### Databases that cannot be catalogued
+
+Before it catalogues a database, the **Microsoft SQL Server Cataloguer** asks the server (using `HAS_DBACCESS`) whether its login has access to it.  If the userId does not have access, nothing is created for the database, an information message is logged and the cataloguer continues with the others.  The database is checked again on each refresh, so it is catalogued on the next refresh after access is granted.  To catalogue it, give the login access to the database.  Otherwise, add the database to `excludeDatabaseList` to stop the message.
+
+Databases that are not online are skipped without a message.
+
+A database that is already catalogued is not changed if access to it is later removed.
 
 
 ## Running this through the Automated Curation API

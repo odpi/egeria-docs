@@ -28,6 +28,8 @@ The [Classification Explorer API](/services/omvs/classification-explorer/overvie
 
 A promised element still reserves its *qualifiedName*.  A request to create another element with the same unique name fails while the promise is in place, which stops a second catalog entry being created for the resource when it is finally delivered.  This is different from a *Memento* element, whose unique name is released for reuse.
 
+A promised element that is anchored to, or nested in, another element is kept when that element is soft-deleted, unless the delete request sets *forLineage* to `true`.  The rule is the same for a *Memento* element.
+
 Elements with the *Promise* classification are shown with their own visual style in Egeria's [mermaid](/user-interfaces/mermaid/overview) graphs, so that planned resources are easy to distinguish from those that are available.
 
 ## Promise and Memento

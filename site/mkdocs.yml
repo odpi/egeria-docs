@@ -663,7 +663,6 @@ nav:
               - Common Services: services/common-services.md
               - Framework Services: services/framework-services.md
               - Governance Server Services: services/governance-server-services.md
-              - Connected Asset Services: services/connected-asset-services.md
               - Repository Handler: services/repository-handler.md
               - Platform Chassis: services/platform-chassis.md
               - Server Chassis: services/server-chassis.md
@@ -676,12 +675,8 @@ nav:
           - Registered Services:
               - Access Services (OMAS):
                   - Open Metadata Access Services: services/omas/index.md
-                  - Open Metadata Store Services: services/open-metadata-store.md
-                  - OMS Metadata Management: services/oms-metadata-management.md
-                  - Connected Asset Services: services/ocf-metadata-management.md
-                  - Governance Configuration Services: services/governance-configuration-services.md
-                  - Open Governance Services: services/open-governance-services.md
-                  - Open Integration Service: services/oif-metadata-management.md
+                  - OMF Metadata Management: services/omf-metadata-management.md
+                  - OCF Metadata Management: services/ocf-metadata-management.md
                   - GAF Metadata Management: services/gaf-metadata-management.md
               - Engine Services (OMES):
                   - Open Metadata Engine Services: services/omes/index.md

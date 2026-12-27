@@ -1,753 +1,254 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
-<!-- Copyright Contributors to the ODPi Egeria project. -->
+<!-- Copyright Contributors to the Egeria project. -->
 
 ### Creating configuration documents for the OMAG Server Platform
 
-The [OMAG Server Platform](/concepts/omag-server-platform) provides a software platform for running [OMAG Servers](/concepts/omag-server).
+The [OMAG Server Platform](/concepts/omag-server-platform) provides a software platform for running [OMAG Servers](/concepts/omag-server).  Each OMAG Server supports selected open metadata and governance services based on its configuration.
 
-Each OMAG Server supports selected open metadata and governance services based on its configuration.
+In this tutorial you configure two servers:
+
+* **myMetadataServer** is a [metadata access store](/concepts/metadata-access-store).  It has a metadata repository, and the services that other servers use to work with the metadata in it.
+* **myViewServer** is a [view server](/concepts/view-server).  It provides the REST APIs, called [view services](/services/omvs), that are designed for people's tools and applications to call.  It has no repository, so it calls *myMetadataServer* to retrieve and maintain metadata.
 
 #### What is a configuration document?
 
-A [configuration document](/concepts/configuration-document) defines the configuration properties for an OMAG server.  It includes the properties for an OMAG server including the services that it supports.
+A [configuration document](/concepts/configuration-document) defines the configuration properties for an OMAG server, including the services that it supports.
 
-Configuration documents are typically created using the OMAG Server Platform [Administration Services](/services/admin-services/overview).  In order to experiment with these services, this tutorial uses the HTTP Client Collections test tool. This is a tool that enables you to type in REST API calls and execute them against the OMAG server platform.
+Configuration documents are typically created using the OMAG Server Platform's [Administration Services](/services/admin-services/overview).  These are REST APIs, and this tutorial calls them with `curl`.  If you prefer to use an HTTP client, such as the one in IntelliJ IDEA, there are ready-made requests in [Egeria-admin-services-server-configuration.http :material-github:](https://github.com/odpi/egeria/blob/main/open-metadata-implementation/admin-services/Egeria-admin-services-server-configuration.http){ target=gh }.
 
-There is also a number of HTTP Client Collections in the [Admin Services Module](https://github.com/odpi/egeria/tree/main/open-metadata-implementation/admin-services) to support this tutorial.
+#### Logging on
 
-This tutorial will also use `curl` commands to illustrate calls to the administration services as well as refer to the pre-canned calls in the HTTP Client Collection.
+The platform needs to know who is making each request.  You log on with a userId and password, and the platform returns a *bearer token* to add to the requests that follow.  The platform that you have started uses the sample user directory for [Coco Pharmaceuticals](/practices/coco-pharmaceuticals), in which `garygeeke` is the administrator.
 
+This command logs on as `garygeeke` and saves the token in a variable called `TOKEN`.
+
+```bash
+TOKEN=$(curl --insecure -s -X POST https://localhost:7443/api/token \
+  -H "Content-Type: application/json" \
+  -d '{ "userId": "garygeeke", "password": "secret" }')
+```
+
+The token expires after an hour.  If a request returns nothing at all, repeat this command to get a new token.  Adding `-i` to a `curl` command shows the HTTP status, which is `401` if the token is missing or has expired.
+
+!!! warning "Sample users"
+    The sample users and passwords are for learning and testing.  See the [security guide](/guides/security) before setting up a platform for real metadata.
 
 #### Creating the configuration document
 
-Before there is a configuration document, requesting the server configuration creates and returns a default document.  The command is:
+If there is no configuration document for a server, requesting its configuration returns a default document.  Try the following command:
 
-```
-GET {platformURLRoot}/open-metadata/admin-services/users/{adminUserId}/servers/{serverName}/configuration
-```
-
-where:
-* `{platformURLRoot}` is the host name and port number of the OMAG Server Platform (eg https://localhost:7443).
-* `{adminUserId}` is the user id of the administrator making the calls.
-* `{serverName}` is the name of the OMAG server that is being configured.
-
-Try the following command (this is request **2.** in Postman): 
-
-```
-GET https://localhost:7443/open-metadata/admin-services/users/garygeeke/servers/myMetadataServer/configuration
+```bash
+curl --insecure -X GET https://localhost:7443/open-metadata/admin-services/servers/myMetadataServer/configuration \
+  -H "Authorization: Bearer $TOKEN"
 ```
 
-The response is in JSON format and contains the following information:
+The response is in JSON format, on a single line.  To make a response easier to read, add `| python3 -m json.tool` to the end of the `curl` command.  This response contains the following information.  Your `requestId` will be different.  It identifies the request.
 
 ```json
 {
   "class": "OMAGServerConfigResponse",
+  "requestId": "1b817a46-8979-43c7-959a-adab08a70a70",
   "relatedHTTPCode": 200,
   "omagserverConfig": {
     "class": "OMAGServerConfig",
-    "versionId": "V2.0",
-    "localServerId": "b49ab686-7b3b-4429-97fd-8d964ef3a4ff",
-    "localServerName": "myMetadataServer",
-    "localServerType": "Open Metadata and Governance Server",
-    "localServerURL": "https://localhost:7443",
+    "localServerURL": "~{egeriaEndpoint}~",
     "localServerUserId": "OMAGServer",
+    "secretsStoreProvider": "org.odpi.openmetadata.adapters.connectors.secretsstore.yaml.YAMLSecretsStoreProvider",
+    "maxPageSize": 1000,
+    "versionId": "V6.0",
+    "localServerName": "myMetadataServer"
+  }
+}
+```
+
+* **localServerName** is the name of the OMAG server supplied on the command.
+* **localServerURL** is the network address of the platform that the server runs on.  The value `~{egeriaEndpoint}~` is a placeholder.  The platform replaces it with a value from the `platform.placeholder.variables` property in its `application.properties` file.  This means the same configuration document can be used on different platforms.
+* **localServerUserId** is the userId that the server uses when it makes requests that do not come from a user.
+* **maxPageSize** is the maximum number of results that can be returned by a request.
+
+#### Configuring the metadata access store
+
+The next command sets up the basic properties of the server.  The *secrets store* properties identify where the server finds the credentials it uses to log on to other servers.  The placeholders pick up the sample values from `application.properties`.
+
+```bash
+curl --insecure -X POST https://localhost:7443/open-metadata/admin-services/servers/myMetadataServer/server-properties \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "class": "ServerPropertiesRequestBody",
+    "localServerDescription": "Metadata access store for the OMAG server tutorial.",
+    "organizationName": "Coco Pharmaceuticals",
+    "localServerURL": "~{egeriaEndpoint}~",
+    "localServerUserId": "simplenpa",
+    "secretsStoreProvider": "~{secretsStoreProvider}~",
+    "secretsStoreLocation": "~{egeriaServersSecretsStore}~",
+    "secretsStoreCollection": "~{egeriaServersSecretsCollection}~",
     "maxPageSize": 1000
-  }
+  }'
+```
+
+The response shows that the request was successful:
+
+```json
+{
+  "class": "VoidResponse",
+  "requestId": "561696ff-a2bd-4a35-8c4d-b5cedfb6d247",
+  "relatedHTTPCode": 200
 }
 ```
 
-The **localServerId** property is a unique identifier given to the server and is used internally to improve the performance of its interaction with external components such as Apache Kafka.
+!!! tip "Checking the response"
+    Check `relatedHTTPCode` in the response from each command.  It is `200` when the request was successful.  Otherwise, the response includes properties such as `exceptionErrorMessage` and `exceptionUserAction` that explain what went wrong and what to do.
 
-The **localServerName** is the name of the OMAG server supplied on the command.
-
-The **localServerType**, **localServerURL**, **localServerUserId** and **maxPageSize** are set to their default values and can be changed.
-
-For example, try the following command (this is request **3.** in Postman):
-
-```
-POST https://localhost:7443/open-metadata/admin-services/users/garygeeke/servers/myMetadataServer/server-type?typeName="Metadata Access Store"
-```
-
-Then query the configuration again (this is request **2.** in Postman):
+If you query the configuration again, you see the new values.  There is also an audit trail that allows you to keep track of the changes made to the configuration document.
 
 ```json
 {
   "class": "OMAGServerConfigResponse",
+  "requestId": "0d749ec0-e694-40fc-88d4-eaac6ebb2d61",
   "relatedHTTPCode": 200,
   "omagserverConfig": {
     "class": "OMAGServerConfig",
-    "versionId": "V2.0",
-    "localServerId": "b49ab686-7b3b-4429-97fd-8d964ef3a4ff",
-    "localServerName": "myMetadataServer",
-    "localServerType": "Metadata Access Store",
-    "localServerURL": "https://localhost:7443",
-    "localServerUserId": "OMAGServer",
+    "localServerDescription": "Metadata access store for the OMAG server tutorial.",
+    "organizationName": "Coco Pharmaceuticals",
+    "localServerURL": "~{egeriaEndpoint}~",
+    "localServerUserId": "simplenpa",
+    "secretsStoreProvider": "~{secretsStoreProvider}~",
+    "secretsStoreLocation": "~{egeriaServersSecretsStore}~",
+    "secretsStoreCollection": "~{egeriaServersSecretsCollection}~",
     "maxPageSize": 1000,
+    "versionId": "V6.0",
+    "localServerName": "myMetadataServer",
     "auditTrail": [
-      "Sun Jun 11 20:49:09 BST 2023 garygeeke updated configuration for local server type name to Metadata Access Store."
+      "Thu Dec 24 14:44:49 GMT 2026 garygeeke updated configuration for local server's owning organization's name to Coco Pharmaceuticals.",
+      "Thu Dec 24 14:44:49 GMT 2026 garygeeke updated configuration for local server's description to Metadata access store for the OMAG server tutorial..",
+      "Thu Dec 24 14:44:49 GMT 2026 garygeeke updated configuration for local server's userId to simplenpa.",
+      "Thu Dec 24 14:44:49 GMT 2026 garygeeke updated configuration for local server's URL root to ~{egeriaEndpoint}~.",
+      "Thu Dec 24 14:44:49 GMT 2026 garygeeke updated configuration for maximum page size to 1000.",
+      "Thu Dec 24 14:44:49 GMT 2026 garygeeke updated configuration for secrets store."
     ]
   }
 }
 ```
 
-Notice that the localServerType has changed and an audit trail has also appeared.  This allows you to keep track of the changes being made to the configuration document.
+The next command configures the type of metadata repository.  This example uses an in-memory repository, which is useful for testing.  Its contents are lost when the server stops.
 
-The next command configures in type of metadata repository (this is request **4.** in Postman).  In this example, we are using a simple in-memory repository which is useful for testing.
-
+```bash
+curl --insecure -X POST https://localhost:7443/open-metadata/admin-services/servers/myMetadataServer/local-repository/mode/in-memory-repository \
+  -H "Authorization: Bearer $TOKEN"
 ```
-POST https://localhost:7443/open-metadata/admin-services/users/garygeeke/servers/myMetadataServer/local-repository/mode/in-memory-repository
+
+This adds the configuration for the local repository using default values.  It also adds a default audit log destination, so that the server writes its audit log messages to the console.
+
+Next, enable the [Open Metadata Access Services (OMASs)](/services/omas).  Other servers, such as the view server, call these services to work with the metadata.
+
+```bash
+curl --insecure -X POST https://localhost:7443/open-metadata/admin-services/servers/myMetadataServer/access-services/no-topics \
+  -H "Authorization: Bearer $TOKEN"
 ```
 
-This has added the configuration for the local repository using default values. If you query the configuration again (this is request **2.** in Postman) you see a lot has been added.  This includes the definition for the repository as well as a default audit logging destination which ensures that the server writes it audit log messages to the console when it starts up.
+The access services can also send notifications when metadata changes.  The `no-topics` part of the command turns off the notifications, so that you do not need [Apache Kafka](https://kafka.apache.org/) for this exercise.
+
+The last command for this server requests that an [open metadata archive](/concepts/open-metadata-archive) is loaded each time the server starts, to provide some sample metadata.  The name of the archive file is sent in the request body.
+
+```bash
+curl --insecure -X POST https://localhost:7443/open-metadata/admin-services/servers/myMetadataServer/open-metadata-archives/file \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: text/plain" \
+  -d 'content-packs/SimpleCatalog.omarchive'
+```
+
+Query the configuration again to see the complete configuration document.  It has grown to several hundred lines, because the commands filled in many default values.  This extract shows the access services that are now enabled:
 
 ```json
 {
-  "class": "OMAGServerConfigResponse",
-  "relatedHTTPCode": 200,
-  "omagserverConfig": {
-    "class": "OMAGServerConfig",
-    "versionId": "V2.0",
-    "localServerId": "b49ab686-7b3b-4429-97fd-8d964ef3a4ff",
-    "localServerName": "myMetadataServer",
-    "localServerType": "Metadata Access Store",
-    "localServerURL": "https://localhost:7443",
-    "localServerUserId": "OMAGServer",
-    "maxPageSize": 1000,
-    "repositoryServicesConfig": {
-      "class": "RepositoryServicesConfig",
-      "auditLogConnections": [
-        {
-          "class": "Connection",
-          "headerVersion": 0,
-          "qualifiedName": "Console- default",
-          "displayName": "Console",
-          "connectorType": {
-            "class": "ConnectorType",
-            "headerVersion": 0,
-            "type": {
-              "typeId": "954421eb-33a6-462d-a8ca-b5709a1bd0d4",
-              "typeName": "ConnectorType",
-              "typeVersion": 1,
-              "typeDescription": "A set of properties describing a type of connector."
-            },
-            "guid": "4afac741-3dcc-4c60-a4ca-a6dede994e3f",
-            "qualifiedName": "Egeria:AuditLogDestinationConnector:Console",
-            "displayName": "Console Audit Log Destination Connector",
-            "description": "Connector supports logging of audit log messages to stdout.",
-            "connectorProviderClassName": "org.odpi.openmetadata.adapters.repositoryservices.auditlogstore.console.ConsoleAuditLogStoreProvider",
-            "connectorFrameworkName": "Open Connector Framework (OCF)",
-            "connectorInterfaceLanguage": "Java",
-            "connectorInterfaces": [
-              "org.odpi.openmetadata.frameworks.connectors.SecureConnectorExtension",
-              "org.odpi.openmetadata.repositoryservices.connectors.stores.auditlogstore.OMRSAuditLogStore"
-            ],
-            "recognizedConfigurationProperties": [
-              "supportedSeverities"
-            ]
-          },
-          "configurationProperties": {
-            "supportedSeverities": [
-              "<Unknown>",
-              "Information",
-              "Event",
-              "Decision",
-              "Action",
-              "Error",
-              "Exception",
-              "Security",
-              "Startup",
-              "Shutdown",
-              "Asset",
-              "Types",
-              "Cohort"
-            ]
-          }
-        }
-      ],
-      "localRepositoryConfig": {
-        "class": "LocalRepositoryConfig",
-        "metadataCollectionId": "02694e83-a284-4f03-ac0c-34bfa2ce5c65",
-        "localRepositoryMode": "OPEN_METADATA_NATIVE",
-        "localRepositoryLocalConnection": {
-          "class": "Connection",
-          "headerVersion": 0,
-          "displayName": "In Memory Local Repository Connection",
-          "connectorType": {
-            "class": "ConnectorType",
-            "headerVersion": 0,
-            "type": {
-              "typeId": "954421eb-33a6-462d-a8ca-b5709a1bd0d4",
-              "typeName": "ConnectorType",
-              "typeVersion": 1,
-              "typeDescription": "A set of properties describing a type of connector."
-            },
-            "guid": "65cc9091-757f-4bcd-b937-426160be8bc2",
-            "qualifiedName": "Egeria:OMRSRepositoryConnector:InMemory",
-            "displayName": "In Memory OMRS Repository Connector",
-            "description": "Native open metadata repository connector that maps open metadata calls to a set of in memory hash maps - demo use only.",
-            "connectorProviderClassName": "org.odpi.openmetadata.adapters.repositoryservices.inmemory.repositoryconnector.InMemoryOMRSRepositoryConnectorProvider",
-            "connectorFrameworkName": "Open Connector Framework (OCF)",
-            "connectorInterfaceLanguage": "Java",
-            "connectorInterfaces": [
-              "org.odpi.openmetadata.frameworks.connectors.SecureConnectorExtension",
-              "org.odpi.openmetadata.frameworks.auditlog.AuditLoggingComponent",
-              "org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSMetadataCollectionManager"
-            ]
-          }
-        },
-        "localRepositoryRemoteConnection": {
-          "class": "Connection",
-          "headerVersion": 0,
-          "displayName": "Local Repository Remote Connection",
-          "connectorType": {
-            "class": "ConnectorType",
-            "headerVersion": 0,
-            "type": {
-              "typeId": "954421eb-33a6-462d-a8ca-b5709a1bd0d4",
-              "typeName": "ConnectorType",
-              "typeVersion": 1,
-              "typeDescription": "A set of properties describing a type of connector."
-            },
-            "guid": "75ea56d1-656c-43fb-bc0c-9d35c5553b9e",
-            "qualifiedName": "Egeria:OMRSRepositoryConnector:CohortMemberClient:REST",
-            "displayName": "REST Cohort Member Client Connector",
-            "description": "Cohort member client connector that provides access to open metadata located in a remote repository via REST calls.",
-            "connectorProviderClassName": "org.odpi.openmetadata.adapters.repositoryservices.rest.repositoryconnector.OMRSRESTRepositoryConnectorProvider",
-            "connectorFrameworkName": "Open Connector Framework (OCF)",
-            "connectorInterfaceLanguage": "Java",
-            "connectorInterfaces": [
-              "org.odpi.openmetadata.frameworks.connectors.SecureConnectorExtension",
-              "org.odpi.openmetadata.frameworks.auditlog.AuditLoggingComponent",
-              "org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSMetadataCollectionManager"
-            ]
-          },
-          "endpoint": {
-            "class": "Endpoint",
-            "headerVersion": 0,
-            "address": "https://localhost:7443/servers/myMetadataServer"
-          }
-        },
-        "eventsToSaveRule": "ALL",
-        "eventsToSendRule": "ALL"
-      }
+  "accessServicesConfig": [
+    {
+      "class": "AccessServiceConfig",
+      "accessServiceName": "Connected Asset Services",
+      "accessServiceURLMarker": "connected-asset",
+      "accessServiceOperationalStatus": "ENABLED"
     },
-    "auditTrail": [
-      "Sun Jun 11 20:49:09 BST 2023 garygeeke updated configuration for local server type name to Metadata Access Store.",
-      "Sun Jun 11 20:52:09 BST 2023 garygeeke updated configuration for the local repository."
-    ]
-  }
+    {
+      "class": "AccessServiceConfig",
+      "accessServiceName": "Open Metadata Store Services",
+      "accessServiceURLMarker": "open-metadata-store",
+      "accessServiceOperationalStatus": "ENABLED"
+    },
+    {
+      "class": "AccessServiceConfig",
+      "accessServiceName": "Open Governance Framework Services",
+      "accessServiceURLMarker": "open-governance-service",
+      "accessServiceOperationalStatus": "ENABLED"
+    }
+  ]
 }
 ```
 
-The next command to configure the server is to enable the [Open Metadata Access Services (OMASs)](/services/omas).  These are specialized open metadata and governance services.  
+You can ask what type of server a configuration document describes.
 
-It is possible to activate each OMAS individually, but for the sake of this exercise we are going to activate them all using this command (request **5.** in Postman).
-
-```
-GET https://localhost:7443/open-metadata/admin-services/users/garygeeke/servers/myMetadataServer/access-services/no-topics
-```
-
-The OMASs provide both REST APIs and notifications.  The `no-topics` part of the command turns off the notifications, so we don't need to set up Apache Kafka for this exercise.
-
-The final command requests that an [Open Metadata Archive](/concepts/open-metadata-archive) is loaded to provide some sample metadata.  The name of the open metadata archive file (`content-packs/SimpleCatalog.json`) is sent in the request body.
-
-```
-GET https://localhost:7443/open-metadata/admin-services/users/garygeeke/servers/myMetadataServer/open-metadata-archives/file
+```bash
+curl --insecure -X GET https://localhost:7443/open-metadata/admin-services/servers/myMetadataServer/server-type-classification \
+  -H "Authorization: Bearer $TOKEN"
 ```
 
-When the configuration is next queried (this is request **2.** in Postman), the complete configuration document is shown.
+The start of the response shows that *myMetadataServer* is a metadata access store:
 
 ```json
 {
-  "class": "OMAGServerConfigResponse",
+  "class": "ServerClassificationResponse",
   "relatedHTTPCode": 200,
-  "omagserverConfig": {
-    "class": "OMAGServerConfig",
-    "versionId": "V2.0",
-    "localServerId": "b49ab686-7b3b-4429-97fd-8d964ef3a4ff",
-    "localServerName": "myMetadataServer",
-    "localServerType": "Metadata Access Store",
-    "localServerURL": "https://localhost:7443",
-    "localServerUserId": "OMAGServer",
-    "maxPageSize": 1000,
-    "accessServicesConfig": [
-      {
-        "class": "AccessServiceConfig",
-        "accessServiceId": 210,
-        "accessServiceDevelopmentStatus": "TECHNICAL_PREVIEW",
-        "accessServiceAdminClass": "org.odpi.openmetadata.accessservices.datamanager.admin.DataManagerAdmin",
-        "accessServiceName": "Data Manager",
-        "accessServiceFullName": "Data Manager OMAS",
-        "accessServiceURLMarker": "data-manager",
-        "accessServiceDescription": "Capture changes to the data stores and data set managed by a data manager such as a database server, content manager or file system.",
-        "accessServiceWiki": "https://egeria-project.org/services/omas/data-manager/overview/",
-        "accessServiceOperationalStatus": "ENABLED"
-      },
-      {
-        "class": "AccessServiceConfig",
-        "accessServiceId": 213,
-        "accessServiceDevelopmentStatus": "IN_DEVELOPMENT",
-        "accessServiceAdminClass": "org.odpi.openmetadata.accessservices.designmodel.admin.DesignModelAdmin",
-        "accessServiceName": "Design Model",
-        "accessServiceFullName": "Design Model OMAS",
-        "accessServiceURLMarker": "design-model",
-        "accessServiceDescription": "Exchange design model content with tools and standard packages",
-        "accessServiceWiki": "https://egeria-project.org/services/omas/design-model/overview/",
-        "accessServiceOperationalStatus": "ENABLED"
-      },
-      {
-        "class": "AccessServiceConfig",
-        "accessServiceId": 204,
-        "accessServiceDevelopmentStatus": "IN_DEVELOPMENT",
-        "accessServiceAdminClass": "org.odpi.openmetadata.accessservices.assetmanager.admin.AssetManagerAdmin",
-        "accessServiceName": "Asset Manager",
-        "accessServiceFullName": "Asset Manager OMAS",
-        "accessServiceURLMarker": "asset-manager",
-        "accessServiceDescription": "Manage metadata from a third party asset manager",
-        "accessServiceWiki": "https://egeria-project.org/services/omas/asset-manager/overview/",
-        "accessServiceOperationalStatus": "ENABLED"
-      },
-      {
-        "class": "AccessServiceConfig",
-        "accessServiceId": 208,
-        "accessServiceDevelopmentStatus": "IN_DEVELOPMENT",
-        "accessServiceAdminClass": "org.odpi.openmetadata.accessservices.itinfrastructure.admin.ITInfrastructureAdmin",
-        "accessServiceName": "IT Infrastructure",
-        "accessServiceFullName": "IT Infrastructure OMAS",
-        "accessServiceURLMarker": "it-infrastructure",
-        "accessServiceDescription": "Manage information about the deployed IT infrastructure",
-        "accessServiceWiki": "https://egeria-project.org/services/omas/it-infrastructure/overview/",
-        "accessServiceOperationalStatus": "ENABLED"
-      },
-      {
-        "class": "AccessServiceConfig",
-        "accessServiceId": 212,
-        "accessServiceDevelopmentStatus": "IN_DEVELOPMENT",
-        "accessServiceAdminClass": "org.odpi.openmetadata.accessservices.datascience.admin.DataScienceAdmin",
-        "accessServiceName": "Data Science",
-        "accessServiceFullName": "Data Science OMAS",
-        "accessServiceURLMarker": "data-science",
-        "accessServiceDescription": "Create and manage data science definitions and models",
-        "accessServiceWiki": "https://egeria-project.org/services/omas/data-science/overview/",
-        "accessServiceOperationalStatus": "ENABLED"
-      },
-      {
-        "class": "AccessServiceConfig",
-        "accessServiceId": 207,
-        "accessServiceDevelopmentStatus": "IN_DEVELOPMENT",
-        "accessServiceAdminClass": "org.odpi.openmetadata.accessservices.communityprofile.admin.CommunityProfileAdmin",
-        "accessServiceName": "Community Profile",
-        "accessServiceFullName": "Community Profile OMAS",
-        "accessServiceURLMarker": "community-profile",
-        "accessServiceDescription": "Define personal profile and collaborate",
-        "accessServiceWiki": "https://egeria-project.org/services/omas/community-profile/overview/",
-        "accessServiceOperationalStatus": "ENABLED"
-      },
-      {
-        "class": "AccessServiceConfig",
-        "accessServiceId": 215,
-        "accessServiceDevelopmentStatus": "TECHNICAL_PREVIEW",
-        "accessServiceAdminClass": "org.odpi.openmetadata.accessservices.digitalarchitecture.admin.DigitalArchitectureAdmin",
-        "accessServiceName": "Digital Architecture",
-        "accessServiceFullName": "Digital Architecture OMAS",
-        "accessServiceURLMarker": "digital-architecture",
-        "accessServiceDescription": "Design of the digital services for an organization",
-        "accessServiceWiki": "https://egeria-project.org/services/omas/digital-architecture/overview/",
-        "accessServiceOperationalStatus": "ENABLED"
-      },
-      {
-        "class": "AccessServiceConfig",
-        "accessServiceId": 205,
-        "accessServiceDevelopmentStatus": "STABLE",
-        "accessServiceAdminClass": "org.odpi.openmetadata.accessservices.assetowner.admin.AssetOwnerAdmin",
-        "accessServiceName": "Asset Owner",
-        "accessServiceFullName": "Asset Owner OMAS",
-        "accessServiceURLMarker": "asset-owner",
-        "accessServiceDescription": "Manage an asset",
-        "accessServiceWiki": "https://egeria-project.org/services/omas/asset-owner/overview/",
-        "accessServiceOperationalStatus": "ENABLED"
-      },
-      {
-        "class": "AccessServiceConfig",
-        "accessServiceId": 225,
-        "accessServiceDevelopmentStatus": "IN_DEVELOPMENT",
-        "accessServiceAdminClass": "org.odpi.openmetadata.accessservices.stewardshipaction.admin.StewardshipActionAdmin",
-        "accessServiceName": "Stewardship Action",
-        "accessServiceFullName": "Stewardship Action OMAS",
-        "accessServiceURLMarker": "stewardship-action",
-        "accessServiceDescription": "Manage exceptions and actions from open governance",
-        "accessServiceWiki": "https://egeria-project.org/services/omas/stewardship-action/overview/",
-        "accessServiceOperationalStatus": "ENABLED"
-      },
-      {
-        "class": "AccessServiceConfig",
-        "accessServiceId": 220,
-        "accessServiceDevelopmentStatus": "IN_DEVELOPMENT",
-        "accessServiceAdminClass": "org.odpi.openmetadata.accessservices.governanceprogram.admin.GovernanceProgramAdmin",
-        "accessServiceName": "Governance Program",
-        "accessServiceFullName": "Governance Program OMAS",
-        "accessServiceURLMarker": "governance-program",
-        "accessServiceDescription": "Manage the governance program",
-        "accessServiceWiki": "https://egeria-project.org/services/omas/governance-program/overview/",
-        "accessServiceOperationalStatus": "ENABLED"
-      },
-      {
-        "class": "AccessServiceConfig",
-        "accessServiceId": 216,
-        "accessServiceDevelopmentStatus": "IN_DEVELOPMENT",
-        "accessServiceAdminClass": "org.odpi.openmetadata.accessservices.digitalservice.admin.DigitalServiceAdmin",
-        "accessServiceName": "Digital Service",
-        "accessServiceFullName": "Digital Service OMAS",
-        "accessServiceURLMarker": "digital-service",
-        "accessServiceDescription": "Manage a digital service through its lifecycle",
-        "accessServiceWiki": "https://egeria-project.org/services/omas/digital-service/overview/",
-        "accessServiceOperationalStatus": "ENABLED"
-      },
-      {
-        "class": "AccessServiceConfig",
-        "accessServiceId": 203,
-        "accessServiceDevelopmentStatus": "IN_DEVELOPMENT",
-        "accessServiceAdminClass": "org.odpi.openmetadata.accessservices.assetlineage.admin.AssetLineageAdmin",
-        "accessServiceName": "Asset Lineage",
-        "accessServiceFullName": "Asset Lineage OMAS",
-        "accessServiceURLMarker": "asset-lineage",
-        "accessServiceDescription": "Store asset lineage",
-        "accessServiceWiki": "https://egeria-project.org/services/omas/asset-lineage/overview/",
-        "accessServiceOperationalStatus": "ENABLED"
-      },
-      {
-        "class": "AccessServiceConfig",
-        "accessServiceId": 201,
-        "accessServiceDevelopmentStatus": "STABLE",
-        "accessServiceAdminClass": "org.odpi.openmetadata.accessservices.assetconsumer.admin.AssetConsumerAdmin",
-        "accessServiceName": "Asset Consumer",
-        "accessServiceFullName": "Asset Consumer OMAS",
-        "accessServiceURLMarker": "asset-consumer",
-        "accessServiceDescription": "Access assets through connectors",
-        "accessServiceWiki": "https://egeria-project.org/services/omas/asset-consumer/overview/",
-        "accessServiceOperationalStatus": "ENABLED"
-      },
-      {
-        "class": "AccessServiceConfig",
-        "accessServiceId": 214,
-        "accessServiceDevelopmentStatus": "IN_DEVELOPMENT",
-        "accessServiceAdminClass": "org.odpi.openmetadata.accessservices.devops.admin.DevOpsAdmin",
-        "accessServiceName": "DevOps",
-        "accessServiceFullName": "DevOps OMAS",
-        "accessServiceURLMarker": "devops",
-        "accessServiceDescription": "Manage a DevOps pipeline",
-        "accessServiceWiki": "https://egeria-project.org/services/omas/dev-ops/overview/",
-        "accessServiceOperationalStatus": "ENABLED"
-      },
-      {
-        "class": "AccessServiceConfig",
-        "accessServiceId": 224,
-        "accessServiceDevelopmentStatus": "IN_DEVELOPMENT",
-        "accessServiceAdminClass": "org.odpi.openmetadata.accessservices.softwaredeveloper.admin.SoftwareDeveloperAdmin",
-        "accessServiceName": "Software Developer",
-        "accessServiceFullName": "Software Developer OMAS",
-        "accessServiceURLMarker": "software-developer",
-        "accessServiceDescription": "Interact with software development tools",
-        "accessServiceWiki": "https://egeria-project.org/services/omas/software-developer/overview/",
-        "accessServiceOperationalStatus": "ENABLED"
-      },
-      {
-        "class": "AccessServiceConfig",
-        "accessServiceId": 221,
-        "accessServiceDevelopmentStatus": "IN_DEVELOPMENT",
-        "accessServiceAdminClass": "org.odpi.openmetadata.accessservices.projectmanagement.admin.ProjectManagementAdmin",
-        "accessServiceName": "Project Management",
-        "accessServiceFullName": "Project Management OMAS",
-        "accessServiceURLMarker": "project-management",
-        "accessServiceDescription": "Manage governance related projects",
-        "accessServiceWiki": "https://egeria-project.org/services/omas/project-management/overview/",
-        "accessServiceOperationalStatus": "ENABLED"
-      },
-      {
-        "class": "AccessServiceConfig",
-        "accessServiceId": 219,
-        "accessServiceDevelopmentStatus": "IN_DEVELOPMENT",
-        "accessServiceAdminClass": "org.odpi.openmetadata.accessservices.governanceengine.admin.GovernanceEngineAdmin",
-        "accessServiceName": "Governance Engine",
-        "accessServiceFullName": "Governance Engine OMAS",
-        "accessServiceURLMarker": "governance-engine",
-        "accessServiceDescription": "Set up an operational governance engine",
-        "accessServiceWiki": "https://egeria-project.org/services/omas/governance-engine/overview/",
-        "accessServiceOperationalStatus": "ENABLED"
-      },
-      {
-        "class": "AccessServiceConfig",
-        "accessServiceId": 211,
-        "accessServiceDevelopmentStatus": "IN_DEVELOPMENT",
-        "accessServiceAdminClass": "org.odpi.openmetadata.accessservices.dataprivacy.admin.DataPrivacyAdmin",
-        "accessServiceName": "Data Privacy",
-        "accessServiceFullName": "Data Privacy OMAS",
-        "accessServiceURLMarker": "data-privacy",
-        "accessServiceDescription": "Manage governance of privacy",
-        "accessServiceWiki": "https://egeria-project.org/services/omas/data-privacy/overview/",
-        "accessServiceOperationalStatus": "ENABLED"
-      },
-      {
-        "class": "AccessServiceConfig",
-        "accessServiceId": 222,
-        "accessServiceDevelopmentStatus": "IN_DEVELOPMENT",
-        "accessServiceAdminClass": "org.odpi.openmetadata.accessservices.securitymanager.admin.SecurityManagerAdmin",
-        "accessServiceName": "Security Manager",
-        "accessServiceFullName": "Security Manager OMAS",
-        "accessServiceURLMarker": "security-manager",
-        "accessServiceDescription": "Manages exchange of metadata with a security service",
-        "accessServiceWiki": "https://egeria-project.org/services/omas/security-manager/overview/",
-        "accessServiceOperationalStatus": "ENABLED"
-      }
-    ],
-    "repositoryServicesConfig": {
-      "class": "RepositoryServicesConfig",
-      "auditLogConnections": [
-        {
-          "class": "Connection",
-          "headerVersion": 0,
-          "qualifiedName": "Console- default",
-          "displayName": "Console",
-          "connectorType": {
-            "class": "ConnectorType",
-            "headerVersion": 0,
-            "type": {
-              "typeId": "954421eb-33a6-462d-a8ca-b5709a1bd0d4",
-              "typeName": "ConnectorType",
-              "typeVersion": 1,
-              "typeDescription": "A set of properties describing a type of connector."
-            },
-            "guid": "4afac741-3dcc-4c60-a4ca-a6dede994e3f",
-            "qualifiedName": "Egeria:AuditLogDestinationConnector:Console",
-            "displayName": "Console Audit Log Destination Connector",
-            "description": "Connector supports logging of audit log messages to stdout.",
-            "connectorProviderClassName": "org.odpi.openmetadata.adapters.repositoryservices.auditlogstore.console.ConsoleAuditLogStoreProvider",
-            "connectorFrameworkName": "Open Connector Framework (OCF)",
-            "connectorInterfaceLanguage": "Java",
-            "connectorInterfaces": [
-              "org.odpi.openmetadata.frameworks.connectors.SecureConnectorExtension",
-              "org.odpi.openmetadata.repositoryservices.connectors.stores.auditlogstore.OMRSAuditLogStore"
-            ],
-            "recognizedConfigurationProperties": [
-              "supportedSeverities"
-            ]
-          },
-          "configurationProperties": {
-            "supportedSeverities": [
-              "<Unknown>",
-              "Information",
-              "Event",
-              "Decision",
-              "Action",
-              "Error",
-              "Exception",
-              "Security",
-              "Startup",
-              "Shutdown",
-              "Asset",
-              "Types",
-              "Cohort"
-            ]
-          }
-        }
-      ],
-      "openMetadataArchiveConnections": [
-        {
-          "class": "Connection",
-          "headerVersion": 0,
-          "displayName": "Open Metadata Archive File content-packs/SimpleCatalog.json Connection",
-          "connectorType": {
-            "class": "ConnectorType",
-            "headerVersion": 0,
-            "type": {
-              "typeId": "954421eb-33a6-462d-a8ca-b5709a1bd0d4",
-              "typeName": "ConnectorType",
-              "typeVersion": 1,
-              "typeDescription": "A set of properties describing a type of connector."
-            },
-            "guid": "f4b49aa8-4f8f-4e0d-a725-fef8fa6ae722",
-            "qualifiedName": "Egeria:OpenMetadataArchiveStoreConnector:File",
-            "displayName": "File-based Open Metadata Archive Store Connector",
-            "description": "Connector supports storing of an open metadata archive as a single file stored using JSON format.",
-            "connectorProviderClassName": "org.odpi.openmetadata.adapters.repositoryservices.archiveconnector.file.FileBasedOpenMetadataArchiveStoreProvider",
-            "connectorFrameworkName": "Open Connector Framework (OCF)",
-            "connectorInterfaceLanguage": "Java",
-            "connectorInterfaces": [
-              "org.odpi.openmetadata.frameworks.connectors.SecureConnectorExtension",
-              "org.odpi.openmetadata.frameworks.auditlog.AuditLoggingComponent",
-              "org.odpi.openmetadata.repositoryservices.connectors.stores.archivestore.OpenMetadataArchiveStore"
-            ]
-          },
-          "endpoint": {
-            "class": "Endpoint",
-            "headerVersion": 0,
-            "address": "content-packs/SimpleCatalog.json"
-          }
-        }
-      ],
-      "localRepositoryConfig": {
-        "class": "LocalRepositoryConfig",
-        "metadataCollectionId": "02694e83-a284-4f03-ac0c-34bfa2ce5c65",
-        "localRepositoryMode": "OPEN_METADATA_NATIVE",
-        "localRepositoryLocalConnection": {
-          "class": "Connection",
-          "headerVersion": 0,
-          "displayName": "In Memory Local Repository Connection",
-          "connectorType": {
-            "class": "ConnectorType",
-            "headerVersion": 0,
-            "type": {
-              "typeId": "954421eb-33a6-462d-a8ca-b5709a1bd0d4",
-              "typeName": "ConnectorType",
-              "typeVersion": 1,
-              "typeDescription": "A set of properties describing a type of connector."
-            },
-            "guid": "65cc9091-757f-4bcd-b937-426160be8bc2",
-            "qualifiedName": "Egeria:OMRSRepositoryConnector:InMemory",
-            "displayName": "In Memory OMRS Repository Connector",
-            "description": "Native open metadata repository connector that maps open metadata calls to a set of in memory hash maps - demo use only.",
-            "connectorProviderClassName": "org.odpi.openmetadata.adapters.repositoryservices.inmemory.repositoryconnector.InMemoryOMRSRepositoryConnectorProvider",
-            "connectorFrameworkName": "Open Connector Framework (OCF)",
-            "connectorInterfaceLanguage": "Java",
-            "connectorInterfaces": [
-              "org.odpi.openmetadata.frameworks.connectors.SecureConnectorExtension",
-              "org.odpi.openmetadata.frameworks.auditlog.AuditLoggingComponent",
-              "org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSMetadataCollectionManager"
-            ]
-          }
-        },
-        "localRepositoryRemoteConnection": {
-          "class": "Connection",
-          "headerVersion": 0,
-          "displayName": "Local Repository Remote Connection",
-          "connectorType": {
-            "class": "ConnectorType",
-            "headerVersion": 0,
-            "type": {
-              "typeId": "954421eb-33a6-462d-a8ca-b5709a1bd0d4",
-              "typeName": "ConnectorType",
-              "typeVersion": 1,
-              "typeDescription": "A set of properties describing a type of connector."
-            },
-            "guid": "75ea56d1-656c-43fb-bc0c-9d35c5553b9e",
-            "qualifiedName": "Egeria:OMRSRepositoryConnector:CohortMemberClient:REST",
-            "displayName": "REST Cohort Member Client Connector",
-            "description": "Cohort member client connector that provides access to open metadata located in a remote repository via REST calls.",
-            "connectorProviderClassName": "org.odpi.openmetadata.adapters.repositoryservices.rest.repositoryconnector.OMRSRESTRepositoryConnectorProvider",
-            "connectorFrameworkName": "Open Connector Framework (OCF)",
-            "connectorInterfaceLanguage": "Java",
-            "connectorInterfaces": [
-              "org.odpi.openmetadata.frameworks.connectors.SecureConnectorExtension",
-              "org.odpi.openmetadata.frameworks.auditlog.AuditLoggingComponent",
-              "org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSMetadataCollectionManager"
-            ]
-          },
-          "endpoint": {
-            "class": "Endpoint",
-            "headerVersion": 0,
-            "address": "https://localhost:7443/servers/myMetadataServer"
-          }
-        },
-        "eventsToSaveRule": "ALL",
-        "eventsToSendRule": "ALL"
-      },
-      "enterpriseAccessConfig": {
-        "class": "EnterpriseAccessConfig",
-        "enterpriseMetadataCollectionName": "myMetadataServer Enterprise Metadata Collection",
-        "enterpriseMetadataCollectionId": "78fbc21f-ffff-45ad-9466-310fc70337d0",
-        "enterpriseOMRSTopicConnection": {
-          "class": "VirtualConnection",
-          "headerVersion": 0,
-          "displayName": "Enterprise OMRS Topic Connection",
-          "connectorType": {
-            "class": "ConnectorType",
-            "headerVersion": 0,
-            "type": {
-              "typeId": "954421eb-33a6-462d-a8ca-b5709a1bd0d4",
-              "typeName": "ConnectorType",
-              "typeVersion": 1,
-              "typeDescription": "A set of properties describing a type of connector."
-            },
-            "qualifiedName": "org.odpi.openmetadata.repositoryservices.connectors.omrstopic.OMRSTopicProvider",
-            "displayName": "OMRS Topic Connector",
-            "description": "Provides access to the OMRS Topic that is used to exchange events between members of a cohort, or to notify Open Metadata Access Services (OMASs) of changes to metadata in the enterprise.",
-            "connectorProviderClassName": "org.odpi.openmetadata.repositoryservices.connectors.omrstopic.OMRSTopicProvider",
-            "connectorFrameworkName": "Open Connector Framework (OCF)",
-            "connectorInterfaceLanguage": "Java",
-            "connectorInterfaces": [
-              "org.odpi.openmetadata.frameworks.connectors.SecureConnectorExtension",
-              "org.odpi.openmetadata.frameworks.auditlog.AuditLoggingComponent",
-              "org.odpi.openmetadata.repositoryservices.connectors.openmetadatatopic.OpenMetadataTopicListener",
-              "org.odpi.openmetadata.frameworks.connectors.VirtualConnectorExtension",
-              "org.odpi.openmetadata.repositoryservices.connectors.omrstopic.OMRSTopic"
-            ]
-          },
-          "embeddedConnections": [
-            {
-              "class": "EmbeddedConnection",
-              "headerVersion": 0,
-              "position": 0,
-              "displayName": "Enterprise OMRS Events",
-              "embeddedConnection": {
-                "class": "Connection",
-                "headerVersion": 0,
-                "displayName": "Kafka Event Bus Connection",
-                "connectorType": {
-                  "class": "ConnectorType",
-                  "headerVersion": 0,
-                  "type": {
-                    "typeId": "954421eb-33a6-462d-a8ca-b5709a1bd0d4",
-                    "typeName": "ConnectorType",
-                    "typeVersion": 1,
-                    "typeDescription": "A set of properties describing a type of connector."
-                  },
-                  "guid": "ed8e682b-2fec-4403-b551-02f8c46322ef",
-                  "qualifiedName": "Egeria:OpenMetadataTopicConnector:InMemory",
-                  "displayName": "In Memory Open Metadata Topic Connector",
-                  "description": "In Memory Open Metadata Topic Connector supports string based events over an in memory event bus.",
-                  "connectorProviderClassName": "org.odpi.openmetadata.adapters.eventbus.topic.inmemory.InMemoryOpenMetadataTopicProvider",
-                  "connectorFrameworkName": "Open Connector Framework (OCF)",
-                  "connectorInterfaceLanguage": "Java",
-                  "connectorInterfaces": [
-                    "org.odpi.openmetadata.frameworks.connectors.SecureConnectorExtension",
-                    "org.odpi.openmetadata.frameworks.auditlog.AuditLoggingComponent",
-                    "java.lang.Runnable",
-                    "org.odpi.openmetadata.repositoryservices.connectors.openmetadatatopic.OpenMetadataTopic"
-                  ]
-                },
-                "endpoint": {
-                  "class": "Endpoint",
-                  "headerVersion": 0,
-                  "address": "myMetadataServer.openmetadata.repositoryservices.enterprise.myMetadataServer.OMRSTopic"
-                },
-                "configurationProperties": {
-                  "local.server.id": "b49ab686-7b3b-4429-97fd-8d964ef3a4ff"
-                }
-              }
-            }
-          ]
-        },
-        "enterpriseOMRSTopicProtocolVersion": "V1"
-      }
-    },
-    "auditTrail": [
-      "Sun Jun 11 20:49:09 BST 2023 garygeeke updated configuration for local server type name to Metadata Access Store.",
-      "Sun Jun 11 20:52:09 BST 2023 garygeeke updated configuration for the local repository.",
-      "Sun Jun 11 20:58:16 BST 2023 garygeeke updated configuration for access services.",
-      "Sun Jun 11 20:58:16 BST 2023 garygeeke updated configuration for enterprise repository services (used by access services).",
-      "Sun Jun 11 21:07:23 BST 2023 garygeeke updated list of open metadata archives loaded at server start up."
-    ]
-  }
-}
+  "serverTypeClassification": {
+    "serverTypeName": "Metadata Access Store",
+    "serverTypeDescription": "Server that is a metadata access server with its own native open metadata repository.",
+    ...
 ```
 
-You have probably noticed how quickly the configuration document grew into a complex structure. The commands you used made use of all the configuration default values. There are other commands that enable you to customize the configuration document to
-adapt it to specific environment.  However, the defaults provide a good starting point.
+#### Configuring the view server
+
+The view server also starts with its basic properties.
+
+```bash
+curl --insecure -X POST https://localhost:7443/open-metadata/admin-services/servers/myViewServer/server-properties \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "class": "ServerPropertiesRequestBody",
+    "localServerDescription": "View server for the OMAG server tutorial.",
+    "organizationName": "Coco Pharmaceuticals",
+    "localServerURL": "~{egeriaEndpoint}~",
+    "localServerUserId": "viewnpa",
+    "secretsStoreProvider": "~{secretsStoreProvider}~",
+    "secretsStoreLocation": "~{egeriaServersSecretsStore}~",
+    "secretsStoreCollection": "~{egeriaServersSecretsCollection}~",
+    "maxPageSize": 1000
+  }'
+```
+
+This command enables all the view services.  The request body tells them to call *myMetadataServer*, and where to find the credentials to use.
+
+```bash
+curl --insecure -X POST https://localhost:7443/open-metadata/admin-services/servers/myViewServer/view-services \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "class": "ViewServiceRequestBody",
+    "omagserverName": "myMetadataServer",
+    "omagserverPlatformRootURL": "~{egeriaEndpoint}~",
+    "secretsStoreProvider": "~{secretsStoreProvider}~",
+    "secretsStoreLocation": "~{egeriaServersSecretsStore}~",
+    "secretsStoreCollection": "~{egeriaServersSecretsCollection}~"
+  }'
+```
+
+Query the configuration of `myViewServer` to see an entry for each view service.
+
+```bash
+curl --insecure -X GET https://localhost:7443/open-metadata/admin-services/servers/myViewServer/configuration \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+Both configuration documents are now complete.  The commands made use of the default values for many of the properties.  There are other commands that customize the configuration document for a specific environment.
 
 !!! education "Further reading"
-    The contents of this tutorial cover a very simple OMAG server configuration. For guidance on configuring more complex OMAG servers see the [Administration Services User Guide](/guides/admin).
-
-
-
-
-
+    This tutorial covers simple OMAG server configurations.  For guidance on configuring other types of OMAG server, see the [Administration Services User Guide](/guides/admin).

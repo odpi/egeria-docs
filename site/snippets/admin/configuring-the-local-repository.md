@@ -87,7 +87,7 @@ Egeria provides a number of implementations of such a repository -- only one of 
 
 ### Remove the native repository connector
 
-This command removes all configuration for the local repository. This includes the [local metadata collection id](/services/omrs/metdata-repositories/#metadata-collection-id). If a new local repository is added, it will have a new local metadata collection id and will not be able to automatically re-register with its cohort(s).
+This command removes all configuration for the local repository. This includes the [local metadata collection id](/services/omrs/metadata-repositories/#metadata-collection-id). If a new local repository is added, it will have a new local metadata collection id and will not be able to automatically re-register with its cohort(s).
 
 !!! delete "Remove the local repository"
     ```

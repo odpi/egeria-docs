@@ -49,7 +49,7 @@ These reuse the same vendor-neutral annotation types as PostgreSQL, Microsoft SQ
 
 | Annotation Type                          | Attached to                | What it captures                                                                                                                   |
 |--------------------------------------------|-----------------------------|----------------------------------------------------------------------------------------------------------------------------------------|
-| **Capture Database Measurements**        | The database                | Overall size (from `pragma_database_size()`), and counts of schemas/tables/columns.  There is no rows fetched/inserted/updated/deleted field at all - DuckDB has no equivalent of PostgreSQL's `pg_stat_database`. |
+| **Capture Database Measurements**        | The database                | The *Access Status*, which is *Partially Surveyed* if some of the information could not be read; overall size (from `pragma_database_size()`), and counts of schemas/tables/columns.  There is no rows fetched/inserted/updated/deleted field at all - DuckDB has no equivalent of PostgreSQL's `pg_stat_database`. |
 | **Capture Database Schema Measurements** | Each schema in the database | Counts of tables, views and columns.  There is no total table size field - DuckDB has no per-table byte-size catalog view.               |
 | **Capture Database Table Measurements**  | Each table/view             | Table name, type (Table or View), column count, whether it has indexes, and the query definition (for views).  There is no table size, owner, row insert/update/delete counts, has-triggers or has-row-security field - DuckDB has none of these concepts. |
 | **Capture Database Column Measurements** | Each column                 | Data type and whether nulls are allowed.  There is no average column width, distinct-value count or most-common-value field - DuckDB does not expose collected column statistics through a catalog view the way the other four connectors' source databases do. |
@@ -80,6 +80,8 @@ DuckDB's `ATTACH` statement can federate the database with another DuckDB file, 
 |--------------------------------------------|------------------|------------------------------------------------------------------------------------------------------------------------------------|
 | **Capture Attached Data Source**         | The database      | One annotation per non-internal entry in `duckdb_databases()`: the alias it was `ATTACH`-ed under, its source type, its (password-redacted) location, and whether it is read-only. |
 | **Capture External File Data Source**    | The database      | One annotation per external-scan view found in `duckdb_views()`: the view name, the scan function used (`read_parquet()` etc, detected by pattern-matching the view's SQL definition), the file/object-store location, and the inferred format. |
+
+If one of the configured `attachStatements` fails, the survey continues, and the data source that could not be attached has a *Capture Attached Data Source* annotation with its alias, its location and an *Access Status* of *Failed*.  The error is in the audit log.  Passwords are removed from the statement before it is written to either place.
 
 ??? example "Example federation annotations"
     ```json

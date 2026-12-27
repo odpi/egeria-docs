@@ -45,7 +45,7 @@ The installed assembly gives you the option to run the platform directly from th
 
 ??? education "Working with the OMAG Server Platform"
     ### OMAG Server Platform tutorial
-    The [OMAG Server Platform tutorial](/education/tutorials/omag-server-tutorial) takes you through the process of starting and stopping the platform; configuring, starting and stopping servers and querying the status of the platform and its servers.
+    The [OMAG Server Platform tutorial](/education/tutorials/omag-server-tutorial/overview) takes you through the process of starting and stopping the platform; configuring, starting and stopping servers and querying the status of the platform and its servers.
 
 ??? education "Building a customized docker image"
     --8<-- "snippets/tasks/task-building-customized-docker-image.md"

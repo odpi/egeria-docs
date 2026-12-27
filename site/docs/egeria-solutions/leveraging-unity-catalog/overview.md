@@ -168,6 +168,10 @@ The [Unity Catalog connectors](https://github.com/odpi/egeria/tree/main/open-met
 | **Unity Catalog Server Synchronizer**         | [Integration Connector](/concepts/integration-connector)           | Bootstraps the cataloguing of a Unity Catalog Server by retrieving the catalogs and configuring the Inside Catalog Connector (below).                                 |
 | **Unity Catalog Inside Catalog Synchronizer** | [Integration Connector](/concepts/integration-connector)           | Synchronizes the metadata describing a Unity Catalog Server's catalogs, schemas, tables, functions and volumes between Unity Catalog and the Open Metadata Ecosystem. |
 
+### Catalogs that cannot be surveyed
+
+If the *Unity Catalog Server Survey* cannot list the schemas in a catalog, it continues with the remaining catalogs.  In the survey report, the description of that catalog starts with `[Failed]`, and its *Access Status* in the inventory of catalogs is *Failed*.  The survey still finishes with a completion status of `SURVEY_COMPLETED`, and the completion message says how many of the catalogs could not be surveyed.
+
 
 
 --8<-- "snippets/abbr.md"

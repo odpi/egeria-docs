@@ -12,10 +12,10 @@ The engine services run in the [engine host](/concepts/engine-host).  They provi
 
 | Name of the Engine Service                                                  | Type of Governance Service supported                                     | Partner service in the metadata                            |
 |-----------------------------------------------------------------------------|--------------------------------------------------------------------------|------------------------------------------------------------|
-| [Survey Action OMES](/services/omes/survey-action/overview)                 | [Survey Action Service](/concepts/survey-action-service)                 | [Open Metadata Store](/services/open-metadata-store)       |
-| [Governance Action OMES](/services/omes/governance-action/overview)         | [Governance Action Service](/concepts/governance-action-service)         | [Open Metadata Store](/services/open-metadata-store)       |
+| [Survey Action OMES](/services/omes/survey-action/overview)                 | [Survey Action Service](/concepts/survey-action-service)                 | [Open Metadata Store](/services/omf-metadata-management)       |
+| [Governance Action OMES](/services/omes/governance-action/overview)         | [Governance Action Service](/concepts/governance-action-service)         | [Open Metadata Store](/services/omf-metadata-management)       |
 | [Repository Governance OMES](/services/omes/repository-governance/overview) | [Repository Governance Service](/concepts/repository-governance-service) | [Open Metadata Repository Services (OMRS)](/services/omrs) |
-| [Watchdog Action OMES](/services/omes/watchdog-action/overview)             | [Watchdog Action Service](/concepts/watchdog-action-service)             | [Open Metadata Store](/services/open-metadata-store)       |
+| [Watchdog Action OMES](/services/omes/watchdog-action/overview)             | [Watchdog Action Service](/concepts/watchdog-action-service)             | [Open Metadata Store](/services/omf-metadata-management)       |
 
 
 The diagram below shows the generic picture of an engine service plugged into the Engine Host.  The [engine host services](/services/engine-host-services) provide most of the capability of the Engine Host.  This includes managing the retrieval of the [governance engine definitions](/concepts/governance-engine-definition) from the metadata access server that map the engine action requests to calls to the governance services.  

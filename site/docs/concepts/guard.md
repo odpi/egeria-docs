@@ -9,7 +9,7 @@ hide:
 
 # Guards
 
-Guards are labels that are produced by [governance services](/concepts/governance-service) when they complete and are used by the [Open Governance Services](/services/open-governance-services) to determine which [step](governance-action-process-step.md) to run next in a [governance action process](governance-action-process.md).
+Guards are labels that are produced by [governance services](/concepts/governance-service) when they complete and are used by the [Open Governance Services](/services/gaf-metadata-management) to determine which [step](governance-action-process-step.md) to run next in a [governance action process](governance-action-process.md).
 
 For example, in the process below, the governance service called *Get Day Of Week* produces a guard that represents the current day of the week.  This means that in its [specification](specification.md) it lists 7 *Produced Guard* properties (monday, tuesday, wednesday, thursday, friday, saturday and sunday).  Each of these possible guards are mapped to a step to run if that guard is produced.  When the process runs, the first step runs and produces at least one guard.  The steps linked to these guards are run.
 

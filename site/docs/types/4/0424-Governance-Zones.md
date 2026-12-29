@@ -38,7 +38,7 @@ The *ZoneMembership* classification is used to record the zones that an element 
 
 * *zoneMembership* - The list of governance zones that this element belongs to.
 
-An element that is [anchored](/concepts/anchor) to another element is governed by its anchor's zones unless it has a ZoneMembership classification of its own.  The server records the zones that govern each element - its own, or its anchor's - in the *zoneMembership* property of its [Anchors](/types/0/0010-Base-Model) classification, and uses them to filter searches.  See [Zones and anchored elements](/features/governance-zoning/overview#zones-and-anchored-elements).
+An element that is [anchored](/concepts/anchor) to another element is governed by its anchor's zones unless it has a ZoneMembership classification of its own.  The server records the anchor's zones in the *zoneMembership* property of the element's [Anchors](/types/0/0010-Base-Model) classification.  It uses the element's own zones, or those of its anchor if it has none, to filter searches.  See [Zones and anchored elements](/features/governance-zoning/overview#zones-and-anchored-elements).
 
 ## ZoneMembershipProfile classification
 

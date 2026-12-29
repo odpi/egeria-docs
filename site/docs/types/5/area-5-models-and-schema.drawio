@@ -466,7 +466,7 @@
     </mxGraphModel>
   </diagram>
   <diagram name="0505-Schema-Attributes" id="4GrBEy_7Aw3WSbm6_cvN">
-    <mxGraphModel dx="1425" dy="694" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+    <mxGraphModel dx="1425" dy="960" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
       <root>
         <mxCell id="dp80E5BfLT-rZpdb8q4U-0" />
         <mxCell id="dp80E5BfLT-rZpdb8q4U-1" parent="dp80E5BfLT-rZpdb8q4U-0" />
@@ -506,7 +506,7 @@
           <mxGeometry height="20" width="107" x="755" y="519" as="geometry" />
         </mxCell>
         <mxCell id="dp80E5BfLT-rZpdb8q4U-47" parent="dp80E5BfLT-rZpdb8q4U-1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="*" vertex="1">
-          <mxGeometry height="20" width="40" x="753" y="471.5" as="geometry" />
+          <mxGeometry height="20" width="40" x="753" y="492.5" as="geometry" />
         </mxCell>
         <mxCell id="dp80E5BfLT-rZpdb8q4U-48" parent="dp80E5BfLT-rZpdb8q4U-1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="0..1" vertex="1">
           <mxGeometry height="20" width="40" x="755" y="348" as="geometry" />
@@ -545,10 +545,10 @@
           <mxGeometry height="50" width="241" x="518" y="611" as="geometry" />
         </mxCell>
         <mxCell id="dp80E5BfLT-rZpdb8q4U-22" edge="1" parent="dp80E5BfLT-rZpdb8q4U-1" source="dp80E5BfLT-rZpdb8q4U-23" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.75;entryDx=0;entryDy=0;fontColor=#FF0000;endArrow=oval;endFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" target="dp80E5BfLT-rZpdb8q4U-24">
-          <mxGeometry relative="1" as="geometry">
+          <mxGeometry relative="1" x="-0.0017" as="geometry">
             <Array as="points">
               <mxPoint x="792" y="345.5" />
-              <mxPoint x="792" y="497" />
+              <mxPoint x="792" y="513.4" />
             </Array>
           </mxGeometry>
         </mxCell>

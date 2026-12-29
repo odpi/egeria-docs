@@ -205,6 +205,8 @@ All of these are read-only.  If you do not want the API documentation published,
 
 ## Authorization with the metadata security connectors
 
+[Security Access Control](/concepts/security-access-control) explains, on one page, how a request is checked and which operations can be controlled.  This section covers how the checks are configured.
+
 Authorization is delegated to two kinds of connector, described in [Open Metadata Security](/features/metadata-security/overview):
 
 * the [platform metadata security connector](/concepts/platform-metadata-security-connector), one per platform, which secures the [administration services](/services/admin-services/overview), [platform services](/services/platform-services/overview) and server operations; and
@@ -284,7 +286,7 @@ The server connector is called at several layers, and each layer is a separate i
     `validateUserForServer` looks for a security access control with the same name as the server, and checks the user against its `DEFAULT` list.  The quickstart defines one for each server - `qs-metadata-store` and `qs-view-server` admit `openMetadataMember`; `qs-integration-daemon` and `qs-engine-host` admit only `serverOperator`.
 
 ???+ info "Service and operation access"
-    Each service has a `ServiceAccessControl` whose `mappingProperties.serviceName` names it.  The `DEFAULT` list governs every operation, and a list named after an operation overrides it.  For example, the quickstart's `repository-services` control lets every `openMetadataMember` use the repository services, but limits `addTypeDef`, `reTypeEntity`, `purgeEntity` and similar operations to `metadataArchitect` (and, for the purges, `dataManagementProcess`).
+    `validateUserForService` looks for a security access control with the same name as the service - its full name, such as `Asset Maker API` - and checks the user against its `DEFAULT` list.  If there is no such control, every active user may call the service.  Lists named after a service's operations are not used at the moment (see [Known gaps in the code](#known-gaps-in-the-code)).
 
 ???+ info "Element access"
     `OpenMetadataElementSecurity` decides what a user may do with each element, using its [governance zones](#governance-zones), its owner and its anchor.  It also implements `selectConnection`, which chooses which of an asset's connections a user receives - important because a connection may carry credentials with more access than the user is entitled to.
@@ -294,7 +296,7 @@ The server connector is called at several layers, and each layer is a separate i
 
 ### Groups and roles
 
-Access lists may name users, or named lists from the user directory.  A named list has a `listTypeName` (such as `SecurityRole` or `SecurityGroup`) and its members are given in `userMembers` and `listMembers`.  The connector also builds these dynamic groups itself; their names can be changed with the connector property shown:
+Access lists name the named lists from the user directory.  The lists for a governance zone may also name individual users.  A named list has a `listTypeName` (such as `SecurityRole` or `SecurityGroup`) and its members are given in `userMembers` and `listMembers`.  The connector also builds these dynamic groups itself; their names can be changed with the connector property shown:
 
 | Default group | Configuration property | Members |
 |---|---|---|
@@ -303,7 +305,7 @@ Access lists may name users, or named lists from the user directory.  A named li
 | `contractUsers` | `contractorsGroupName` | Accounts of type `CONTRACTOR`. |
 | `externalUsers` | `externalUsersGroupName` | Accounts of type `EXTERNAL`. |
 | `digitalUsers` | `digitalUsersGroupName` | Accounts of type `DIGITAL`. |
-| `instanceOwner` | `instanceOwnerGroupName` | The owner of the element being accessed. |
+| `instanceOwner` | `instanceOwnerGroupName` | The users listed in the `userIds` property of the element's `Ownership` classification.  No one if there is no such classification; everyone if `userIds` is not set. |
 | `existingMaintainer` | `existingMaintainerGroupName` | People who have already maintained the element. |
 | `newMaintainer` | `newMaintainerGroupName` | People who have **not** yet maintained the element - used for separation-of-duties rules. |
 
@@ -327,13 +329,14 @@ Each addition or removal of a user account or access control is written to the a
 
 [Governance zones](/features/governance-zoning/overview) group metadata elements so that access can be controlled for the whole group.  An element lists its zones in the `zoneMembership` property of its `ZoneMembership` classification, and each zone is defined by a security access control of type `GovernanceZone` in the user directory - for example the quickstart's `egeria-runtime` zone lets every `openMetadataMember` read its contents (`READ` list) but only `runtimeManager` and `dataManagementProcess` change them (`DEFAULT` list).
 
-The rules applied by the Open Metadata Access Security Connector are set out in [Access control through governance zones](/features/governance-zoning/overview#access-control-through-governance-zones).  The points that matter most for assurance are:
+The rules applied by the Open Metadata Access Security Connector are set out in [Security Access Control](/concepts/security-access-control), with more detail on zones in [Access control through governance zones](/features/governance-zoning/overview#access-control-through-governance-zones).  The points that matter most for assurance are:
 
 * **An element with no zones is visible to every user with an active account.**  Elements that need protecting must be put in a zone - [templates](/features/governance-zoning/overview#using-templates) and the server's default zone settings help to do this consistently.
 * **Zone security fails closed.**  A zone without a security access control admits no one, so a misspelt zone name hides elements rather than exposing them.  The *OMAGServerPlatformCataloguer* integration connector flags zones that are missing from the user directory with a `MISSING-ZONE-ACCESS-CONTROL` exception.
 * A zone named after a userId is that user's personal zone.
 * Searches are filtered in the repository using the zones the user may read (`pushDownZoneFilter`, default `true`).  The filter relies on zone information held in each element's `Anchors` classification, which can be refreshed with the `resynchronize-anchors-zones` request type of the *Egeria Governance Engine*.
-* **An element with no recorded owner is treated as owned by everyone.**  This matters when a zone grants access to the `instanceOwner` group.  An anchored element with no zones of its own uses the ownership of its anchor, which is also recorded in its `Anchors` classification.  Before purging an anchor that has an owner, run `resynchronize-anchors-zones` if its anchored elements were created before release 6.4.  Otherwise, any [memento](/concepts/memento) or [promise](/concepts/promise) that is kept can be read by every user that the `instanceOwner` group would admit.
+* **An element with no `Ownership` classification has no owners.**  This matters when a zone grants access to the `instanceOwner` group: the group is empty for this element, so access depends on the other names in the zone's list.  If there is an `Ownership` classification then the users in its `userIds` property are the owners, and **if `userIds` is not set, everyone is an owner**, even if the `owner` property is set.
+* An anchored element with no zones of its own uses the ownership of its anchor, which is also recorded in its `Anchors` classification.  Before purging an anchor that has an owner, run `resynchronize-anchors-zones` if its anchored elements were created before release 6.4.  Otherwise, the owner may lose access to any [memento](/concepts/memento) or [promise](/concepts/promise) that is kept.
 
 !!! summary "Usage"
     Decide which collections of metadata need restricted access, define a zone and its security access control for each, and make sure new elements are created in the right zones.  Check regularly for `MISSING-ZONE-ACCESS-CONTROL` exceptions.
@@ -477,6 +480,8 @@ These behaviours of the code (branch `oak2026`) are worth recording in a securit
 |---|---|---|
 | `DELETE /api/token/logout` and `DELETE /servers/{serverName}/api/token/logout` | The token is revoked. | The call only removes the token from a token cache (`TokenClient`), and none is supplied, so the token stays valid until it expires.  Use a short `bearerTokenTimeout` to limit the exposure. |
 | `rsa.key-id` | A fixed signing key that survives a restart. | It only sets the key identifier (`kid`).  A new RSA key pair is generated at every start, so all tokens become invalid when the platform restarts, and a token from one platform is never accepted by another. |
+| Lists for a service's operations | A list named after an operation, such as `purgeEntity` in the sample `repository-services` control, limits who can call the operation. | `validateUserForServiceOperation` checks the `DEFAULT` list, whichever operation is called.  Use the lists for the server, the service and the governance zones to control access. |
+| Sample `repository-services` control | It controls who can call the repository services. | The control is looked up using the service's full name, `Open Metadata Repository Services (OMRS)`, and `mappingProperties.serviceName` is not used.  So the sample control has no effect, and every user that is permitted to use the server can call the service. |
 | Configuration document store | Encrypted at rest. | `FileBasedServerConfigStoreProvider` writes clear-text JSON and no encrypting store is supplied, so protect the files and keep secrets in a secrets store. |
 
 ??? education "Further information"

@@ -49,17 +49,24 @@ An element that is [anchored](/concepts/anchor) to another element does not usua
 
 ## Zones and anchored elements
 
-Many elements only make sense as part of another element - a schema and its columns are part of the asset they describe, a survey report and its annotations are part of the asset that was surveyed, and so on.  These elements are [anchored](/features/anchor-management/overview) to that element, and normally they share its visibility.  There is no need to give each of them a ZoneMembership classification; the server records the zones that govern each anchored element in its *Anchors* classification (its `zoneMembership` property):
+Many elements only make sense as part of another element - a schema and its columns are part of the asset they describe, a survey report and its annotations are part of the asset that was surveyed, and so on.  These elements are [anchored](/features/anchor-management/overview) to that element, and normally they share its visibility.  There is no need to give each of them a ZoneMembership classification; the server records the anchor's zones in the *Anchors* classification of each anchored element (its `zoneMembership` property):
 
 * An element with a ZoneMembership classification of its own is governed by those zones.  This is true of anchors, and also of anchored elements: a ZoneMembership classification on an anchored element **replaces** its anchor's zones rather than adding to them.  So an anchored element can be more restricted than its anchor - for example, a sensitive survey report attached to an asset that everyone may see - or more widely visible.
-* An anchored element with no ZoneMembership classification is governed by its anchor's zones.
+* An anchored element with no ZoneMembership classification is governed by its anchor's zones.  If the anchor has no zones of its own, and is itself anchored, the zones come from its anchor, and so on.
+* [Ownership](/types/4/0445-Governance-Roles/#ownership-classification) follows the same rule, but separately.  So the owner of an anchor is also the owner of an anchored element that has zones of its own, but no Ownership classification.
+
+These rules apply to every operation on the element: reading and searching, updating, classifying, linking, adding members to it, deleting, purging and restoring.
 * Anchors can themselves be anchored.  For example, a database is anchored to the software server that hosts it, and the database's schemas, tables and columns are anchored to the database.  The zones are passed down the levels: a column takes the zones that govern the database, which, if the database has no zones of its own, are the server's.
 
-The server keeps the Anchors classifications up to date.  When the zones of an element change, the change is passed to every element anchored to it that has no zones of its own, and on down through each level of anchoring.  An anchored element with zones of its own stops the change: it, and the elements beneath it, keep the zones they have.
+The server keeps the Anchors classifications up to date.  When the zones of an element change, the change is passed to every element anchored to it, and on down through each level of anchoring.  An anchored element with zones of its own also records the change, but passes its own zones to the elements beneath it, and so they do not change.
 
-The Anchors classification of an anchored element shows the zones that govern it, and is what the search filters use (see [Access control through governance zones](#access-control-through-governance-zones) and [Using zone membership to filter query results](#using-zone-membership-to-filter-query-results)).
+The Anchors classification of an anchored element always shows the zones of its anchor.  Any zones of its own are in its ZoneMembership classification, and override them.  The search filters use the ZoneMembership classification if the element has one, and the Anchors classification if it does not (see [Access control through governance zones](#access-control-through-governance-zones) and [Using zone membership to filter query results](#using-zone-membership-to-filter-query-results)).
 
-The Anchors classification also records the ownership of the element's anchor, from the anchor's [Ownership](/types/4/0445-Governance-Roles/#ownership-classification) classification.  The server keeps this up to date in the same way.  A zone can grant access to the owners of an element, and for an anchored element with no zones of its own, these are the owners of its anchor.  The recorded values are used when the anchor has been purged, but a [memento](/concepts/memento) or [promise](/concepts/promise) that was anchored to it has been kept.
+The Anchors classification also records the ownership of the element's anchor, from the anchor's [Ownership](/types/4/0445-Governance-Roles/#ownership-classification) classification.  The server keeps this up to date in the same way.  A zone can grant access to the owners of an element, and for an anchored element with no zones of its own, these are the owners of its anchor.  The recorded values are used when the anchor is not available:
+
+* when the anchor has been purged, but a [memento](/concepts/memento) or [promise](/concepts/promise) that was anchored to it has been kept.
+* when the anchor is not known to this server - for example, because the anchored element came from another member of the [cohort](/concepts/cohort-member) that does not share the anchor.  The element is only accessible if its anchor's zones are recorded.
+* when a server uses the `GOVERNANCE_ZONES` exchange rule to decide which elements to exchange with its cohorts.  The zones used are the element's own zones or, if it has none, those recorded in its *Anchors* classification.  An element in any of the excluded zones is not exchanged and, if there are included zones, the element must be in at least one of them.  A relationship is only exchanged if the elements at both ends are.
 
 ## Using templates
 
@@ -82,7 +89,7 @@ A user only has to have access through **either** of the listed zones to be able
 
 ## Access control through governance zones
 
-When the [Open Metadata Access Security Connector](/features/metadata-security/overview) is configured, it uses an element's zones to decide what each user may do with it:
+When the [Open Metadata Access Security Connector](/features/metadata-security/overview) is configured, it uses an element's zones to decide what each user may do with it.  This is one of a series of checks, which are explained in [Security Access Control](/concepts/security-access-control).  In summary:
 
 * An element with no zones is accessible to every user with an active user account.
 * Otherwise, the user needs **one** of the element's zones to permit the requested operation.  Each zone's permissions are defined by a [security access control](/concepts/security-access-control) of the same name in the OMAG Server Platform's user directory (see [Defining Governance Zones](#defining-governance-zones) below).
@@ -93,7 +100,7 @@ These rules belong to the security connector: the rest of the OMAG Server treats
 
 Searches are filtered in the repository by the zones each user may read.  This is on by default, and can be turned off by setting the security connector's `pushDownZoneFilter` configuration property to `false`.  Every element returned is still checked by the security connector, and an element in no zone is returned to every user.
 
-The search filter relies on the zones that the server records in each element's `Anchors` classification: the element's own zones, or, if it has none, the zones that govern its anchor (see [Zones and anchored elements](#zones-and-anchored-elements)).  Values written before the server maintained them, or loaded from an open metadata archive, can be out of date, and an element with out-of-date zones is hidden from the searches of users who may read it - so after an upgrade, some users may see less metadata than before until these values are refreshed.  Run the `resynchronize-anchors-zones` request type of the *Egeria Governance Engine* with no action targets to refresh them, and again after loading an archive.  The same request refreshes the ownership of the anchor that is recorded in each `Anchors` classification.  Corrections to reference copies are sent to the cohort member that owns them.  If any element can not be corrected, for example because that member is not connected, the run completes with `anchors-zones-resync-failed` and the server's audit log names each element.  Setting `pushDownZoneFilter` to `false` restores the earlier behaviour in the meantime, and is also a way to check whether a refresh is needed.
+The search filter uses the element's own zones or, if it has none, the zones of its anchor that the server records in the element's `Anchors` classification (see [Zones and anchored elements](#zones-and-anchored-elements)).  Values written before the server maintained them, or loaded from an open metadata archive, can be out of date, and an element with out-of-date zones is hidden from the searches of users who may read it - so after an upgrade, some users may see less metadata than before until these values are refreshed.  Run the `resynchronize-anchors-zones` request type of the *Egeria Governance Engine* with no action targets to refresh them, and again after loading an archive.  The same request refreshes the ownership of the anchor that is recorded in each `Anchors` classification.  Corrections to reference copies are sent to the cohort member that owns them.  If any element can not be corrected, for example because that member is not connected, the run completes with `anchors-zones-resync-failed` and the server's audit log names each element.  Setting `pushDownZoneFilter` to `false` restores the earlier behaviour in the meantime, and is also a way to check whether a refresh is needed.
 
 The last rule means that zone security fails closed: a mistyped zone name, or a zone that was never added to the user directory, hides its elements rather than exposing them.  Every governance zone that is used in `zoneMembership` must therefore be defined in the user directory.
 
@@ -260,11 +267,36 @@ This is the default definition for the `egeria-runtime`, `digital-products` and 
             - integrationConnector
             - governanceEngine
 ```
-The `associatedSecurityList` defines the permissions for the zone based on the requested operation (`READ`, `DEFAULT` for example, or it may be the name of a service operation).  The `DEFAULT` operation means any operation not explicitly listed.  
+The `associatedSecurityList` defines the permissions for the zone based on the requested operation (`READ` or `DEFAULT`, for example).  [Operations on elements](/concepts/security-access-control/#operations-on-elements) lists all of the operations and the requests that use them.  The `DEFAULT` operation means any operation not explicitly listed.  
 
 Under each operation are the security roles/groups that are permitted to perform that operation.
 
 The `associatedSecurityList` must be nested under the zone's name as shown.  A zone whose lists are missing, or misplaced, has no permissions and so [permits no-one](#access-control-through-governance-zones).
+
+### Linking elements together
+
+Most relationships change the element at one end of the relationship and just refer to the element at the other.  For example, adding a file to a collection changes the collection, not the file.  There is an operation for each:
+
+* `ATTACH` is needed on the element that is being changed.  This is the element at end 1 of the relationship or, if only the element at end 2 has an [anchor](/features/anchor-management/overview), the element at end 2.
+* `ATTACH_TO` is needed on the other element.  Unlike the other operations, a zone that does not list `ATTACH_TO` uses its `READ` list, and only uses its `DEFAULT` list if it has no `READ` list either.
+
+This means that anyone who can read an element can add it to a collection of their own.  To let users read the elements in a zone without being able to link to them, add an `ATTACH_TO` list to the zone:
+
+```yaml
+        associatedSecurityList:
+          READ:
+            - openMetadataMember
+          ATTACH_TO:
+            - digitalProductManager
+          DEFAULT:
+            - digitalProductManager
+```
+
+An element that is in more than one zone can be linked to if any one of its zones permits it.  If neither element has an anchor, the user needs `ATTACH` on both of them.  Two elements with the same anchor need the `UPDATE_PROPERTIES` operation on the anchor instead.
+
+Creating an element with a *parent* needs the same permission on the parent as creating the element and then linking it to the parent.  The exception is where the new element is anchored to the parent, or has the same anchor as the parent: this needs the `ADD_TO_ANCHOR` operation on the anchor.
+
+The `DETACH` operation controls who can remove a relationship.  `ATTACH_TO` is not checked, so users can always remove elements from their own collections.
 
 ## Zone Membership Profile
 

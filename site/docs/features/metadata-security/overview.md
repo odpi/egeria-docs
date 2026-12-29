@@ -113,7 +113,7 @@ The connector that can be defined for an OMAG Server offers a series of layers o
 
 #### OpenMetadataElementSecurity
 
-*OpenMetadataElementSecurity* implements security rules based on the elements being accessed.  It is the interface that decides what a user may do with a particular metadata element, taking account of the element's type, the operation requested, who created it, and the settings of its classifications - such as its [governance zones](/features/governance-zoning/overview) or ownership.  The rules that the Open Metadata Access Security Connector applies to governance zones are described in [Access control through governance zones](/features/governance-zoning/overview#access-control-through-governance-zones).
+*OpenMetadataElementSecurity* implements security rules based on the elements being accessed.  It is the interface that decides what a user may do with a particular metadata element, taking account of the element's type, the operation requested, who created it, and the settings of its classifications - such as its [governance zones](/features/governance-zoning/overview) or ownership.  The checks that the Open Metadata Access Security Connector makes, and the operations that can be controlled, are described in [Security Access Control](/concepts/security-access-control).  Its rules for governance zones are described in [Access control through governance zones](/features/governance-zoning/overview#access-control-through-governance-zones).
 
 The checks divide into three groups.
 
@@ -124,6 +124,7 @@ The first group covers operations on an element in its own right:
 * **validateUserForElementDetailUpdate** - Can the user update the properties of this element?
 * **validateUserForElementStatusUpdate** - Can the user update the status of this element?
 * **validateUserForElementAttach** - Can the user link unanchored elements to this element?
+* **validateUserForElementAttachTo** - Can the user link another element to this one, without changing this one - for example, by adding it to a collection?  This is asked about the element at the other end of the link from the one checked by *validateUserForElementAttach* or *validateUserForAnchorAttach*.
 * **validateUserForElementDetach** - Can the user remove those links?
 * **validateUserForElementAddFeedback** - Can the user attach feedback - comments, ratings, tags and likes - to this element?
 * **validateUserForElementDeleteFeedback** - Can the user remove that feedback?

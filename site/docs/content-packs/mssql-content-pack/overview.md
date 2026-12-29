@@ -35,6 +35,28 @@ The pack defines the *MSSQLIntegrationGroup* (`Egeria:IntegrationGroup:MSSQL`), 
 |---|---|---|
 | MSSQLServerIntegrationConnector | `MSSQLServerCataloguer` (user `mssqlcatnpa`, refreshes every 60 minutes) | Catalogs the databases found in the Microsoft SQL Servers attached as catalog targets. |
 
+### Column data types
+
+Columns are catalogued by the *JDBCDatabaseCataloguer* in the [Core Content Pack](/content-packs/core-content-pack/overview).  It records the canonical name of each column's data type, so the same kind of column has the same data type wherever it came from.  The original type name is kept in the *nativeDataType* additional property of the column's [*TypeEmbeddedAttribute*](/types/5/0505-Schema-Attributes) classification.
+
+| Microsoft SQL Server type | Canonical data type |
+|---|---|
+| `char(n)`, `nchar(n)`, `varchar`, `nvarchar`, `text`, `ntext`, `xml`, `uniqueidentifier`, `time` | `string` |
+| `int` | `int` |
+| `bigint` | `long` |
+| `datetimeoffset` | `date` |
+| `bit` | `boolean` |
+| `char(1)`, `nchar(1)` | `char` |
+| `real` | `float` |
+| `float` | `double` |
+| `decimal`, `numeric`, `money`, `smallmoney` | `bigdecimal` |
+| `tinyint`, `smallint` | `short` |
+| `date` | `localdate` |
+| `datetime`, `datetime2`, `smalldatetime` | `localdatetime` |
+| `binary`, `varbinary`, `image`, `timestamp`, `rowversion`, `hierarchyid`, `sql_variant`, `geography`, `geometry` | `Other` |
+
+The canonical type can hold every value of the native type.  `date` is a point in time, `localdate` is a calendar date, and `localdatetime` is a date and time with no time zone.  `Other` is used where there is no close match.  See the [connector's documentation :material-github:](https://github.com/odpi/egeria/tree/main/open-metadata-implementation/adapters/open-connectors/data-manager-connectors/mssql-server-connectors#column-data-types){ target=gh } for more information.
+
 ## Governance engines
 
 | Governance engine | Request type | Governance service | Purpose |

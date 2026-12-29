@@ -3,7 +3,8 @@
 
 # Coco Pharmaceuticals' Persona
 
-The personas from [Coco Pharmaceuticals](/practices/coco-pharmaceuticals) are fictitious, although they are blended from the experiences of real people working with data today.  They are used to illustrate the types of people that work with data in an organization and how they use Egeria to support their work.
+Throughout Egeria's documentation you will discover references to [Coco Pharmaceuticals](/practices/coco-pharmaceuticals).  This is a fictitious company used to illustrate how Egeria can be [used to improve governance, communication and efficiency in an organization.
+The personas from *Coco Pharmaceuticals* are also fictitious, although they are blended from the experiences of real people working with data today. 
 
 ## Sustainability team
 

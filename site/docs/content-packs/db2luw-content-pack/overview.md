@@ -39,6 +39,27 @@ The pack defines the *DB2LUWIntegrationGroup* (`Egeria:IntegrationGroup:DB2LUW`)
 
 There is no Db2-specific database cataloguer.  The `catalog-db2luw-database` and `catalog-db2luw-schema` request types attach databases and schemas to the *JDBCDatabaseCataloguer* in the Core Content Pack's *DatabaseIntegrationGroup*.
 
+### Column data types
+
+Columns are catalogued by the *JDBCDatabaseCataloguer* in the [Core Content Pack](/content-packs/core-content-pack/overview).  It records the canonical name of each column's data type, so the same kind of column has the same data type wherever it came from.  The original type name is kept in the *nativeDataType* additional property of the column's [*TypeEmbeddedAttribute*](/types/5/0505-Schema-Attributes) classification.
+
+| Db2 type | Canonical data type |
+|---|---|
+| `CHAR(n)`, `GRAPHIC(n)`, `VARCHAR`, `VARGRAPHIC`, `CLOB`, `DBCLOB`, `XML`, `TIME` | `string` |
+| `INTEGER` | `int` |
+| `BIGINT` | `long` |
+| `BOOLEAN` | `boolean` |
+| `CHAR(1)`, `GRAPHIC(1)` | `char` |
+| `REAL` | `float` |
+| `DOUBLE` | `double` |
+| `DECIMAL`, `DECFLOAT` | `bigdecimal` |
+| `SMALLINT` | `short` |
+| `DATE` | `localdate` |
+| `TIMESTAMP` | `localdatetime` |
+| `CHAR FOR BIT DATA`, `VARCHAR FOR BIT DATA`, `BINARY`, `VARBINARY`, `BLOB` | `Other` |
+
+The canonical type can hold every value of the native type.  `date` is a point in time, `localdate` is a calendar date, and `localdatetime` is a date and time with no time zone.  `Other` is used where there is no close match.  See the [connector's documentation :material-github:](https://github.com/odpi/egeria/tree/main/open-metadata-implementation/adapters/open-connectors/data-manager-connectors/db2luw-server-connectors#column-data-types){ target=gh } for more information.
+
 ## Governance engines
 
 | Governance engine | Request type | Governance service | Purpose |

@@ -26,11 +26,11 @@
 - [Archives for Open Metadata](/concepts/open-metadata-archive)
 - [Asset](/concepts/asset)
 
-    - [Governance Zones](/concepts/governance-zone)
     - [Feedback](/concepts/feedback)
     - [Log Message](/concepts/asset-log-message)
     - [Open Metadata Type](/types/0/0010-Base-Model)
-  
+    - [Security](/concepts/governance-zone)
+
 - [Asset Catalog API](/services/omvs/asset-catalog/overview)
 - [Asset log Message](/concepts/asset-log-message)
 - [Asset Maker API](/services/omvs/asset-maker/overview)
@@ -98,8 +98,8 @@
 - [Content Pack](/content-packs)
 - [Context Event](/concepts/context-event)
 - [Context Manager](/frameworks/oif/overview)
-
 - [Core Content Pack](/content-packs/core-content-pack/overview)
+
 ## D
 
 - [Data Class](/concepts/data-class)
@@ -110,6 +110,7 @@
 - [Data Domain](/concepts/subject-area)
 - [Data Engineer API](/services/omvs/data-engineer/overview)
 - [Data Field](/concepts/data-field)
+- [Data Governance](/practices/governance-basics/overview/#governance-of-data)
 - [Data Grain](/concepts/data-grain)
 - [Data Lens](/concepts/data-lens)
 - [Data Officer API](/services/omvs/data-officer/overview)
@@ -209,6 +210,7 @@
 - [Glossary Category](/practices/common-data-definitions/anatomy-of-a-glossary/#glossary-categories)
 - [Glossary Manager API](/services/omvs/glossary-manager/overview)
 - [Glossary Term](/concepts/glossary-term)
+- [Governance](/practices/governance-basics/overview)
 - [Governance Action](/concepts/governance-action)
 - [Governance Action Engine](/concepts/governance-action-engine)
 - [Governance Action OMES](/services/omes/governance-action/overview)
@@ -216,6 +218,7 @@
 - [Governance Basics](/practices/governance-basics/overview)
 - [Governance Control](/concepts/governance-definition)
 - [Governance Definition](/concepts/governance-definition)
+- [Governance Domain](/concepts/governance-domain)
 - [Governance Driver](/concepts/governance-definition)
 - [Governance Engine Pack](/concepts/governance-engine-pack)
 - [Governance Execution Point](/concepts/governance-execution-point)

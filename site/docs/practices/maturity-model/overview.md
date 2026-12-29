@@ -32,7 +32,16 @@ The maturity levels are:
     ![Figure 3](asset-awareness.svg)
     > **Figure 3:** Capabilities needed to achieve Asset Awareness
 
-??? tip "Governance Awareness Maturity Level - how should data be governed?"
+    ??? info "Asset Catalogs"
+        [Asset catalogs](/patterns/metadata-manager/overview) can be specialised into *data catalogs*, *API catalogs*, *system inventories* and *event catalogs*.  Egeria provides an application called [The Catalog]/user-interfaces/the-catalog/overview) that can be used to access an asset catalog stored in Egeria's metadata repository.   It supports systems, processes, data assets, namespaces, survey reports (from metadata discovery) and glossaries.
+
+    ??? info "Metadata Discovery Engine"
+        [Metadata discovery](/features/metadata-discovery/overview) is the process of automatically extracting metadata from the resources that are managed by the organization.  In Egeria, the metadata discovery engine is called the [Survey Action Engine](/concepts/survey-action-engine).  It runs surveys that describe digital resources in [Survey Reports](/concepts/survey-report).
+
+    ??? info "Data Curation and Glossary Authoring"
+        [Dr.Egeria's](/user-interfaces/dr-egeria/overview) command processing language includes commands that can be used to create glossary terms and update asset definitions. These updates can be viewed through [The Catalog]/user-interfaces/the-catalog/overview) user interface.
+
+??? tip "Governance Awareness Maturity Level - how should resources be governed?"
     ### Governance Awareness
     
     Governance awareness is where the governance requirements are attached to the descriptions of the assets in the asset catalog. This means that someone wishing to use a resource can easily understand the governance requirements they must meet to use it responsibily.
@@ -53,6 +62,10 @@ The maturity levels are:
     
     ![Figure 4](governance-awareness.svg)
     > **Figure 4:** Capabilities needed to achieve Governance Awareness
+
+    ??? info "Creating Governance Definitions"
+        [Dr.Egeria's](/user-interfaces/dr-egeria/overview) command processing language includes commands that can be used to create governance definitions. These updates can be viewed through the [Egeria Explorer]/user-interfaces/egeria-explorer/overview) user interface.
+
 
 ??? tip "Embedded Governance Maturity Level - how can governance be automated?"
     ### Embedded Governance

@@ -56,6 +56,38 @@ The pack defines the *DuckDBIntegrationGroup* (`Egeria:IntegrationGroup:DuckDB`)
 
 The `catalog-duckdb-schema` request type attaches a schema directly to the *JDBCDatabaseCataloguer* in the Core Content Pack's *DatabaseIntegrationGroup*.
 
+### Column data types
+
+Columns are catalogued by the *JDBCDatabaseCataloguer* in the [Core Content Pack](/content-packs/core-content-pack/overview).  It records the canonical name of each column's data type, so the same kind of column has the same data type wherever it came from.  The original type name is kept in the *nativeDataType* additional property of the column's [*TypeEmbeddedAttribute*](/types/5/0505-Schema-Attributes) classification.
+
+| DuckDB type | Canonical data type |
+|---|---|
+| `VARCHAR`, `UUID`, `JSON`, `BIT`, `TIME`, `INTERVAL` | `string` |
+| `USMALLINT`, `INTEGER` | `int` |
+| `UINTEGER`, `BIGINT` | `long` |
+| `TIMESTAMP WITH TIME ZONE` | `date` |
+| `BOOLEAN` | `boolean` |
+| `FLOAT` | `float` |
+| `DOUBLE` | `double` |
+| `UBIGINT`, `HUGEINT`, `UHUGEINT` | `biginteger` |
+| `DECIMAL` | `bigdecimal` |
+| `VARCHAR[]` | `array<string>` |
+| `INTEGER[]`, `SMALLINT[]` | `array<int>` |
+| `MAP(VARCHAR, VARCHAR)` | `map<string,string>` |
+| `MAP(VARCHAR, BOOLEAN)` | `map<string,boolean>` |
+| `MAP(VARCHAR, INTEGER)` | `map<string,int>` |
+| `MAP(VARCHAR, BIGINT)` | `map<string,long>` |
+| `MAP(VARCHAR, DOUBLE)` | `map<string,double>` |
+| `MAP(VARCHAR, TIMESTAMP WITH TIME ZONE)` | `map<string,date>` |
+| `MAP(VARCHAR, DECIMAL)` | `map<string,object>` |
+| `TINYINT`, `UTINYINT`, `SMALLINT` | `short` |
+| `MAP(VARCHAR, VARCHAR[])` | `map<string, array<string>>` |
+| `DATE` | `localdate` |
+| `TIMESTAMP`, `TIMESTAMP_S`, `TIMESTAMP_MS`, `TIMESTAMP_NS` | `localdatetime` |
+| `BLOB`, `BIGINT[]`, `STRUCT(...)`, `UNION(...)` | `Other` |
+
+The canonical type can hold every value of the native type.  `date` is a point in time, `localdate` is a calendar date, and `localdatetime` is a date and time with no time zone.  `Other` is used where there is no close match.  See the [connector's documentation :material-github:](https://github.com/odpi/egeria/tree/main/open-metadata-implementation/adapters/open-connectors/data-manager-connectors/duckdb-connectors#column-data-types){ target=gh } for more information.
+
 ## Governance engines
 
 | Governance engine | Request type | Governance service | Purpose |

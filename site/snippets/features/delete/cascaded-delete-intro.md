@@ -23,4 +23,4 @@ The table below shows the specific behaviour for each affected open metadata typ
 
 
 ??? expert "Implementation details"
-    The rules for cascaded deletes are coded in the [generic handlers](/services/generic-handlers).  Specifically in method `validateCascadedDelete` in class `OpenMetadataAPIGenericHandler`.  This means that the same delete logic runs regardless of the API call used to request the delete operation.
+    The rules for cascaded deletes are coded in the [generic handlers](/services/generic-handlers).  Specifically in methods `validateNoNestedElements` and `getNestedElements` in class `OpenMetadataAPIGenericHandler`.  This means that the same delete logic runs regardless of the API call used to request the delete operation.

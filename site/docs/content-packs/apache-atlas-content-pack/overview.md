@@ -29,6 +29,38 @@ The pack defines the *ApacheAtlasIntegrationGroup* (`Egeria:IntegrationGroup:Apa
 |---|---|---|
 | ApacheAtlasServerIntegrationConnector | `ApacheAtlasExchange` (user `atlascatnpa`, refreshes every 60 minutes) | Exchanges metadata with the Apache Atlas servers attached as catalog targets. |
 
+### Column data types
+
+The connector records the canonical name of each column's data type, so the same kind of column has the same data type wherever it came from.  The original type name is kept in the *nativeDataType* additional property of the column's [*TypeEmbeddedAttribute*](/types/5/0505-Schema-Attributes) classification.
+
+| Apache Atlas column type | Canonical data type |
+|---|---|
+| `string`, `varchar`, `varchar2`, `nvarchar`, `char(n)` with n over 1, `text`, `clob`, `uuid`, `json`, `xml`, `time`, `interval` | `string` |
+| `int`, `integer` | `int` |
+| `bigint` | `long` |
+| `timestamp with time zone`, `timestamptz`, `datetimeoffset` | `date` |
+| `boolean` | `boolean` |
+| `char(1)`, `char` | `char` |
+| `float`, `real` | `float` |
+| `double`, `double precision`, `float(n)` with n over 24 | `double` |
+| `decimal`, `numeric`, `number` | `bigdecimal` |
+| `array<string>` | `array<string>` |
+| `array<int>` | `array<int>` |
+| `map<string,string>` | `map<string,string>` |
+| `map<string,boolean>` | `map<string,boolean>` |
+| `map<string,int>` | `map<string,int>` |
+| `map<string,bigint>` | `map<string,long>` |
+| `map<string,double>` | `map<string,double>` |
+| `map<string,timestamp with time zone>` | `map<string,date>` |
+| `map<string,decimal>` | `map<string,object>` |
+| `tinyint`, `smallint` | `short` |
+| `map<string,array<string>>` | `map<string, array<string>>` |
+| `date` | `localdate` |
+| `timestamp`, `datetime`, `datetime2` | `localdatetime` |
+| `array<bigint>`, `binary`, `blob`, `struct<...>`, `uniontype<...>` | `Other` |
+
+The canonical type can hold every value of the native type.  `date` is a point in time, `localdate` is a calendar date, and `localdatetime` is a date and time with no time zone.  `Other` is used where there is no close match.  See the [connector's documentation :material-github:](https://github.com/odpi/egeria/tree/main/open-metadata-implementation/adapters/open-connectors/system-connectors/apache-atlas-connectors/docs/apache-atlas-catalog-integration-connector.md#column-data-types){ target=gh } for more information.
+
 ## Governance engines
 
 | Governance engine | Request type | Governance service | Purpose |

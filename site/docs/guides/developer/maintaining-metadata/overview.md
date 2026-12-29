@@ -60,6 +60,7 @@ classDiagram
     class DeleteOptions {
         DeleteMethod deleteMethod
         boolean cascadedDelete
+        boolean strictDelete
         Date archiveDate
         String archiveProcess
         Map archiveProperties
@@ -306,10 +307,10 @@ A purge permanently removes the element.  The repositories only allow an element
 
 Soft-deleting or archiving an element always does the same to the elements [anchored](/features/anchor-management/overview) to it.  For example, deleting a glossary deletes its terms, and deleting an asset deletes its schema, comments and ratings.  When elements are soft-deleted, the relationships attached to them are soft-deleted too.
 
-Some elements also have important dependents that are not anchored to them - the members of a collection, the files in a folder or the assets deployed on a server.  For a soft delete (and so for `LOOK_FOR_LINEAGE`), the `cascadedDelete` option controls these:
+Some elements also have important dependents that are not anchored to them - the members of a collection, the files in a folder or the assets deployed on a server.  The `cascadedDelete` option controls whether these are deleted too:
 
-* `false` (default) - the delete fails if any such dependents exist.
-* `true` - the dependents are deleted too.
+* `false` (default) - a soft delete or an archive fails if there are any such dependents, and nothing is changed.  This includes the dependents of the anchored elements, unless they are covered by the same request.
+* `true` - the dependents are soft-deleted or archived too, along with their own anchored elements and dependents.
 
 Some of the anchored elements and dependents may be [archived](/concepts/memento) (*Memento* classification) or [not delivered yet](/concepts/promise) (*Promise* classification).  Whether a soft delete takes them too depends on `forLineage`:
 
@@ -318,13 +319,20 @@ Some of the anchored elements and dependents may be [archived](/concepts/memento
 
 A *Memento* or *Promise* element that is only linked to the deleted element, and is neither anchored to it nor one of its dependents, is always kept.
 
-For a purge, `cascadedDelete` controls the anchored elements instead.  With `cascadedDelete=true`, everything anchored to the element is purged with it, deepest first.  With the default of `false`, only the element itself is purged, and anything anchored to it is left behind.  Those orphaned elements can no longer be found through their anchor, so set `cascadedDelete=true` when purging an element that is an anchor.  Set `forLineage=true` as well to purge the anchored elements that have the *Memento* or *Promise* classification.  Otherwise they are kept, and can still be retrieved by lineage requests.  Access to them is controlled by the governance zones and the ownership of the anchor that are recorded in their [*Anchors*](/types/0/0010-Base-Model/#anchors-classification) classification.
+For a purge, `cascadedDelete` controls the anchored elements as well as the dependents.  With `cascadedDelete=true`, everything anchored to the element is purged with it, along with its dependents, deepest first.  If the element has already been soft-deleted, this includes the dependents that were deleted by the same request.  With the default of `false`, only the element itself is purged, and anything anchored to it is left behind.  Those orphaned elements can no longer be found through their anchor, so set `cascadedDelete=true` when purging an element that is an anchor.  Set `forLineage=true` as well to purge the anchored elements that have the *Memento* or *Promise* classification.  Otherwise they are kept, and can still be retrieved by lineage requests.  Access to them is controlled by the governance zones and the ownership of the anchor that are recorded in their [*Anchors*](/types/0/0010-Base-Model/#anchors-classification) classification.
 
 --8<-- "snippets/features/delete/cascaded-delete-intro.md"
 
+### Elements that the user is not permitted to delete
+
+You must be permitted to delete the element that the request is made on.  However, some of its anchored elements and dependents may have [governance zones or ownership](/concepts/security-access-control) that do not permit you to delete them.  The `strictDelete` option controls what happens then.  It works in the same way for a soft delete, an archive and a purge.
+
+* `false` (default) - the elements that you are permitted to delete are processed, and the others are left in place.  Anything beneath a dependent that is left is also left.  An anchored element that is left behind continues to be protected, because its *Anchors* classification records the zones and ownership of its former anchor.
+* `true` - the request fails, and nothing is changed.
+
 ### Restoring deleted and archived elements
 
-A soft-deleted or archived element can be brought back using the Metadata Expert's `/metadata-elements/{metadataElementGUID}/restore` operation.  Every instance changed by a delete or archive is stamped with the same operation identifier, so restoring any one of them restores everything that the same request removed - the anchored elements and, for a soft delete, the relationships whose ends are both active again.  Elements removed by a separate, earlier request stay deleted.  For an archive, the *Memento* classification is removed and the `_archivedOn_` suffix is taken off each qualified name.  A purged element can not be restored.
+A soft-deleted or archived element can be brought back using the Metadata Expert's `/metadata-elements/{metadataElementGUID}/restore` operation.  Every instance changed by a delete or archive is stamped with the same operation identifier, so restoring any one of them restores everything that the same request removed - the anchored elements and, for a soft delete, the relationships whose ends are both active again.  Elements removed by a separate, earlier request stay deleted.  For an archive, the *Memento* classification is removed and the `_archivedOn_` suffix is taken off each qualified name.  A purged element can not be restored.  Elements that you are not permitted to delete are not restored.
 
 ### Deleting relationships and classifications
 
@@ -340,7 +348,8 @@ Content-Type: application/json
 {
   "class" : "DeleteElementRequestBody",
   "deleteMethod" : "SOFT_DELETE",
-  "cascadedDelete" : false
+  "cascadedDelete" : false,
+  "strictDelete" : false
 }
 ```
 
@@ -349,6 +358,6 @@ Content-Type: application/json
     * Use `ARCHIVE` when the element should stay visible in lineage regardless of its current relationships.
     * Use `SOFT_DELETE` for metadata that was simply wrong or is no longer wanted, while keeping the option to restore it.
     * Use `PURGE` only when the metadata must be removed for good, and set `cascadedDelete` with it so that anchored elements go too.
-    * On a soft delete, set `cascadedDelete` only when you mean to delete the dependents as well.
+    * On a soft delete or an archive, set `cascadedDelete` only when you mean to delete or archive the dependents as well.
 
 --8<-- "snippets/abbr.md"

@@ -39,6 +39,30 @@ The pack defines the *PostgreSQLIntegrationGroup* (`Egeria:IntegrationGroup:Post
 
 There is no PostgreSQL-specific database cataloguer.  The `catalog-postgres-database` and `catalog-postgres-schema` request types attach databases and schemas to the *JDBCDatabaseCataloguer* in the Core Content Pack's *DatabaseIntegrationGroup*.
 
+### Column data types
+
+Columns are catalogued by the *JDBCDatabaseCataloguer* in the [Core Content Pack](/content-packs/core-content-pack/overview).  It records the canonical name of each column's data type, so the same kind of column has the same data type wherever it came from.  The original type name is kept in the *nativeDataType* additional property of the column's [*TypeEmbeddedAttribute*](/types/5/0505-Schema-Attributes) classification.
+
+| PostgreSQL type | Canonical data type |
+|---|---|
+| `char(n)`, `varchar`, `text`, `uuid`, `json`, `jsonb`, `xml`, `time`, `timetz`, `interval`, `bit(n)`, `bit varying`, `inet`, `cidr`, `macaddr`, enumerated types | `string` |
+| `integer`, `serial` | `int` |
+| `bigint`, `bigserial` | `long` |
+| `timestamptz` | `date` |
+| `boolean` | `boolean` |
+| `char(1)` | `char` |
+| `real` | `float` |
+| `double precision` | `double` |
+| `numeric`, `money` | `bigdecimal` |
+| `text[]`, `varchar[]` | `array<string>` |
+| `integer[]`, `smallint[]` | `array<int>` |
+| `smallint` | `short` |
+| `date` | `localdate` |
+| `timestamp` | `localdatetime` |
+| `bytea`, arrays of other types, composite types, other types, such as `point` | `Other` |
+
+The canonical type can hold every value of the native type.  `date` is a point in time, `localdate` is a calendar date, and `localdatetime` is a date and time with no time zone.  `Other` is used where there is no close match.  See the [connector's documentation :material-github:](https://github.com/odpi/egeria/tree/main/open-metadata-implementation/adapters/open-connectors/data-manager-connectors/postgres-server-connectors#column-data-types){ target=gh } for more information.
+
 ## Governance engines
 
 | Governance engine | Request type | Governance service | Purpose |

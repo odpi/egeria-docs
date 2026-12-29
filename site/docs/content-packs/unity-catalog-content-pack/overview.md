@@ -47,6 +47,39 @@ The pack defines the *UnityCatalogIntegrationGroup* (`Egeria:IntegrationGroup:Un
 | UnityCatalogServerIntegrationConnector | `UnityCatalogServerSynchronizer` (user `ucservernpa`, refreshes every 60 minutes) | Synchronizes the catalogs found in the Unity Catalog servers attached as catalog targets, and hands the contents of each catalog to the inside catalog synchronizer. |
 | UnityCatalogAssetExchange | `UnityCatalogInsideCatalogSynchronizer` (user `uccatcatnpa`, refreshes every 60 minutes) | Exchanges the schemas, tables, volumes, functions and registered models found in a Unity Catalog catalog with the open metadata ecosystem. |
 
+### Column data types
+
+The connector records the canonical name of each column's data type, so the same kind of column has the same data type wherever it came from.  The original type name is kept in the *nativeDataType* additional property of the column's [*TypeEmbeddedAttribute*](/types/5/0505-Schema-Attributes) classification.
+
+| Unity Catalog type | Canonical data type |
+|---|---|
+| `STRING`, `INTERVAL`, `CHAR` longer than one character | `string` |
+| `INT` | `int` |
+| `LONG` | `long` |
+| `TIMESTAMP` (a point in time) | `date` |
+| `BOOLEAN` | `boolean` |
+| `CHAR` of one character | `char` |
+| `BYTE` | `byte` |
+| `FLOAT` | `float` |
+| `DOUBLE` | `double` |
+| `DECIMAL` | `bigdecimal` |
+| `ARRAY` of strings | `array<string>` |
+| `ARRAY` of BYTE, SHORT or INT | `array<int>` |
+| `MAP` from string to string | `map<string,string>` |
+| `MAP` from string to BOOLEAN | `map<string,boolean>` |
+| `MAP` from string to BYTE, SHORT or INT | `map<string,int>` |
+| `MAP` from string to LONG | `map<string,long>` |
+| `MAP` from string to FLOAT or DOUBLE | `map<string,double>` |
+| `MAP` from string to TIMESTAMP | `map<string,date>` |
+| `MAP` from string to any other type | `map<string,object>` |
+| `SHORT` | `short` |
+| `MAP` from string to an array of strings | `map<string, array<string>>` |
+| `DATE` | `localdate` |
+| `TIMESTAMP_NTZ` | `localdatetime` |
+| `BINARY`, `STRUCT`, `NULL`, `USER_DEFINED_TYPE`, `TABLE_TYPE`, other arrays, other maps | `Other` |
+
+The canonical type can hold every value of the native type.  `date` is a point in time, `localdate` is a calendar date, and `localdatetime` is a date and time with no time zone.  `Other` is used where there is no close match.  See the [connector's documentation :material-github:](https://github.com/odpi/egeria/tree/main/open-metadata-implementation/adapters/open-connectors/data-manager-connectors/unity-catalog-connectors#column-data-types){ target=gh } for more information.
+
 ## Governance engines
 
 | Governance engine | Request type | Governance service | Purpose |

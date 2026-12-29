@@ -3,75 +3,63 @@
 
 # Setting up your Governance Program
 
-An organization's governance program described the cross-cutting initiatives that ensure the organization is operating efficiently and ethically with the most optimal use of resources.  Egeria supports open metadata definitions that aid the management and exchange of information with different tools and systems that drive the governance program.
+An organization's [governance program](/practices/governance-basics/overview) describes the cross-cutting initiatives that ensure the organization is operating efficiently and ethically with the most optimal use of resources.  
 
-The governance program is divided into governance domains.
+Egeria supports your governance program through [open metadata definitions](/types/4) that define how the governance program should work and how this effort supports the business.  It then [coordinates the governance activities](/patterns/active-governance/overview) through exchange of information with the different people, teams, tools and systems that drive the governance program.
+
 
 ## Governance domains
 
-Governance domains are the areas of an organization's operation that need a specific governance focus.  For example, a governance domain may be driving a transformation strategy, planning support for a regulation, driving an efficiency campaign or developing an assurance program for your organization.
+An organization's governance is typically divided into [governance domains](/concepts/governance-domain).  These are the areas of an organization's operation that need a specific governance focus.
 
-A governance domain typically involves the ongoing cooperation of multiple teams from different business areas.  There is often a [business strategy](#governance-definitions) and a [set of targets](#measures-and-metrics) associated with the domain since its purpose is to provide some level of improvement or benefit to the organization.
+![Governance Domain Examples](governance-domain-examples.svg)
+> Examples of different governance domains within an organization.
 
-Each domain is typically the responsibility of a different executive in the organization.  Different domains may use slightly different terminology and often run different tools but in fact they are very similar in the way that they operate.  Egeria allows the teams from the different governance domains to collaborate and benefit from each other's efforts.
+Governance domains typically operate independently of one another, each with its own executive leader, tools and processes. This is possible with Egeria. However, we do encourage collaboration between governance domains, since it creates efficiencies and greater effectiveness.  We call this collaboration **Multi-faceted Governance** ([more detail](/practices/coco-pharmaceuticals/scenarios/defining-multi-faceted-governance/overview)).
 
-??? info "Examples of governance domains"
-    The governance domains can vary in scope and importance to the business.  In the example below, *Corporate Governance* ensures that the business operates legally. It is the key focus of the board or directors and includes financial reporting.  
+Governance domains are represented by *[valid metadata values](/guides/planning/valid-values/overview)* that are referenced by the *domainIdentifier* property.  This is an integer and by convention "0" means "applies to all domains".
 
-    At the heart of the organization's operation are three governance domains that are often run separately, but in fact are highly dependent on one another:
+Egeria's [Core Content Pack](/content-packs/core-content-pack/overview) defines a list of common governance domains found in most organizations:
 
-    * *Data (or Information) Governance* focuses on the appropriate use and management of data.
-    * *Information Security (InfoSec)* focuses on the security of the IT Systems (and sometimes the physical security of buildings and plant).
-    * *IT Infrastructure* ensures systems are correctly set up and managed.so they deliver the level of service required by the business.  This governance domain often uses a taylored version of IT Infrastructure Library (ITIL).
+| Domain Identifier | Display Name                   | Description                                                                                                                                                                                                                                      |
+|:------------------|:-------------------------------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 0                 | All                            | Governance program leadership and shared definitions.                                                                                                                                                                                            |
+| 1                 | Data                           | The governance of data and its use.                                                                                                                                                                                                              |
+| 2                 | Privacy                        | The support for data privacy.                                                                                                                                                                                                                    |
+| 3                 | Information Security (InfoSec) | The governance that ensures IT systems and the data they hold are secure.                                                                                                                                                                        |
+| 4                 | IT Infrastructure              | The governance of the configuration and management of IT infrastructure and the software that runs on it.                                                                                                                                        |
+| 5                 | Software Development Lifecycle | The governance of the software development lifecycle.                                                                                                                                                                                            |
+| 6                 | Corporate Governance           | The governance of the organization as a legal entity.                                                                                                                                                                                            |
+| 7                 | Asset Management               | The governance of physical assets.                                                                                                                                                                                                               | 
+| 8                 | Data Sharing                   | The development and management lifecycle for data sharing mechanism including digital products.                                                                                                                                                  | 
+| 9                 | Sustainability                 | Initiatives to improve the operational sustainability of the organization.  This includes sustainability reports to employees and the regulators, along with education for employees and initiatives to reduce the emission of greenhouse gases. | 
 
-    Software development needs governance to ensure it is properly designed, built and tested - and fit of purpose.  This governance is typically guided by a software development method, such as *Agile Development* and covers all aspects of the software development lifecycle.
-
-    There are other domains that are more specialized.  For example:
-
-    * *Privacy* focusses on compliance with data subject privacy.  It interacts with the data governance, software development lifecycle and IT Infrastrcuture domains.
-    * *Human Capital Management* combines Human Resources (HR) and the management team of the organization to ensure the people they employ receive the training and support to build the right skills to support the business.
-    * *Risk Management* assesses and, where necessary mittigates against the risks that may impact the organization.  It is often lead by the finance team because the level of risk can affect their credit rating.  However in some industries, such as banking, where the reporting and management of risk is covered by specific regulations, there is a separate organization that interfaces with the regulators.
-    * *Physical Asset Management* manages the physical buildings, furnature, machinery, computers etc that the organization owns.  It is responsible for maintenance and replacement of these items.
-    * *Product Assurance* ensures the products that the organization sells meet regulatory requirements and match the ethos of the organization.
-    * *Procurement* focussed on the policies and rules assicuated with the products and services bought by people across the organization.  There may be a seprate procurement team that interacts with suppliers to ensure bulk discounts and quality.  They would work with other leaders in the organization to ensure the approach matches the needs of the business.
-    * *Sustainability* is a relatively new governance domain that focuses on the effective use of resources to improve long-term sustainability of the organization's operations.
-
-    ![Governance Domain Examples](/guides/planning/governance-program/governance-domain-examples.svg)
-    > Examples of different governance domains within an organization.
-
-Governance domains are represented by [*Valid Value Definition*](/types/5/0545-Reference-data) entities in open metadata.  They are organized into a *ValidValueSet* collection using the [Valid Metadata Values](/guides/planning/valid-values/overview) services.
-
-![Governance Domain Descriptions](/guides/planning/governance-program/governance-domain-definitions.svg)
-> The governance domain descriptions organized in a valid value set under the `domainIdentifier` attribute
-
-The governance domain descriptions include the *preferredValue* for the  *domainIdentifier* property, a *displayName* and a *description*.  The *domainIdentifier* property is an integer and by convention "0" means "applies to all domains".  For example:
-
-| Domain Identifier | Display Name                   | Description                                                                                               |
-|:------------------|:-------------------------------|:----------------------------------------------------------------------------------------------------------|
-| 0                 | All                            | Governance program leadership and shared definitions.                                                     |
-| 1                 | Data                           | The governance of data and its use.                                                                       |
-| 2                 | Privacy                        | The support for data privacy.                                                                             |
-| 3                 | Information Security (InfoSec) | The governance that ensures IT systems and the data they hold are secure.                                 |
-| 4                 | IT Infrastructure              | The governance of the configuration and management of IT infrastructure and the software that runs on it. |
-| 5                 | Software Development Lifecycle | The governance of the software development lifecycle.                                                     |
-| 6                 | Corporate Governance           | The governance of the organization as a legal entity.                                                     |
-| 7                 | Physical Asset Management      | The governance of physical assets.                                                                        | 
 
 
 ??? education "Defining governance domains"
-    Governance domain descriptions can be defined in an [Open Metadata Archive](/concepts/open-metadata-archive) or through the [Valid Metadata OMVS](/services/omvs/valid-metadata/overview).
+    Governance domain descriptions can be defined in an [Open Metadata Archive](/concepts/open-metadata-archive) or by adding new valid metadata values for the *domainIdentifier* attribute through the [Valid Metadata API](/services/omvs/valid-metadata/overview).
+
+
+A governance domain typically involves the ongoing cooperation of multiple teams from different business areas.  There is often a [business strategy](#governance-definitions) and a [set of targets](#measures-and-metrics) associated with the domain since its purpose is to provide some level of improvement or benefit to the organization.
+
 
 ## Governance Leadership
 
-A governance domain needs a leader to drive the change and focus that it demands.  When an organization decides to create a new governance domain, the appointment of the leader of the domain is the first decision.  This person then organizes the people and resources that will drive the definition and rollout of changes needed to make the governance domain successful.
+A governance domain needs a leader to drive the change and focus that it demands.  When an organization decides to create a new governance domain, the appointment of the domain leader is the first decision.  This person then organizes the people and resources that will drive the definition and rollout of changes needed to make the governance domain successful.
 
-The leadership role of the governance domain is described using a *GovernanceOfficer* which is a type of governance role.
+The leadership role of the governance domain is described using a [*GovernanceOfficer*](/types/4/0445-Governance-Roles) which is a type of [person role](/concepts/person-role).
 
 ![Governance Officer](governance-leadership.svg)
 
+??? education "Defining governance leadership roles"
+    Governance roles can be defined in an [Open Metadata Archive](/concepts/open-metadata-archive) or through the [Actor Manager API](/services/omvs/actor-manager/overview).
+
+
 ## Governance Roles
 
-Governance roles define the additional responsibilities and tasks that people need to do in order to make the governance domain successful. These roles lead initiatives or take ownership of resources.  Some governance roles are full-time jobs, but most will be a few hours from time to time.  The governance roles are identified and defined as the operation of the domain is worked out.  This includes specifying the responsibilities so that an assessment of the cost/benefits can be made.  People are appointed to the roles later, as the governance domain is put into operation.
+Governance roles define the additional responsibilities and tasks that people need to do to make the governance domain successful.
+
+These roles lead initiatives, or take ownership of resources.  Some governance roles are full-time jobs, but most will just be a few hours from time to time.  The governance roles are identified and defined as the operation of the domain is worked out.  This includes specifying the responsibilities so that an assessment of the cost/benefits can be made.  People are appointed to the roles later, as the governance domain is put into operation.
 
 Egeria defines a set of [governance role types](/types/4/0445-Governance-Roles) to provide a framework for your governance roles.  Governance roles have a *domainIdentifier* property to identify that the role is defined for a particular domain. You create instances of these types to define the roles for the domain.  For example, there is a governance role type called *AssetOwner*.  You may want a role that is responsible for granting access to a data asset.  So you may create a role of type *AssetOwner* called *Asset access manager* with responsibilities for approving requests to access the data.
 

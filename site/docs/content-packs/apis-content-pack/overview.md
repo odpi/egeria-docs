@@ -26,6 +26,29 @@ The pack defines the *OpenAPIsIntegrationGroup* (`Egeria:IntegrationGroup:OpenAP
 |---|---|---|
 | OpenAPIIntegrationConnector | `OpenAPICataloguer` (user `apicatnpa`, refreshes every 10080 minutes - once a week) | Catalogs the REST APIs of the servers whose endpoints support the swagger API. |
 
+### Parameter data types
+
+The connector records the canonical name of each parameter's data type, so the same kind of value has the same data type wherever it came from.  The original type name is kept in the *nativeDataType* additional property of the parameter's [*TypeEmbeddedAttribute*](/types/5/0505-Schema-Attributes) classification.
+
+| OpenAPI type | Format | Canonical data type |
+|---|---|---|
+| `string` | none, or any format not listed below | `string` |
+| `string` | `date` | `localdate` |
+| `string` | `date-time` | `date` |
+| `string` | `byte`, `binary` | `Other` |
+| `integer` | `int32` | `int` |
+| `integer` | `int64` | `long` |
+| `integer` | none, or any other format | `biginteger` |
+| `number` | `float` | `float` |
+| `number` | `double` | `double` |
+| `number` | none, or any other format | `bigdecimal` |
+| `boolean` | any | `boolean` |
+| any other type | any | `Other` |
+
+The canonical type can hold every value of the native type.  `date` is a point in time, `localdate` is a calendar date, and `localdatetime` is a date and time with no time zone.  `Other` is used where there is no close match.
+
+An array of simple values has the data type of its elements, and *maxCardinality* is -1 on the relationship to its parent.  The format is recorded in *encodingStandard*.  No data type is recorded for an object or a bean, or when the specification does not give a type.
+
 ## Solution blueprint
 
 --8<-- "snippets/blueprints/content-packs/open-apis-content-pack-solution-blueprint-mermaid-graph.md"

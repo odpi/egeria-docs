@@ -39,6 +39,35 @@ The pack defines the *OpenLineageIntegrationGroup* (`Egeria:IntegrationGroup:Ope
 | OpenLineageAPIPublisherIntegrationConnector | `OpenLineageAPIPublisher` (user `olapipubnpa`) | Publishes open lineage events to the APIs (*Marquez Server*) attached as catalog targets. |
 | OpenLineageFilePublisherIntegrationConnector | `OpenLineageFilePublisher` (user `olfilepubnpa`) | Publishes open lineage events as JSON files to the `logs/openlineage` directory, and to any file system directory attached as a catalog target. |
 
+### Field data types
+
+The *OpenLineageCataloguer* creates a column for each field in the schema facet of a dataset that is not already catalogued.  The connector records the canonical name of each column's data type, so the same kind of value has the same data type wherever it came from.  The original type name is kept in the *nativeDataType* additional property of the column's [*TypeEmbeddedAttribute*](/types/5/0505-Schema-Attributes) classification.
+
+| Type in the event (upper or lower case) | Canonical data type |
+|---|---|
+| `string`, `varchar`, `nvarchar`, `varchar2`, `text`, `clob`, `char` longer than one character, `uuid`, `json`, `xml`, `enum`, `time`, `interval`, `bit` | `string` |
+| `char` of one character | `char` |
+| `boolean`, `bool` | `boolean` |
+| `byte` | `byte` |
+| `tinyint`, `smallint`, `short`, `int2`, `int16` | `short` |
+| `int`, `integer`, `int4`, `int32`, `serial`, `mediumint` | `int` |
+| `bigint`, `long`, `int8`, `int64`, `bigserial` | `long` |
+| `hugeint`, `biginteger`, `bigint unsigned` | `biginteger` |
+| `real`, `float` (up to 24 binary digits, or no size), `float4`, `float32` | `float` |
+| `double`, `double precision`, `float` (over 24 binary digits), `float8`, `float64` | `double` |
+| `decimal`, `numeric`, `number`, `money`, `bignumeric` | `bigdecimal` |
+| `date` | `localdate` |
+| `timestamp`, `timestamp_ntz`, `datetime`, `datetime2` | `localdatetime` |
+| `timestamptz`, `timestamp with time zone`, `timestamp_ltz`, `timestamp_tz`, `datetimeoffset` | `date` |
+| `array<string>`, `varchar[]` | `array<string>` |
+| `array<int>`, `integer[]` | `array<int>` |
+| `map<string,...>` | `map<string,string>`, `map<string,int>`, `map<string,long>`, `map<string,double>`, `map<string,boolean>`, `map<string,date>` or `map<string, array<string>>` to match the values, otherwise `map<string,object>` |
+| `binary`, `bytes`, `struct`, `record`, `array` with no element type, other arrays and maps, any other name | `Other` |
+
+The canonical type can hold every value of the native type.  `date` is a point in time, `localdate` is a calendar date, and `localdatetime` is a date and time with no time zone.  `Other` is used where there is no close match.
+
+An event only has the name of each type, and `int8` and `timestamp` mean different things in different technologies.  They are treated as an eight-byte integer and a date and time with no time zone, as they are in PostgreSQL.  A field with no type in the event has no data type.
+
 ## Governance services
 
 | Governance engine | Request type | Governance service | Purpose |

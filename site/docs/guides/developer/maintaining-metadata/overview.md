@@ -309,7 +309,7 @@ Soft-deleting or archiving an element always does the same to the elements [anch
 
 Some elements also have important dependents that are not anchored to them - the members of a collection, the files in a folder or the assets deployed on a server.  The `cascadedDelete` option controls whether these are deleted too:
 
-* `false` (default) - a soft delete or an archive fails if there are any such dependents, and nothing is changed.  This includes the dependents of the anchored elements, unless they are covered by the same request.
+* `false` (default) - a soft delete or an archive fails if there are any such dependents, and nothing is changed.  This includes the dependents of the anchored elements, unless they are covered by the same request.  Dependents that have the *Memento* or *Promise* classification are ignored unless `forLineage` is `true`.
 * `true` - the dependents are soft-deleted or archived too, along with their own anchored elements and dependents.
 
 Some of the anchored elements and dependents may be [archived](/concepts/memento) (*Memento* classification) or [not delivered yet](/concepts/promise) (*Promise* classification).  Whether a soft delete takes them too depends on `forLineage`:

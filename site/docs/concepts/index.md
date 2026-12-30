@@ -472,7 +472,7 @@
 - [Request For Action (RfA)](/concepts/request-for-action)
 - [Request Id](/concepts/request-id)
 - [Resource](/concepts/resource)
-- [Resource Explorer](/concepts/trellis)
+- [Resource Explorer](/user-interfaces/resource-explorer/overview)
 - [ResourceUse](/concepts/resource-use)
 - [Resource Connector](/concepts/digital-resource-connector)
 - [REST Client Connector](/concepts/rest-client-connector)

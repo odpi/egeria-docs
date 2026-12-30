@@ -343,7 +343,7 @@ A folder nested inside the surveyed folder can have layout standards of its own 
 
 ### What the survey reports
 
-For each layout standard it checks, the survey creates a [*DirectoryStructureAnnotation*](/types/6/0615-Schema-Extraction/#directorystructureannotation-entity) with the *conformanceScore*: the percentage of the files and directories checked that conform.  Its *annotationSubject* is the qualified name of the *LayoutStandardRule* (followed by the qualified name of the specification, if the rule has more than one), and its *jsonProperties* name the specification, the rule and the enforcement mode.  The violations are listed in its *jsonProperties*, each with the identifier of the rule that it breaks: the *label* of the *AllowedPathSegment* or *RequiredPathSegment* relationship.  There are five types:
+For each layout standard it checks, the survey creates a [*DirectoryStructureAnnotation*](/types/6/0615-Schema-Extraction/#directorystructureannotation-entity) with the *conformanceScore*: the percentage of the files and directories checked that conform.  Its *annotationSubject* is the qualified name of the *LayoutStandardRule* (followed by the qualified name of the specification, if the rule has more than one), and its *jsonProperties* name the specification, the rule and the enforcement mode.  The violations are listed in its *jsonProperties*, each with the identifier of the rule that it breaks: the *label* of the *AllowedPathSegment* or *RequiredPathSegment* relationship.  There are eight types:
 
 | Violation | Meaning | annotationType of its PathViolationAnnotation |
 |---|---|---|
@@ -358,6 +358,10 @@ For each layout standard it checks, the survey creates a [*DirectoryStructureAnn
 
 A file whose name is made up of a list of tokens is `MISNAMED` when it uses one of the keys of the segment, or ends with one of its suffixes, but does not follow the rules for the tokens: a token is out of order, a required token is missing, or a value is not allowed where the file is.
 
+Files whose names start with a dot are ignored, unless the layout has a pattern for the directory that starts with a dot.  The contents of a directory are checked only if the layout describes them.
+
+If the layout is enforced - the *enforcementMode* of its rule is not `advisory` - the survey also creates a [*PathViolationAnnotation*](/types/6/0690-Request-For-Action/#pathviolationannotation-entity) for each violation.  This is a request for action that names the rule, the offending path and the expected pattern.  Its *annotationType* is the kind of violation, shown in the table above, and its *annotationSubject* is the qualified name of the rule followed by the canonical path name of the offending file or directory.  For a missing file or directory, which has no path of its own, the path is that of the directory it is missing from, followed by the expected pattern.  The rule is part of the subject because the same path can break more than one rule.  So a violation that is found again by a later survey updates the same annotation, and the annotations of different rules, and of different folders, are kept apart.  The `maxPathViolations` request parameter (default 100) limits how many are created; every violation still counts in the score.  A layout with an advisory rule produces the score and the list of violations only.
+
 ### Checking what is inside a file
 
 A layout can say which fields a file must have, as well as where the file must be.  Link the file's *PathSegmentSpecification* to a [*DataStructure*](/types/5/0580-Data-Dictionaries) with *PathSegmentContent*, and add a *DataField* to the data structure for each field:
@@ -369,10 +373,6 @@ A layout can say which fields a file must have, as well as where the file must b
 The survey opens each file that matches the segment and looks for the fields.  It reads the top-level fields of JSON files (files whose names end in `.json`) of up to 1 MB.  A file in another format is not opened, so a data structure can be linked to a segment as documentation without causing violations.  The content of a field that is a list or an object is not checked, other than that it is not empty when the field is required.
 
 The **Data Files Monitor** does not open files, so it does not check their content.
-
-Files whose names start with a dot are ignored, unless the layout has a pattern for the directory that starts with a dot.  The contents of a directory are checked only if the layout describes them.
-
-If the layout is enforced - the *enforcementMode* of its rule is not `advisory` - the survey also creates a [*PathViolationAnnotation*](/types/6/0690-Request-For-Action/#pathviolationannotation-entity) for each violation.  This is a request for action that names the rule, the offending path and the expected pattern.  Its *annotationType* is the kind of violation, shown in the table above, and its *annotationSubject* is the qualified name of the rule followed by the canonical path name of the offending file or directory.  For a missing file or directory, which has no path of its own, the path is that of the directory it is missing from, followed by the expected pattern.  The rule is part of the subject because the same path can break more than one rule.  So a violation that is found again by a later survey updates the same annotation, and the annotations of different rules, and of different folders, are kept apart.  The `maxPathViolations` request parameter (default 100) limits how many are created; every violation still counts in the score.  A layout with an advisory rule produces the score and the list of violations only.
 
 ### Proposing a layout
 
@@ -402,6 +402,8 @@ The service produces one of these guards:
 | `invalid-request-parameter` | A request parameter could not be used.  Nothing is changed. |
 | `invalid-action-target-type` | The action target is not a folder or a proposed layout. |
 | `no-targets-detected` | No action target was supplied. |
+
+The next survey of the folder checks it against the adopted layout.
 
 ### Recording the path names that were found
 

@@ -83,6 +83,12 @@ nav:
           - Lineage Explorer: user-interfaces/lineage-explorer/overview.md
           - Data Mesh: user-interfaces/data-mesh/overview.md
           - Resource Locator: user-interfaces/resource-locator/overview.md
+          - Resource Explorer:
+              - Resource Explorer: user-interfaces/resource-explorer/overview.md
+              - How it works: user-interfaces/resource-explorer/how-it-works.md
+              - Example scenarios: user-interfaces/resource-explorer/scenarios.md
+              - Running Resource Explorer: user-interfaces/resource-explorer/running.md
+              - Extending Resource Explorer: user-interfaces/resource-explorer/extending.md
           - The Catalog: user-interfaces/the-catalog/overview.md
           - Egeria Operations: user-interfaces/egeria-operations/overview.md
           - Egeria Audit: user-interfaces/egeria-audit/overview.md
@@ -1082,7 +1088,7 @@ markdown_extensions:
       permalink: true
   - pymdownx.emoji:
       emoji_index: !!python/name:material.extensions.emoji.twemoji
-      emoji_generator: !!python/name:materialx.emoji.to_svg
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
   - pymdownx.tasklist:
       custom_checkbox: true
       clickable_checkbox: true

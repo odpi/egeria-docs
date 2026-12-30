@@ -120,5 +120,6 @@ Stewardship is initiated either through the creation of a *Request for Action* a
 !!! education "Further information"
     * [Survey action services supplied by the Egeria project](/concepts/survey-action-service)
     * [Writing your own survey action services](/guides/developer/survey-action-services/overview)
+    * [Resource Explorer](/user-interfaces/resource-explorer/overview) - a user interface that runs surveys, reads their results and publishes survey reports to Egeria
 
 --8<-- "snippets/abbr.md"

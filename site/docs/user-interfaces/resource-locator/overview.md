@@ -7,7 +7,7 @@
 
 Where [The Catalog](/user-interfaces/the-catalog/overview) and [Egeria Explorer](/user-interfaces/egeria-explorer/overview) show the full detail of the open metadata knowledge graph, Resource Locator gathers what a consumer needs to know about one resource onto a single page: its description, its columns, what it contains, what it means, who owns it, where it came from and what other people have said about it.  It reads this from open metadata, and the only things it writes back are those that a consumer can reasonably contribute: better descriptions, [informal tags](/concepts/informal-tag), search keywords, glossary term suggestions, notes, feedback and lists of the resources they are working with.
 
-Resource Locator is part of the web portal in the [Egeria Workspaces](/egeria-workspaces) [Quickstart](/egeria-workspaces/quick-start/overview) environment, where it is opened from the **Resource Locator** tile, or directly at `/resource-locator`.  It is not *yet* available in Freshstart.
+Resource Locator is part of the web portal in the [Egeria Workspaces](/egeria-workspaces) [Quickstart](/egeria-workspaces/quick-start/overview) and [Freshstart](/egeria-workspaces/fresh-start/overview) environments, where it is opened from the **Resource Locator** tile, or directly at `/resource-locator`.
 
 ![Resource Locator Home Page](resource-locator-home-page.png)
 
@@ -16,7 +16,7 @@ Resource Locator is part of the web portal in the [Egeria Workspaces](/egeria-wo
 The home page is the place to start when you do not yet know what you are looking for.
 
 * **Recently changed** lists the resources that changed most recently, newest first.  Surveys and connectors update resources all the time, so there are two views: **Changed by people** hides the changes made by automation, and **Including automation** shows everything.
-* **Popular** is reserved for the resources that are used the most.  Resource Locator does not yet rank resources by use, and says so, rather than presenting a ranking based on a guess.
+* **Popular** ranks resources by how many times a day they are read, where Egeria has measured it.  If nothing has been measured, it says so.
 * **Favourites** shows the resources that you have saved as favourites.
 * **My lists** shows your [work lists](#work-lists).
 * **Browse** offers the facets described [below](#browsing).
@@ -109,7 +109,7 @@ A work list is a [collection](/concepts/collection) of the resources that you ar
 * **Copy** members of any list that you can see into a list of your own.
 * **Share** a list with a [team](/concepts/team) or [community](/concepts/community) that you belong to, and stop sharing it.
 
-Because a work list is an ordinary collection in open metadata, it can be seen in the other user interfaces too.  The lists published from Resource Explorer, part of [Trellis](/concepts/trellis), are shown alongside your own for the same reason; these are read-only, so copy what you want from them into a list of your own.
+Because a work list is an ordinary collection in open metadata, it can be seen in the other user interfaces too.  The lists published from [Resource Explorer](/user-interfaces/resource-explorer/overview), part of [Trellis](/concepts/trellis), are shown alongside your own for the same reason; these are read-only, so copy what you want from them into a list of your own.
 
 <!-- SCREENSHOT NEEDED: a work list with its members and reasons, e.g. resource-locator-work-list.png -->
 
@@ -117,7 +117,7 @@ Because a work list is an ordinary collection in open metadata, it can be seen i
 
 Resource Locator displays the resources that are described in open metadata, so it shows whatever has been catalogued: the [assets](/concepts/asset) created by Egeria's integration connectors as they catalog databases, file systems, event brokers and APIs; the [digital products](/concepts/digital-product) defined by product managers; the measurements recorded by [surveys](/concepts/survey-report); and the lineage captured from running pipelines.  The more of this that is in place, the more each resource page has to say.
 
-Resource Locator and Resource Explorer are two sides of the same activity.  Resource Explorer is for the curator: it surveys resources that are not yet in the catalog and publishes what is worth keeping.  Resource Locator is for the consumer who then needs to find and understand those resources.
+Resource Locator and [Resource Explorer](/user-interfaces/resource-explorer/overview) are two sides of the same activity.  Resource Explorer is for exploring: it surveys resources that are not yet in the catalog, helps people find what is useful, and publishes what is worth keeping.  Resource Locator is for people who then need to find and understand those resources in the catalog.
 
 !!! info "Further information"
     * [The Catalog](/user-interfaces/the-catalog/overview) - the technical view of the same assets.

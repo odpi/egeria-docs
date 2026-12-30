@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 800" width="1100" height="800" font-family="Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Resource Explorer: the survey funnel, and what surrounds it</title>
+  <desc id="d">Six stages, Scouting, Discovery, Assessment, Analysis, Enrichment and Curate, narrow the candidates. Investigation (optional), Understanding and Automate sit around them and are not stages. Every stage reads from Egeria; what you choose in Curate is published to the Egeria catalog. The checks beside each stage are those for code repositories.</desc>
+  <defs>
+    <marker id="aTeal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f6b5e"/></marker>
+    <marker id="aBrown" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a5a2b"/></marker>
+    <marker id="aRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a3a1a"/></marker>
+    <marker id="aGrey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#777777"/></marker>
+  </defs>
+
+  <rect x="0" y="0" width="1100" height="800" fill="#f8f5f0"/>
+
+  <!-- Title -->
+  <text x="20" y="46" font-family="Georgia, 'Times New Roman', serif" font-size="27" fill="#2b2420">Resource Explorer: the survey funnel, and what surrounds it</text>
+  <text x="20" y="76" font-size="14" fill="#4a423c">Six stages narrow the candidates. Investigation, Understanding and Automate sit around them, and none of the three is a stage.</text>
+
+  <!-- Investigation (optional) -->
+  <rect x="200" y="100" width="620" height="500" rx="12" fill="#ffffff" stroke="#d8c9b5" stroke-width="1.5"/>
+  <text x="220" y="128" font-size="15" font-weight="bold" fill="#1f6b5e" letter-spacing="1">INVESTIGATION (OPTIONAL)</text>
+  <text x="220" y="149" font-size="12" fill="#2b2420">Why you are looking, and at what. Kept in Resource Explorer only, published to Egeria as a new</text>
+  <text x="220" y="166" font-size="12" fill="#2b2420">project, or connected to a project that is already in Egeria.</text>
+
+  <!-- Automate -->
+  <rect x="215" y="180" width="590" height="52" rx="6" fill="#f1ebe3" stroke="#d8c9b5"/>
+  <text x="230" y="201" font-size="13.5" font-weight="bold" fill="#8a5a2b">AUTOMATE - schedules and subscriptions</text>
+  <text x="230" y="221" font-size="12" fill="#2b2420">Runs any stage again on a schedule, and tells you when an answer changes.</text>
+  <line x1="290" y1="232" x2="290" y2="250" stroke="#8a5a2b" stroke-width="1.5" marker-end="url(#aBrown)"/>
+  <line x1="350" y1="232" x2="350" y2="250" stroke="#8a5a2b" stroke-width="1.5" marker-end="url(#aBrown)"/>
+  <line x1="410" y1="232" x2="410" y2="250" stroke="#8a5a2b" stroke-width="1.5" marker-end="url(#aBrown)"/>
+
+  <!-- Funnel: six stages -->
+  <polygon points="240,252 460,252 451,302 249,302" fill="#f5e6d8"/>
+  <text x="350" y="283" font-size="15" font-weight="bold" fill="#2b2420" text-anchor="middle">1. Scouting</text>
+  <polygon points="249,308 451,308 442,358 258,358" fill="#efd5c0"/>
+  <text x="350" y="339" font-size="15" font-weight="bold" fill="#2b2420" text-anchor="middle">2. Discovery</text>
+  <polygon points="258,364 442,364 433,414 267,414" fill="#e5b896"/>
+  <text x="350" y="395" font-size="15" font-weight="bold" fill="#2b2420" text-anchor="middle">3. Assessment</text>
+  <polygon points="267,420 433,420 424,470 276,470" fill="#d99a6c"/>
+  <text x="350" y="451" font-size="15" font-weight="bold" fill="#2b2420" text-anchor="middle">4. Analysis</text>
+  <polygon points="276,476 424,476 415,526 285,526" fill="#a85a32"/>
+  <text x="350" y="507" font-size="15" font-weight="bold" fill="#ffffff" text-anchor="middle">5. Enrichment</text>
+  <polygon points="285,532 415,532 406,582 294,582" fill="#8a3a1a"/>
+  <text x="350" y="563" font-size="15" font-weight="bold" fill="#ffffff" text-anchor="middle">6. Curate</text>
+
+  <!-- What each stage does, for code repositories -->
+  <g font-size="12.5">
+    <rect x="490" y="252" width="315" height="50" rx="5" fill="#f3eee7"/>
+    <text x="502" y="272" font-weight="bold" fill="#2b2420">Remote signals only - nothing downloaded</text>
+    <text x="502" y="291" font-size="11.5" fill="#4a423c">Activity, contributors, licence -&gt; set aside if unviable</text>
+    <rect x="490" y="308" width="315" height="50" rx="5" fill="#f3eee7"/>
+    <text x="502" y="328" font-weight="bold" fill="#2b2420">Manifests and structure - package.json, pom.xml</text>
+    <text x="502" y="347" font-size="11.5" fill="#4a423c">Already in Egeria? Whole repository, or one module?</text>
+    <rect x="490" y="364" width="315" height="50" rx="5" fill="#f3eee7"/>
+    <text x="502" y="384" font-weight="bold" fill="#2b2420">Known CVEs (OSV.dev), secrets, telemetry</text>
+    <text x="502" y="403" font-size="11.5" fill="#4a423c">Security, documentation, quality -&gt; set aside if too low</text>
+    <rect x="490" y="420" width="315" height="50" rx="5" fill="#f3eee7"/>
+    <text x="502" y="440" font-weight="bold" fill="#2b2420">Clone and inspect - symbols, coupling</text>
+    <text x="502" y="459" font-size="11.5" fill="#4a423c">Dependencies, data files, architecture</text>
+    <rect x="490" y="476" width="315" height="50" rx="5" fill="#f3eee7"/>
+    <text x="502" y="496" font-weight="bold" fill="#2b2420">People add what measurement cannot reach</text>
+    <text x="502" y="515" font-size="11.5" fill="#4a423c">Owner, sensitivity, intended use, requests for action</text>
+    <rect x="490" y="532" width="315" height="50" rx="5" fill="#f3eee7"/>
+    <text x="502" y="552" font-weight="bold" fill="#2b2420">Choose what to publish, then publish it</text>
+    <text x="502" y="571" font-size="11.5" fill="#4a423c">Decisions stay in Resource Explorer until you publish</text>
+  </g>
+
+  <!-- Egeria (read by every stage) -->
+  <rect x="20" y="252" width="160" height="330" rx="10" fill="#e6f0ee" stroke="#1f6b5e" stroke-width="1.5"/>
+  <text x="36" y="282" font-size="18" font-weight="bold" fill="#1f6b5e" letter-spacing="1">EGERIA</text>
+  <g font-size="12.5" fill="#2b2420">
+    <text x="36" y="312">Existing catalog assets</text>
+    <text x="36" y="334">Projects</text>
+    <text x="36" y="356">Questions</text>
+    <text x="36" y="378">Perspectives</text>
+    <text x="36" y="400">Purposes</text>
+    <text x="36" y="422">Survey definitions</text>
+    <text x="36" y="444">Survey reports</text>
+    <text x="36" y="466">...</text>
+  </g>
+  <text x="36" y="540" font-size="11.5" fill="#1f6b5e">Every stage reads</text>
+  <text x="36" y="556" font-size="11.5" fill="#1f6b5e">from Egeria.</text>
+  <line x1="182" y1="277" x2="238" y2="277" stroke="#1f6b5e" stroke-width="1.5" marker-end="url(#aTeal)"/>
+  <line x1="182" y1="333" x2="247" y2="333" stroke="#1f6b5e" stroke-width="1.5" marker-end="url(#aTeal)"/>
+  <line x1="182" y1="389" x2="256" y2="389" stroke="#1f6b5e" stroke-width="1.5" marker-end="url(#aTeal)"/>
+  <line x1="182" y1="445" x2="265" y2="445" stroke="#1f6b5e" stroke-width="1.5" marker-end="url(#aTeal)"/>
+  <line x1="182" y1="501" x2="274" y2="501" stroke="#1f6b5e" stroke-width="1.5" marker-end="url(#aTeal)"/>
+  <line x1="182" y1="557" x2="283" y2="557" stroke="#1f6b5e" stroke-width="1.5" marker-end="url(#aTeal)"/>
+
+  <!-- Understanding -->
+  <line x1="806" y1="417" x2="833" y2="417" stroke="#8a5a2b" stroke-width="1.5" marker-end="url(#aBrown)"/>
+  <rect x="835" y="252" width="240" height="330" rx="10" fill="#ffffff" stroke="#b5875a" stroke-width="1.5"/>
+  <text x="853" y="282" font-size="16" font-weight="bold" fill="#8a5a2b" letter-spacing="1">UNDERSTANDING</text>
+  <text x="853" y="304" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="13.5" fill="#4a423c">A view, not a stage.</text>
+  <g font-size="12.5" fill="#2b2420">
+    <text x="853" y="338">Charts and evidence for</text>
+    <text x="853" y="356">whatever has been</text>
+    <text x="853" y="374">measured so far.</text>
+    <text x="853" y="408">Open at any point - it does</text>
+    <text x="853" y="426">not wait for a stage to</text>
+    <text x="853" y="444">finish.</text>
+  </g>
+  <g font-size="12.5" font-style="italic" fill="#a0702f">
+  </g>
+
+  <!-- Publish to the Egeria catalog -->
+  <line x1="350" y1="582" x2="350" y2="646" stroke="#8a3a1a" stroke-width="2" marker-end="url(#aRed)"/>
+  <text x="362" y="622" font-size="12.5" fill="#8a3a1a">Publish, as you</text>
+  <rect x="200" y="650" width="480" height="58" rx="8" fill="#e6f0ee" stroke="#1f6b5e" stroke-width="1.5"/>
+  <text x="216" y="674" font-size="15" font-weight="bold" fill="#1f6b5e">Egeria catalog</text>
+  <text x="216" y="695" font-size="12" fill="#2b2420">assets, survey reports, tags, notes, solution components and blueprints</text>
+
+  <!-- Published resources can stay on a schedule -->
+  <path d="M680,679 L1088,679 L1088,206 L807,206" fill="none" stroke="#777777" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#aGrey)"/>
+  <text x="700" y="671" font-size="11.5" fill="#666666">published resources can stay on a schedule</text>
+
+  <!-- Notes -->
+  <text x="20" y="748" font-size="12.5" fill="#4a423c">Teal arrows: every stage reads from Egeria. Your decisions reach Egeria only when you publish them; surveys that Egeria runs write to Egeria directly.</text>
+  <text x="20" y="770" font-size="12.5" fill="#4a423c">The checks beside each stage are those for code repositories. Databases, file systems and open data go through the same stages with checks of their own.</text>
+</svg>

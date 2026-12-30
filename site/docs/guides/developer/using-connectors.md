@@ -25,7 +25,18 @@ The caller can ask for a particular connection by supplying a connection name wi
 * A connector or Java application passes the name to `getConnectorForAsset()`.  A caller of the REST API adds the `connectionName` query parameter to the request for the asset's connection, or to a [view service](/services/omvs) request that opens the asset itself, such as the Data Engineer's tabular data set report.  An integration connector uses the *connectionName* in the [*CatalogTarget*](/types/4/0464-Dynamic-Integration-Groups) relationship for the connector to its catalog target.
 * A caller that requests a [governance action](/concepts/governance-action) or a survey sets *connectionName* in the action target, which becomes an attribute of the [*ActionTarget*](/types/0/0013-Actions) relationship.  The `connectionName` request parameter overrides it.  The request parameter applies to every asset that the governance service opens, so use the action targets if each one needs a different connection.
 * The name is only used if the asset has more than one connection that is visible to the user.  It does not give the user access to a connection that they are not permitted to use.
-* If the name does not match, the request does not fail.  One of the permitted connections is selected at random, as it is when no name is supplied.  A caller that depends on a particular connection should check the connection in the connector that is returned.
+* If the name does not match, the request does not fail.  One of the permitted connections is selected at random, as it is when no name is supplied.  Set `strictConnectionName` if the request should fail instead.
+
+#### Insisting on the named connection
+
+A different connection may have a different login, and so may see less of the digital resource than the caller expects.  Set `strictConnectionName` to true for the request to fail with message `OMAG-GENERIC-HANDLERS-404-005` if the named connection is not available.
+
+* A connector or Java application passes it to `getConnectorForAsset()` after the connection name.  A caller of the REST API adds the `strictConnectionName=true` query parameter wherever `connectionName` is supported.
+* A caller that requests a governance action or a survey sets the `strictConnectionName` request parameter to `true`.  It applies whether the name comes from the `connectionName` request parameter or the action target.
+* The name is checked even if the asset has only one connection, or none.
+* The message is the same whether there is no connection with the name, or there is one that the user is not permitted to use, so the caller does not learn about connections that are hidden from them.
+* It has no effect if no connection name is supplied.
+* It is not available for the *connectionName* in a *CatalogTarget* relationship.
 
 ### Other links to the connection
 

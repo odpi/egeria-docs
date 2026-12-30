@@ -22,7 +22,7 @@ The home page has a search box, followed by a tile for each section, arranged in
 | | **Technology Types** | The technology types that Egeria knows about, such as *PostgreSQL Server* or *Apache Kafka Topic*, with the [templates](/concepts/template) used to catalog each one and the governance processes that work with it. |
 | **Deployed Assets** | **Infrastructure Assets** | Servers, hosts, storage and networks, with tabs for [software capabilities](/concepts/software-capability) and [endpoints](/concepts/endpoint). |
 | | **Capability Hierarchy** | The types of software capability, as a tree, with the deployed instances of each type. |
-| | **Data Assets** | Data stores, data feeds and data sets, each in its own tab. |
+| | **Data Assets** | Data stores, data feeds, data sets and [directory layouts](#checking-folders-against-their-layouts), each in its own tab. |
 | | **APIs** | The deployed APIs. |
 | | **Processes** | Software components, actions and [governance action processes](/concepts/governance-action-process). |
 | | **Namespaces** | The namespaces that group elements together, such as the catalogs of a Unity Catalog server. |
@@ -30,6 +30,8 @@ The home page has a search box, followed by a tile for each section, arranged in
 
 ![The tiles on the home page of The Catalog](the-catalog-tiles.png)
 > The tiles for the sections of The Catalog, in their three groups.
+
+From release 6.4, there is a fourth group, **Models and Configuration**, with the sections **Models and Runs** and **Configuration Values**.  See [Comparing two runs of a model](#comparing-two-runs-of-a-model).
 
 Once a section is open, the sections are listed as buttons across the top of the page, so you can move between them without returning to the home page.
 
@@ -116,6 +118,42 @@ Some sections show more than the standard detail.
 
 ![A governance action process in The Catalog](the-catalog-governance-action-process.png)
 > The **Governance Processes** tab showing the *Onboard Landing Area Files For Clinical Trial Project* process: its flow diagram, its six steps and the guards that link them.
+
+## Checking folders against their layouts
+
+The **Directory Layouts** tab shows which folders follow an agreed layout, and what is wrong in those that do not.  Use it to find missing, misplaced and badly named files before somebody relies on what is in the folder.  [Keeping directories to a standard layout](/egeria-solutions/leveraging-files/overview/#keeping-directories-to-a-standard-layout) explains layouts, and how Egeria checks them.  The tab is new in Egeria Workspaces 6.4, and is in both the Quickstart and Freshstart portals.
+
+1. Open **Data Assets**, and then the **Directory Layouts** tab.  It opens on **Folders**.
+2. Tick **only with problems** to hide the folders that conform.  Folders are shown as a tree, and a folder's own problems are counted separately from those inside it.
+3. Select a folder.  **Latest conformance** shows its score, when it was checked, and each problem with its path and kind, such as *Missing required* or *Misnamed*.
+4. If the layout is *enforced*, each problem also becomes a request for action.  If it is *advisory*, problems are only reported.
+5. Fix the files.  The page changes after the next survey, and what was put right is then listed as **Resolved** under **History**.
+
+The other two views are **Layouts**, which lists the layouts that come with pyegeria and those published in Egeria, with their versions; and **Found by surveys**, which shows the structure that surveys found.
+
+A result marked **Resource Explorer's check** was made by [Resource Explorer](/user-interfaces/resource-explorer/how-it-works/#checking-a-folder-against-a-layout), not by Egeria's survey.
+
+If nothing is there yet, **Folders** says that no folder follows a layout.  **Layouts** still lists the ones that come with pyegeria, marked *Not published here*.  A folder that has a layout but has not been surveyed says *Not yet checked by a survey*, which is not the same as conforming.
+
+To try it in Quickstart, run the [tablet-compaction workbook :material-github:](https://github.com/odpi/egeria-workspaces/tree/main/coco-workbooks/8.%20manufacturing){ target=gh }.  It makes a clean and a faulty campaign folder, publishes their layout and surveys them.  To use your own folders, see [Describe and check your own folder layout :material-github:](https://github.com/odpi/egeria-workspaces/blob/main/portal-docs/tools/your-own-layouts.md){ target=gh }.
+
+## Comparing two runs of a model
+
+Two runs of the same analytics model gave different results, and you want to know why.  **Models and Runs** shows each run, and **Configuration Values** shows the values that a run was given.  [0265 Analytics Assets](/types/2/0265-Analytics-Assets) and [0208 Data Values](/types/2/0208-Data-Values) describe how they are recorded.  Both sections are new in Egeria Workspaces 6.4, in the **Models and Configuration** group on the home page.  They are in both the Quickstart and Freshstart portals.
+
+1. Open **Models and Runs**.  On the **Models** tab, select the model.  Its **Signature** lists the kinds of value that it is configured with, and **Runs** lists its runs, newest first.
+2. Select the first run.  Look at its **Dates**, its **Configuration values**, and its **Results**, which are the data that it wrote.
+3. Open the second run in another browser tab, because the page shows one run at a time.  Compare the two lists of configuration values.  They are in position order, so they line up.
+4. Select a value that differs.  It opens in **Configuration Values**, where **Configures** lists everything that uses that same value.  This is how you find the other runs that it affected.
+
+If the configuration values are the same, compare **Other lineage** next, which includes the data that each run read, and then **Run metrics**.
+
+If nothing is there yet, each list says so.  A run with no values says *No parameters are linked to configure this run*.
+
+Coco Pharmaceuticals' sample data has no models or runs yet.  There are two ways to record your own:
+
+* **With [Dr.Egeria](/user-interfaces/dr-egeria/overview)**: use [Create Analytic Model Element :material-github:](https://github.com/odpi/egeria-workspaces/blob/main/templates/basic/Asset%20Maker/Create_Analytic_Model_Element.md){ target=gh }, [Create Analytic Model Run Element :material-github:](https://github.com/odpi/egeria-workspaces/blob/main/templates/basic/Asset%20Maker/Create_Analytic_Model_Run_Element.md){ target=gh }, [Create Data Value :material-github:](https://github.com/odpi/egeria-workspaces/blob/main/templates/basic/Data%20Engineer/Create_Data_Value.md){ target=gh } and [Link Processing Variable :material-github:](https://github.com/odpi/egeria-workspaces/blob/main/templates/basic/Data%20Engineer/Link_Processing_Variable.md){ target=gh }.
+* **From Open Lineage events**: the *Open Lineage Cataloguer* can record each run of a job with its [parameters](/egeria-solutions/leveraging-open-lineage/overview/#retries-superseded-results-and-parameter-studies).  You see the values, and the runs that used them, in **Configuration Values**.  These runs are not listed in **Models and Runs**, because they are recorded as runs of a job and not of a model.
 
 ## Where the assets come from
 

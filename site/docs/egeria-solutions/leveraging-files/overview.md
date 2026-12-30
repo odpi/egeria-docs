@@ -419,6 +419,18 @@ Set the connector's `folderLayoutMatching` configuration property to `NONE` to t
 
 The next survey of the folder checks it against the adopted layout.
 
+### Layouts written from published conventions
+
+A layout does not have to be proposed by a survey.  Many communities publish their own conventions for how a directory tree is laid out: for example the [Brain Imaging Data Structure (BIDS)](https://bids-specification.readthedocs.io/) for neuroimaging data, Hive-style `key=value` partition folders, or the case directories of a simulation tool.
+
+The Python client, [pyegeria](https://github.com/odpi/egeria-python), holds *layout profiles* that describe such conventions.  Its layout recognition uses them to say what a directory is (a simulation sweep, a dataset, a code repository) from the names and sizes of its files, and to check whether the tree conforms.  pyegeria can also publish the conformance part of a profile to Egeria as a *DataFolderLayoutSpecification*, and link it to a *LayoutStandardRule*.  The **Folder Survey Service** then checks the folder against it like any other layout standard.
+
+[Resource Explorer](/user-interfaces/resource-explorer/overview) does this when you press **Publish to Egeria** beside the layout, on a file system's **Assessment** stage: it makes the layout from the profile you chose, shares it between every folder that uses the same profile, and links the folder to it through a *LayoutStandardRule*, `advisory` unless you choose `enforced`.  See [Checking a folder against a layout](/user-interfaces/resource-explorer/how-it-works#checking-a-folder-against-a-layout).
+
+A specification can not say everything a profile can.  For example, it can not carry a rule that depends on reading a manifest file, or every rule about which files to hide.  Whatever the specification can not carry is listed, never guessed, so the survey's score is not mistaken for a full check of the convention.  The list can be recorded with the layout, in the *additionalProperties* of the *DataFolderLayoutSpecification*, as `sourceProfile`, `sourceVersion` and `notCarried`.
+
+The layout profiles that ship with pyegeria, what each recognizes, whether it can be published as a specification and what that specification can not carry, are listed in pyegeria's [Layout standards and formats](https://github.com/odpi/egeria-python/blob/main/docs/layout-standards-and-formats.md) page.  That page also shows which pyegeria profiles recognize the same data sets as the [compound asset rules](#compound-asset-rules) above.  It is generated from the profiles, so it is kept up to date with each pyegeria release.
+
 ## Controlling who can see newly catalogued files
 
 A directory often holds files that only some people should see.  When the folder for that directory is catalogued in one or more [governance zones](/features/governance-zoning/overview), the files that the *Data Files Monitor Integration Connector* catalogues beneath it are created in the same zones.

@@ -99,7 +99,7 @@ The cataloguer only updates the properties, schema, names and lifecycle of asset
 
 When nothing describes a dataset or job, the cataloguer creates it from the [catalog template](/features/templated-cataloguing/overview) for its technology, so that it has the right open metadata type and technology type (*deployedImplementationType*).
 
-* **Datasets.**  The technology is identified by the namespace scheme.  For example, a `snowflake://` dataset becomes a *Snowflake Table* (a *DataSet*), an `s3://` dataset becomes an *Amazon S3 Object* (a *DataFile*), or an *Amazon S3 Folder* when the name ends with `/`, and a `kafka://` dataset becomes an *Apache Kafka Topic*.  Templates cover the relational databases, data warehouses, NoSQL stores, object and file stores, document management systems and event streams named in the Open Lineage naming conventions.  A dataset from an unrecognized technology becomes a generic *DataStore*, which can be retyped to a more specific subtype later.
+* **Datasets.**  The technology is identified by the namespace scheme.  For example, a `snowflake://` dataset becomes a *Snowflake Table* (a *DataSet*), an `s3://` dataset becomes an *Amazon S3 Object* (a *DataFile*), or an *Amazon S3 Folder* when the dataset is [recognized as a folder](#recognizing-folders), and a `kafka://` dataset becomes an *Apache Kafka Topic*.  Templates cover the relational databases, data warehouses, NoSQL stores, object and file stores, document management systems and event streams named in the Open Lineage naming conventions.  A dataset from an unrecognized technology becomes a generic *DataStore*, which can be retyped to a more specific subtype later.
 * **Jobs.**  The technology is identified by the *jobType* job facet.  For example, an Airflow task becomes an *Apache Airflow Task*, and its parent job becomes an *Apache Airflow DAG*.  Spark jobs, Debezium connector tasks and SQL jobs are handled in the same way.  A job whose technology is unrecognized becomes a generic *DeployedSoftwareComponent*.
 
 The new asset is named `{typeName}::{namespace}::{name}`, with the namespace and name in its *namespacePath* and *resourceName*.  A file or folder in the `file` or `file://{host}` namespace is the exception: it is named `{typeName}::{fileSystemName}:{name}`, which is how the [Files Content Pack](/content-packs/files-content-pack/overview) templates and the files integration connectors name the files they catalogue.  The name of a local file is its path name, and *fileSystemName* is the cataloguer's configuration property of that name.  A file is also given the open metadata type that matches its format, such as *CSVFile* for a `.csv` file.  The asset's description, formula, ownership and other details are taken from the job and dataset facets.  If the template is not loaded - for example, because its content pack is not - the asset is created directly with the same open metadata type and technology type.
@@ -109,7 +109,7 @@ The new asset is named `{typeName}::{namespace}::{name}`, with the namespace and
 The cataloguer chooses the template by building *template names* from the values in the event, and using the first name that has a template.  The names run from the most specific to the least specific.
 
 * For a **job**, the names come from the *integration* and *jobType* values of the *jobType* job facet: `job:{integration}:{jobType}`, then `job:{integration}`, then `job:*:{jobType}` and finally `job:*`.  For example, a job with integration `AIRFLOW` and jobType `DAG` tries `job:AIRFLOW:DAG`, `job:AIRFLOW`, `job:*:DAG` and `job:*`.  A parent or root job from the *parent* run facet has no *jobType* facet of its own.  The parent of an Airflow task uses the names for an Airflow DAG, and any other parent uses `job:*`.
-* For a **dataset**, the names come from the scheme of the namespace - the part before `://`: `dataset:{scheme}:{variant}`, then `dataset:{scheme}` and finally `dataset:*`.  The variant is `folder` when the dataset's name ends with `/`, and `subscription` when a `pubsub://` dataset's name starts with `subscription:`.  The scheme is tried as it is written in the namespace and then in its normalized form: `postgresql` is normalized to `postgres`, `sqlserver` to `mssql`, `athena` to `awsathena`, `mariadb` to `mysql`, `s3a` and `s3n` to `s3`, and `gcs` to `gs`.  For example, the dataset `landing/` in the namespace `s3a://bucket` tries `dataset:s3a:folder`, `dataset:s3a`, `dataset:s3:folder`, `dataset:s3` and `dataset:*`.
+* For a **dataset**, the names come from the scheme of the namespace - the part before `://`: `dataset:{scheme}:{variant}`, then `dataset:{scheme}` and finally `dataset:*`.  The variant is `folder` when the dataset is [recognized as a folder](#recognizing-folders), and `subscription` when a `pubsub://` dataset's name starts with `subscription:`.  The scheme is tried as it is written in the namespace and then in its normalized form: `postgresql` is normalized to `postgres`, `sqlserver` to `mssql`, `athena` to `awsathena`, `mariadb` to `mysql`, `s3a` and `s3n` to `s3`, and `gcs` to `gs`.  For example, the dataset `landing/` in the namespace `s3a://bucket` tries `dataset:s3a:folder`, `dataset:s3a`, `dataset:s3:folder`, `dataset:s3` and `dataset:*`.
 
 The names are not case-sensitive.
 
@@ -152,23 +152,23 @@ The tables below show the template names that have a default template.  The temp
     | `dataset:azurecosmos` | `azurecosmos://` | Azure Cosmos DB Collection | *DataSet* | Core | `a1b87097-1344-4752-af75-f2c1cc828281` |
     | `dataset:milvus` | `milvus://` | Milvus Collection | *DataSet* | Core | `dcb19b7e-3cdc-41e3-857c-9c854b238b61` |
     | `dataset:s3` | `s3://` | Amazon S3 Object | *DataFile* | Core | `10313788-4f3e-4fa5-9e7d-f91944c0bc29` |
-    | `dataset:s3:folder` | `s3://`, name ends with `/` | Amazon S3 Folder | *DataFolder* | Core | `edfff2d9-3b4a-4908-8cd1-193dce4069b1` |
+    | `dataset:s3:folder` | `s3://`, folder | Amazon S3 Folder | *DataFolder* | Core | `edfff2d9-3b4a-4908-8cd1-193dce4069b1` |
     | `dataset:gs` | `gs://` | Google Cloud Storage Object | *DataFile* | Core | `24f778c8-66cb-4aba-ad14-184c7208e0ac` |
-    | `dataset:gs:folder` | `gs://`, name ends with `/` | Google Cloud Storage Folder | *DataFolder* | Core | `2a94fff9-6997-48ff-8acf-5db2b7546a47` |
+    | `dataset:gs:folder` | `gs://`, folder | Google Cloud Storage Folder | *DataFolder* | Core | `2a94fff9-6997-48ff-8acf-5db2b7546a47` |
     | `dataset:wasb` | `wasb://` | Azure Blob Storage Object | *DataFile* | Core | `e7e6056b-9b6c-470f-89bf-2e91bfe548a8` |
-    | `dataset:wasb:folder` | `wasb://`, name ends with `/` | Azure Blob Storage Folder | *DataFolder* | Core | `ac3e792a-9458-4bcd-bae8-979bacde067f` |
+    | `dataset:wasb:folder` | `wasb://`, folder | Azure Blob Storage Folder | *DataFolder* | Core | `ac3e792a-9458-4bcd-bae8-979bacde067f` |
     | `dataset:wasbs` | `wasbs://` | Azure Blob Storage Object | *DataFile* | Core | `e7e6056b-9b6c-470f-89bf-2e91bfe548a8` |
-    | `dataset:wasbs:folder` | `wasbs://`, name ends with `/` | Azure Blob Storage Folder | *DataFolder* | Core | `ac3e792a-9458-4bcd-bae8-979bacde067f` |
+    | `dataset:wasbs:folder` | `wasbs://`, folder | Azure Blob Storage Folder | *DataFolder* | Core | `ac3e792a-9458-4bcd-bae8-979bacde067f` |
     | `dataset:abfs` | `abfs://` | Azure Data Lake Storage File | *DataFile* | Core | `3ee29e2e-c3dc-4690-95f4-0dbdfce0ffe0` |
-    | `dataset:abfs:folder` | `abfs://`, name ends with `/` | Azure Data Lake Storage Directory | *DataFolder* | Core | `b6aaf460-586e-4ea3-87e8-c412ed372dc3` |
+    | `dataset:abfs:folder` | `abfs://`, folder | Azure Data Lake Storage Directory | *DataFolder* | Core | `b6aaf460-586e-4ea3-87e8-c412ed372dc3` |
     | `dataset:abfss` | `abfss://` | Azure Data Lake Storage File | *DataFile* | Core | `3ee29e2e-c3dc-4690-95f4-0dbdfce0ffe0` |
-    | `dataset:abfss:folder` | `abfss://`, name ends with `/` | Azure Data Lake Storage Directory | *DataFolder* | Core | `b6aaf460-586e-4ea3-87e8-c412ed372dc3` |
+    | `dataset:abfss:folder` | `abfss://`, folder | Azure Data Lake Storage Directory | *DataFolder* | Core | `b6aaf460-586e-4ea3-87e8-c412ed372dc3` |
     | `dataset:hdfs` | `hdfs://` | Apache Hadoop HDFS File | *DataFile* | Core | `11916af2-3aa6-47bd-b913-7c2a2ccabc8b` |
-    | `dataset:hdfs:folder` | `hdfs://`, name ends with `/` | Apache Hadoop HDFS Directory | *DataFolder* | Core | `36f0ae76-a76f-4e8c-a98c-f6c25ea642ca` |
+    | `dataset:hdfs:folder` | `hdfs://`, folder | Apache Hadoop HDFS Directory | *DataFolder* | Core | `36f0ae76-a76f-4e8c-a98c-f6c25ea642ca` |
     | `dataset:dbfs` | `dbfs://` | Databricks File System File | *DataFile* | Core | `cb6ecace-558a-447d-8ff1-1203060ab891` |
-    | `dataset:dbfs:folder` | `dbfs://`, name ends with `/` | Databricks File System Directory | *DataFolder* | Core | `988aa4dc-6fef-4a75-a837-5614f99b7040` |
+    | `dataset:dbfs:folder` | `dbfs://`, folder | Databricks File System Directory | *DataFolder* | Core | `988aa4dc-6fef-4a75-a837-5614f99b7040` |
     | `dataset:file` | `file` or `file://` | Data File resource (the technology type and open metadata type are refined from the file's format, for example *CSV Data File* and *CSVFile*) | *DataFile* | Core | `ff2a4de1-d8e0-40ab-a5e2-212f06c6a6dd` |
-    | `dataset:file:folder` | `file` or `file://`, name ends with `/` | Data Folder resource | *DataFolder* | Core | `589934b4-3902-4ed0-9ae1-f40880eb0096` |
+    | `dataset:file:folder` | `file` or `file://`, folder | Data Folder resource | *DataFolder* | Core | `589934b4-3902-4ed0-9ae1-f40880eb0096` |
     | `dataset:box` | `box://` | Box File | *Document* | Core | `1cc2f7a3-4be0-4350-93ba-99eec2e27a56` |
     | `dataset:filenet` | `filenet://` | IBM FileNet Document | *Document* | Core | `92c538d0-adbd-47b6-b46f-d6f72bc82247` |
     | `dataset:mssharepoint` | `mssharepoint://` | Microsoft SharePoint Document | *Document* | Core | `3c243f0b-ca25-4a47-adc8-8493fcbdd985` |
@@ -176,6 +176,18 @@ The tables below show the template names that have a default template.  The temp
     | `dataset:pubsub:subscription` | `pubsub://`, name starts with `subscription:` | Google Cloud Pub/Sub Subscription | *DataFeed* | Core | `93af5b29-4b6e-41de-a123-4ca883442fe0` |
     | `dataset:kafka` | `kafka://` | Apache Kafka Topic (also creates the topic's connection and endpoint) | *Topic* | Core | `ea8f81c9-c59c-47de-9525-7cc59d1251e5` |
     | `dataset:inmemory` | `inmemory` or `inmemory://` | In-Memory Data Set | *DataSet* | Core | `b1e79ff7-4a67-4fe7-a9fc-d44a93ad5be2` |
+
+###### Recognizing folders
+
+A dataset in a file store (`file`, `s3`, `gs`, `wasb`, `wasbs`, `abfs`, `abfss`, `hdfs` or `dbfs`) is treated as a folder if any of these is true:
+
+* Its name ends with `/`.
+* The *storageLayer* in its *storage* facet is a table format that stores each table as a folder: `delta`, `iceberg` or `hudi`.
+* The last part of its name has no file extension.  For example, `landing/orders` is a folder and `landing/orders.csv` is a file.
+
+The last two rules are needed because some producers, including those that use OpenLineage's Java library, remove the `/` from the end of a folder's name.  They mean that a file with no extension, such as `_SUCCESS`, is catalogued as a folder, and that a folder whose name looks like a file name, such as `orders.parquet`, is catalogued as a file unless its storage layer is a table format.  Supplying a different template does not change how a folder is recognized.
+
+A name with and without the final `/` refers to the same folder, so `landing/orders/` and `landing/orders` are matched to the same asset.  The rules are only used when an asset is created: an asset that is already catalogued keeps its type.
 
 ##### Changing the templates
 

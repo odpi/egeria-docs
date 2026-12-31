@@ -4,7 +4,10 @@
 
 # All releases
 
-??? info "Release 6.4 (expected December 2026)"
+??? info "Release 7.0 (Expected March 2027)"
+    --8<-- "snippets/release-notes/7-0.md"
+
+??? info "Release 6.4 (December 2026)"
     --8<-- "snippets/release-notes/6-4.md"
 
 ??? info "Release 6.3 (November 2026)"

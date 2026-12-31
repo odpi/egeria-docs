@@ -22,14 +22,14 @@ The project aims to produce a new release of Core Egeria about once every 6 week
 
 The table below shows the planned dates for future releases.  The branch date is the date that a copy of the main branch is taken.  This copy is the candidate code for the release.  We then run tests on this copy and release to maven central once any issues have been resolved.  Any fixes that are necessary are made to the main branch and then back-ported to the release branch.  It typically takes a week to go from making the release branch to the new release going to maven central.
 
-| Release | Branch date                 | Release Date       | Core theme                                                       |
-|---------|-----------------------------|--------------------|------------------------------------------------------------------|
-| 6.0     | 1st April 2026              | 1st April 2026     | [Ship of Theseus](https://en.wikipedia.org/wiki/Ship_of_Theseus) |
-| 6.1     | 19th August 2026            | 19th August 2026   | New Egeria Portal                                                |
-| 6.2     | 8th October 2026            | 8th October 2026   | Nanny Connectors, Platform Completeness, Testing                 |
-| 6.3     | 16th November 2026          | 17th November 2026 | Performance and Scalability of supporting infrastructure         |
-| 6.4     | Expected Late December 2026 |                    | Context Intelligence Foundations                                 |
-| 7.0     | Expected Mid February 2027  |                    | Platform Upgrade                                                 |
+| Release | Branch date         | Release Date       | Core theme                                                       |
+|---------|---------------------|--------------------|------------------------------------------------------------------|
+| 6.0     | 1st April 2026      | 1st April 2026     | [Ship of Theseus](https://en.wikipedia.org/wiki/Ship_of_Theseus) |
+| 6.1     | 19th August 2026    | 19th August 2026   | New Egeria Portal                                                |
+| 6.2     | 8th October 2026    | 8th October 2026   | Nanny Connectors, Platform Completeness, Testing                 |
+| 6.3     | 16th November 2026  | 17th November 2026 | Performance and Scalability of supporting infrastructure         |
+| 6.4     | 31st December 2026  | 31st December 2026 | Context Intelligence Foundations                                 |
+| 7.0     | Expected March 2027 |                    | Platform Upgrade                                                 |
 
 ???+ info "Which release to use?"
     Egeria's codebase is evolving rapidly, in function, stability and performance. If you are starting your Egeria journey, we  recommend that you use the latest release possible, and try to keep up to date with us. 

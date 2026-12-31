@@ -7,4 +7,4 @@ hide:
 <!-- Copyright Contributors to the Egeria project. -->
 
 
---8<-- "snippets/release-notes/6-4.md"
+--8<-- "snippets/release-notes/7-0.md"
